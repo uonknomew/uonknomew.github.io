@@ -228,3 +228,17 @@ dialog{--grey:#595961;--blue:#0066c6}
 }
 @media(max-width:380px){.brand img{display:none}}
 @media(max-width:360px){nav{gap:7px}#contactLink{padding:7px 9px}}
+#social{margin-bottom:clamp(72px,8vw,140px)}
+.shortGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px clamp(10px,1.15vw,22px)}
+.shortGrid button{display:block;text-align:left;align-self:start}
+.shortFrame{position:relative;display:block;overflow:hidden;border-radius:12px;background:#282726}
+.shortFrame img{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.shortFrame .round{position:absolute;bottom:10px;left:10px;width:33px;height:33px}
+.shortGrid button:is(:hover,:focus-visible) .round{background:var(--cue)}
+.shortGrid small{display:block;color:var(--grey);margin:14px 0 5px;font:500 11px/1.2 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em}
+.shortGrid strong{display:block;font-size:clamp(16px,1.25vw,23px);font-weight:550;letter-spacing:-.03em;line-height:1.13}
+dialog:has(.verticalCut){width:min(94vw,640px)}
+.display.verticalCut{background:#121212}
+.display.verticalCut video{max-height:56svh;aspect-ratio:9/16;margin:auto;width:auto;max-width:100%}
+@media(max-width:1040px){.shortGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){.shortGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

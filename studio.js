@@ -41,7 +41,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  }
  nameplate.onpointerleave=()=>mark.style.transform=''
 }
-$('#videoTitle').textContent=t('Film a střih','Film & editing')
+$('#videoTitle').textContent=t('Vlastní tvorba','Personal films')
 $('#contact h2').textContent=t('Napište mi.','Drop me a line.')
 $('#contact p').textContent=t('Stačí pár vět o projektu a termín.','A few words about the project and your deadline are enough.')
 $('.direct small').textContent=t('E-mail','Email')
@@ -284,6 +284,40 @@ hall.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  e.preventDefault()
  openFilm(films[0])
+}
+const shorts=[
+ ['lemon','DESISTORE',t('Citronová matcha','Lemon matcha'),t('Recept končí ochutnávkou v kanceláři.','An iced matcha recipe turns into an office taste test.')],
+ ['langos','Hitrádio',t('Pokuta za langoš','The food stall fine'),t('Rozhovor ze studia jsem zkrátil a zvýraznil pointu titulky.','I cut down the studio conversation and timed the captions to the punchline.')],
+ ['hojicha','DESISTORE','Hojicha',t('Devět sekund od balení čaje po první doušek.','From the tea pouch to the first sip in nine seconds.')],
+ ['adele','Hitrádio',t('Adele slaví narozeniny','Adele’s birthday'),t('Pro narozeninový medailonek jsem propojil záběry z koncertů s rozhovory.','I intercut live performances and interviews for a birthday profile.')],
+ ['soup','DESISTORE',t('Polévka s sebou','Soup to go'),t('Animované rty doprovázejí termonádobu z kuchyně až do parku.','A pair of animated lips follows the flask from the kitchen to a park bench.')],
+ ['banana','DESISTORE',t('Banánová matcha','Banana matcha'),t('Přípravu nápoje jsem poskládal z detailů od pánve po šlehač.','I cut between close-ups of the pan, the glass and the whisk to tell the recipe.')]
+]
+const social=document.createElement('section')
+social.id='social'
+social.setAttribute('aria-labelledby','shortTitle')
+social.innerHTML='<div class="slate"><h2 id="shortTitle">'+t('Videa pro sociální sítě','Social video edits')+'</h2><i></i><span>9 × 16</span></div><div class="shortGrid"></div>'
+$('.aguaje').after(social)
+function showShort(key){
+ gallery(t('Videa pro sociální sítě','Social video edits'),shorts.map(([id,,name])=>[id,name]),key,(id,display,note)=>{
+  const [,client,title,desc]=shorts.find(s=>s[0]===id)
+  const v=document.createElement('video')
+  v.controls=v.playsInline=v.muted=v.loop=true
+  v.poster='media/shorts/'+id+'.webp'
+  v.src='media/shorts/'+id+'.mp4'
+  label(v,client+' · '+title)
+  display.classList.add('verticalCut')
+  display.append(v)
+  v.play().catch(()=>{})
+  note.textContent=client+' · '+desc+t(' Ukázka bez zvuku.',' Silent preview.')
+ })
+}
+for(const [id,client,title] of shorts){
+ const button=document.createElement('button')
+ button.innerHTML='<span class="shortFrame"><img width="900" height="1600" loading="lazy" src="media/shorts/'+id+'.webp" alt=""><span class="round">'+play+'</span></span><small>'+client+'</small><strong>'+title+'</strong>'
+ label(button,t('Přehrát ukázku','Play excerpt')+' · '+client+' · '+title)
+ button.onclick=()=>showShort(id)
+ $('.shortGrid').append(button)
 }
 const selected=projects.find(([key])=>key===url.searchParams.get('project'))
 const selectedFilm=films.find(([id])=>id===url.searchParams.get('film'))
