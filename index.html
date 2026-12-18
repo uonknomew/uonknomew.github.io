@@ -1,51 +1,20 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="cs"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>uonknomew — Bartoloměj Brabec</title>
-<meta name="description" content="Commercial motion design, animated storefront banners, 3D product renders and video editing by Bartoloměj Brabec.">
-<meta property="og:title" content="uonknomew — Motion design, 3D and video">
+<title>Bartoloměj Brabec — Motion design &amp; 3D</title>
+<meta name="description" content="Bartoloměj Brabec — animované bannery, produktové vizualizace a střih videa. Inca Botanica a DESISTORE.">
 <meta property="og:image" content="https://uonknomew.github.io/assets/share-2.jpg">
-<link rel="icon" href="logo.svg"><link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="screening.css"><link rel="stylesheet" href="album.css"><link rel="stylesheet" href="portfolio.css"><link rel="stylesheet" href="stage.css"></head>
-<body>
-<div id="backdrop"><div id="threshold"><div id="leaf"><i></i></div></div></div><div id="cinema" aria-hidden="true"></div><canvas id="tides" aria-hidden="true"></canvas><div id="shade"></div>
-<button id="entrance" aria-label="Play project"><img src="entry.svg" alt=""></button>
-<header><button id="brand"><img src="assets/mark-sm.webp" alt="">uonknomew</button>
-<nav aria-label="Portfolio"><button>Commercial</button><button>Videos</button><button>All</button><button>Blender</button></nav>
-<div id="tools"><button id="motion" aria-label="Pause motion" title="Pause motion"><span></span></button><button id="browse" aria-label="Search all work" title="Search all work (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="info">Info</button></div></header>
-<main>
-<div id="art"></div>
-<section id="copy" aria-live="polite">
-<div id="client"></div><h1></h1><p id="intro"></p>
-<div id="actions"></div>
-<div id="player" hidden>
-<button id="play" aria-label="Play track">▶</button>
-<div class="transport"><div class="track"><b id="track"></b><time>0:00</time></div>
-<div id="wave"><div id="bars"></div><input type="range" min="0" max="1" value="0" step=".1" aria-label="Seek through track"></div></div>
-</div>
-<div id="recordTools">
-<button id="backSong" aria-label="Previous track" title="Previous track"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></svg></button>
-<button id="nextSong" aria-label="Next track" title="Next track"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
-<button id="songs"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h10M3 19h8M17 10v10l6-5z"/></svg>Tracks</button>
-<button id="immerse"><svg viewBox="0 0 24 24"><path d="M2 12q5-13 10 0t10 0M2 12q5 13 10 0t10 0"/></svg><span>Visuals</span></button>
-</div>
-</section>
-</main>
-<footer><div id="controls"><button id="workFilter" hidden>Client work</button>
-<div><button id="prev" aria-label="Previous work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button><button id="shelfToggle" aria-expanded="false" aria-controls="strip"><span>Explore work</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><button id="next" aria-label="Next work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button></div></div>
-<div id="strip" hidden aria-label="Choose a work"></div></footer>
-<audio preload="metadata"></audio>
-<aside id="mini" aria-label="Now playing" hidden>
-<button id="returnSong" title="Back to music"><img alt=""><span></span></button>
-<button id="miniPrev" title="Previous track" aria-label="Previous track"></button>
-<button id="miniPlay" aria-label="Pause track"><svg viewBox="0 0 24 24"><path/></svg></button>
-<button id="miniNext" title="Next track" aria-label="Next track"></button>
-<button id="miniQueue" title="Tracks" aria-label="Choose a track"></button>
-<button id="miniClose" title="Stop music" aria-label="Stop music"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
-<input id="miniSeek" type="range" min="0" max="1" step=".1" value="0" aria-label="Seek music">
-</aside>
-<dialog><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
-<template id="about"><article><small>uonknomew</small><h2>Bartoloměj Brabec</h2>
-<p>I’m Bart. I started editing videos in 2017. I’ve cut radio clips for Hitrádio, animated packaging for Inca Botanica and made recipe videos for DESISTORE.</p><div class="links"><a href="https://www.youtube.com/@uonknomew">YouTube ↗</a><a href="https://soundcloud.com/extermit">SoundCloud ↗</a><a href="https://www.instagram.com/uonknomew/">Instagram ↗</a><a href="https://www.tiktok.com/@uonknomew">TikTok ↗</a><a href="https://www.fiverr.com/extermit">Fiverr ↗</a></div>
-<p>Use the arrow keys to browse projects or press / to search.</p></article></template>
-<script src="tracks.js"></script><script src="album.js"></script><script src="projection.js"></script><script src="screening.js"></script><script src="motion.js"></script><script src="arcade.js"></script><script src="browse.js"></script><script src="stage.js"></script></body></html>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="studio.css">
+</head><body>
+<header><nav><a class="brand" href="#top"><img src="assets/mark-sm.webp" alt="">Bartoloměj Brabec</a><a href="#work" id="workLink"></a><a href="#video" id="videoLink">Video</a><a href="#contact" id="contactLink"></a><a id="language"></a></nav></header>
+<main id="top">
+<section id="hero"><div id="glow"></div><div class="wrap">
+<div class="intro"><div><div id="label"></div><h1></h1></div><p id="description"></p></div>
+<button id="stage" class="media"></button>
+<div class="tools"><div class="steps"></div><button id="pause"></button><button id="expand">⤢</button></div>
+</div></section>
+<div class="wrap"><section id="work"><h2></h2><div class="gallery"></div></section>
+<section id="video"><h2></h2><div class="videos"></div></section>
+<footer id="contact"><div><h2>Bartoloměj Brabec</h2><p></p></div><div id="links"><a href="https://www.fiverr.com/extermit">Fiverr ↗</a><a href="https://www.instagram.com/uonknomew/">Instagram ↗</a><a href="https://www.youtube.com/@uonknomew">YouTube ↗</a><a href="https://soundcloud.com/extermit">SoundCloud ↗</a></div></footer></div>
+</main><dialog><button id="close">×</button><div id="content"></div></dialog>
+<script src="studio.js"></script></body></html>
