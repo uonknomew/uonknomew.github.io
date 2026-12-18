@@ -14,13 +14,12 @@ channel[2].desc='One life. A very short list of good decisions.'
 const clients=[
  ['aguaje','Aguaje','Inca Botanica','I animated the leaves around the Aguaje range to frame the products without covering the labels.'],
  ['winter','Quokka','DESISTORE','I built a Christmas window display in Blender for a looping homepage banner featuring the Quokka food flask.'],
- ['cacao','Cacao Chips','Inca Botanica','A mobile banner for Cacao Chips. I layered the artwork like paper cutouts to give the scene depth on a narrow screen.']
-].map(([key,title,client,desc])=>({title,client,desc,pic:'work/'+key,clip:'work/'+key,format:key==='cacao'?'portrait':'banner',meta:client+' · Motion design'}))
+].filter(([key])=>isBanner(key)).map(([key,title,client,desc])=>({title,client,desc,pic:'work/'+key,clip:'work/'+key,format:'banner',meta:client+' · Motion design'}))
 const films=[...clients,...channel]
 const renders=[
  ['peak-hero','Swiss Peak','DESISTORE','I modeled this laptop bag down to the seams. Come closer for the weave of the fabric and the zipper teeth.',[['Studio','peak-hero'],['Front','peak-front'],['Back','peak-back'],['Detail','peak-detail']]],
  ['mikulas','Mikuláš','Inca Botanica','A Blender lighting study for a holiday banner. I set the products between fir branches and lit the shelf with a candle and hanging bulbs.',[['Scene','mikulas']]]
-].map(([key,title,client,desc,views])=>({title,client,desc,views,pic:'collection/'+key,meta:client+' · Blender'}))
+].filter(([key])=>Object.values(publicWork).includes('media/collection/'+key)).map(([key,title,client,desc,views])=>({title,client,desc,views,pic:'collection/'+key,meta:client+' · Blender'}))
 const commercial=[...clients,...renders]
 const groups=[[...commercial,...channel],channel,[],renders,commercial]
 function watch(item){

@@ -18,11 +18,10 @@ $('#contact p').textContent=t('Od prvního návrhu po animaci. Pro e-shopy tvoř
 const projects=[
  ['aguaje','Aguaje','Inca Botanica',t('Animovaný banner','Animated banner'),t('Listy rámují celou řadu Aguaje. Pro mobil jsem produkty přeskupil, aby vedle nich zůstal čitelný i nadpis.','Leaves frame the Aguaje range. I rearranged the products on mobile to give the headline room.')],
  ['winter','Quokka','DESISTORE',t('3D animace','3D animation'),t('Vánoční výloha pro e-shop. V Blenderu jsem vytvořil tři barevné varianty krátké smyčky s termonádobou Quokka.','A holiday window display for an online store. I created three colour variations of this seamless Quokka loop in Blender.')],
- ['cacao','Cacao Chips','Inca Botanica',t('Mobilní banner','Mobile banner'),t('Jednotlivé vrstvy se pohybují jako kulisy v papírovém divadle. Animaci jsem navrhl přímo pro obrazovku telefonu.','Layers slide into place like scenery in a paper theatre. I designed the animation for a phone screen.')],
  ['peak','Swiss Peak','DESISTORE',t('Interaktivní 3D model','Interactive 3D model'),t('Tašku na notebook jsem vymodeloval až po švy a zipy. Otočte si ji a přibližte tkaninu.','I modelled the laptop bag down to the seams and zipper teeth. Turn it around and zoom in to see the weave.')],
  ['mikulas','Mikuláš','Inca Botanica',t('Světlo ve 3D','3D lighting'),t('Ve scéně pro mikulášský banner jsem zkombinoval teplé světlo svíčky a žárovek s tmavým jehličím.','Warm candlelight and hanging bulbs illuminate a holiday product display against dark fir branches.')]
-]
-const pic=i=>i<3?'media/work/'+projects[i][0]:'media/collection/'+(i===3?'peak-hero':'mikulas')
+].filter(([key])=>Object.hasOwn(publicWork,key))
+const pic=i=>publicWork[projects[i][0]]
 const pausedByDefault=matchMedia('(prefers-reduced-motion: reduce)').matches
 let active=0,paused=pausedByDefault
 const label=(el,v)=>{el.title=v;el.ariaLabel=v}
@@ -54,9 +53,9 @@ modal.onclose=()=>{content.firstChild?.dispose?.();content.replaceChildren();pla
 async function openProject(i){
  const [key,title,client,type,desc]=projects[i],src=pic(i)+'.webp'
  $('#stage video').pause()
- content.innerHTML=(i<3?'<video playsinline controls autoplay loop muted poster="'+src+'" src="'+pic(i)+'.mp4"></video>':'<div class="orbit"><img alt="'+title+'" src="'+src+'"><span>'+t('Načítám model…','Loading 3D…')+'</span></div>')+'<h3>'+title+' · '+client+'</h3><p>'+desc+'</p>'
+ content.innerHTML=(isBanner(key)?'<video playsinline controls autoplay loop muted poster="'+src+'" src="'+pic(i)+'.mp4"></video>':'<div class="orbit"><img alt="'+title+'" src="'+src+'"><span>'+t('Načítám model…','Loading 3D…')+'</span></div>')+'<h3>'+title+' · '+client+'</h3><p>'+desc+'</p>'
  modal.showModal()
- if(i<3)return
+ if(isBanner(key))return
  const panel=content.firstChild
  try{
  if(!window.showObject)await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='viewer.js';s.onload=ok;s.onerror=fail;document.head.append(s)})
@@ -71,12 +70,12 @@ async function openProject(i){
 $('#stage').onclick=$('#expand').onclick=()=>openProject(active)
 $('#pause').onclick=()=>{paused=!paused;playback()}
 projects.forEach(([key,title,client,type],i)=>{
- if(i<2){
+ if(isBanner(key)){
  const b=document.createElement('button');b.textContent=title;b.onclick=()=>feature(i);$('.steps').append(b)
  }
  const card=document.createElement('button')
  card.className=key
- card.innerHTML='<div class="photo"><img loading="lazy" src="'+pic(i)+'.webp" alt=""><span>'+(i<3?'▶':'3D')+'</span></div><h3>'+title+'</h3><small>'+client+' · '+type+'</small>'
+ card.innerHTML='<div class="photo"><img loading="lazy" src="'+pic(i)+'.webp" alt=""><span>'+(isBanner(key)?'▶':'3D')+'</span></div><h3>'+title+'</h3><small>'+client+' · '+type+'</small>'
  card.onclick=()=>openProject(i);$('.gallery').append(card)
 })
 feature(0)
