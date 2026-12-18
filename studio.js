@@ -11,7 +11,7 @@ $('#language').href=url.href
 $('#language').textContent=t('EN','CZ')
 $('#language').ariaLabel=t('English','Česky')
 $('#workLink').textContent=t('Projekty','Work')
-$('#contactLink').textContent=t('Kontakt','Contact')
+$('#contactLink').textContent=t('Kontakt ↓','Contact ↓')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
 const arrow=icon('M4 12h16m-7-7 7 7-7 7')
 const play=icon('M7 4v16l13-8Z')
@@ -41,11 +41,11 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  }
  nameplate.onpointerleave=()=>mark.style.transform=''
 }
-$('#start').innerHTML=t('Probrat projekt','Discuss a project')+icon('M12 4v16m-7-7 7 7 7-7')
 $('#videoTitle').textContent=t('Film a střih','Film & editing')
-$('#edits').textContent=t('V krátkém filmu The Hall jsem v Blenderu proměnil hudbu Edwarda Skeletrixe v hororové muzeum. Ve STUTTER se rytmus promítá přímo do pohybu obrazu.','For The Hall, I turned Edward Skeletrix’s music into a horror museum in Blender. In STUTTER, the beat bends the image itself.')
-$('#contact h2').textContent=t('Pojďme spolu tvořit.','Let’s work together.')
-$('#contact p').textContent=t('Napište mi na Fiverru nebo Instagramu, co chystáte, kde se to objeví a kdy to potřebujete.','Tell me what you’re making, where it’ll run and when you need it. You can reach me on Fiverr or Instagram.')
+$('#contact h2').textContent=t('Napište mi.','Drop me a line.')
+$('#contact p').textContent=t('Stačí pár vět o projektu a termín.','A few words about the project and your deadline are enough.')
+$('.direct small').textContent=t('E-mail','Email')
+$('#textOnly').textContent=t('Pouze SMS, prosím nevolejte','Text only, no calls please')
 const projects=[
  ['aguaje','Aguaje','Inca Botanica',t('Animovaný banner','Product animation'),t('Pro mobilní verzi jsem změnil rozložení produktů i listů, aby zůstal čitelný celý nadpis.','I rearranged the products and foliage for the portrait layout to keep the headline legible on a phone.')],
  ['peak','Swiss Peak','DESISTORE',t('Modelování produktů','Product modelling'),t('V Blenderu jsem vymodeloval tašku na notebook až po švy a zuby zipu. V detailu je vidět i struktura látky.','I modelled this laptop bag in Blender down to the seams and zipper teeth. Look closely and you can see the weave of the fabric.')],
