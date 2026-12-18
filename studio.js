@@ -16,7 +16,31 @@ const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"
 const arrow=icon('M4 12h16m-7-7 7 7-7 7')
 const play=icon('M7 4v16l13-8Z')
 const pause=icon('M8 5v14M16 5v14')
-$('#pitch').textContent=t('Jsem Bart. V Blenderu modeluji produkty, animuji kampaně pro e-shopy a stříhám videa pro tvůrce.','I’m Bart. I model products in Blender, animate storefront campaigns and edit videos for creators.')
+$('.slate h2').textContent=t('Práce pro značky','Client work')
+$('#pitch').innerHTML=t('Přes den animuji produkty pro e-shopy.<br>V noci stavím <a href="#video">hororové muzeum</a> v Blenderu.','By day I animate products for online stores.<br>At night I build a <a href="#video">horror museum</a> in Blender.')
+$('.clock').firstChild.data=t('Praha ','Prague ')
+const prague=new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+function tick(){ $('.clock time').textContent=prague.format(new Date()) }
+tick()
+setInterval(tick,1000)
+const nameplate=$('h1')
+function fit(){
+ const [first,last]=nameplate.querySelectorAll('span')
+ const em=parseFloat(getComputedStyle(nameplate).fontSize)
+ const units=(first.getBoundingClientRect().width+last.getBoundingClientRect().width)/em+1.02
+ nameplate.style.fontSize=nameplate.clientWidth/units+'px'
+}
+fit()
+document.fonts.ready.then(fit)
+window.addEventListener('resize',fit)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const mark=nameplate.querySelector('img')
+ nameplate.onpointermove=e=>{
+   const r=nameplate.getBoundingClientRect()
+   mark.style.transform='perspective(700px) rotateY('+((e.clientX-r.left)/r.width-.5)*65+'deg) rotateX('+(0.5-(e.clientY-r.top)/r.height)*35+'deg)'
+ }
+ nameplate.onpointerleave=()=>mark.style.transform=''
+}
 $('#start').innerHTML=t('Probrat projekt','Discuss a project')+icon('M12 4v16m-7-7 7 7 7-7')
 $('#videoTitle').textContent=t('Film a střih','Film & editing')
 $('#edits').textContent=t('V krátkém filmu The Hall jsem v Blenderu proměnil hudbu Edwarda Skeletrixe v hororové muzeum. Ve STUTTER se rytmus promítá přímo do pohybu obrazu.','For The Hall, I turned Edward Skeletrix’s music into a horror museum in Blender. In STUTTER, the beat bends the image itself.')
@@ -59,6 +83,32 @@ function loop(video,control,key,title){
   label(control,(video.paused?t('Přehrát','Play'):t('Pozastavit','Pause'))+' '+title)
  }
  control.onclick=()=>{state.paused=!video.paused;sync()}
+ const strip=document.createElement('div')
+ strip.className='timeline'
+ strip.innerHTML='<input type="range" min="0" max="1000" value="0"><output>00:00.00</output>'
+ const seek=strip.firstChild
+ label(seek,t('Posunout video','Scrub video')+' · '+title)
+ const frame=video.closest('.frame')
+ frame.after(strip)
+ strip.prepend(control)
+ const pad=n=>String(n).padStart(2,'0')
+ function updateTime(){
+   const value=video.currentTime||0
+   seek.value=Math.round(1000*value/(video.duration||1))
+   seek.style.setProperty('--pos',seek.value/10+'%')
+   strip.lastChild.value='00:'+pad(Math.floor(value))+'.'+pad(Math.floor(value*100)%100)
+   seek.setAttribute('aria-valuetext',strip.lastChild.value)
+ }
+ seek.oninput=()=>{
+   state.paused=true
+   video.pause()
+   if(!video.hasAttribute('src'))video.src=state.src+'.mp4'
+   const ratio=seek.value/1000
+   const move=()=>{video.currentTime=ratio*(video.duration-0.045);updateTime()}
+   if(video.readyState)move()
+   else video.onloadedmetadata=()=>{video.onloadedmetadata=null;move()}
+ }
+ video.ontimeupdate=updateTime
  video.onplay=video.onpause=paint
  video.muted=true
  paint()
@@ -76,6 +126,7 @@ for(const project of projects){
  const action=key==='peak'?t('Otočit o 360°','Rotate 360°'):['aqua','winter'].includes(key)?t('Celá kolekce','View collection'):t('Detail projektu','View project')
  const link='<button class="link">'+action+arrow+'</button>'
  card.insertAdjacentHTML('beforeend',key==='peak'?'<section><div class="eyebrow">'+client+' · '+type+'</div><h3>'+title+'</h3><p class="description">'+desc+'</p>'+link+'</section>':'<div class="caption"><div><h3>'+title+'</h3><p>'+client+' · '+type+'</p></div>'+link+'</div>')
+ card.querySelector('h3').dataset.no=String(projects.indexOf(project)+1).padStart(2,'0')
  $('#work').append(card)
  if(banner)loop(card.querySelector('video'),card.querySelector('.round'),key,title)
  for(const el of card.querySelectorAll('.media,.link')){
@@ -225,6 +276,14 @@ for(const film of films){
   openFilm(film)
  }
  $('.videos').append(a)
+}
+const hall=$('#pitch a')
+hall.href=$('.videos a').href
+hall.setAttribute('aria-label',t('Hororové muzeum · The Hall','Horror museum · The Hall'))
+hall.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ openFilm(films[0])
 }
 const selected=projects.find(([key])=>key===url.searchParams.get('project'))
 const selectedFilm=films.find(([id])=>id===url.searchParams.get('film'))
