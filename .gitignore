@@ -1,0 +1,9 @@
+# The public viewer uses pre-rendered images only.
+media/collection/models/
+*.glb
+*.gltf
+*.blend
+*.blend1
+*.fbx
+*.obj
+*.usdz

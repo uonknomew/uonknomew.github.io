@@ -11,58 +11,31 @@ const channel = [
 channel[0].desc='Music is subjective. Unless we disagree.'
 channel[1].desc='I used to cut together my best matches. This one’s about the hours between the highlights.'
 channel[2].desc='One life. A very short list of good decisions.'
+channel.unshift(
+ {url:'puJIysBw4Qs',title:'The Hall',meta:'Blender film',clip:'yt-puJIysBw4Qs',pic:'yt-puJIysBw4Qs',desc:'A visitor finds their way through a horror museum built in Blender.'},
+ {url:'fr_r7QmG8Eo',title:'STUTTER',meta:'Visualizer',clip:'yt-fr_r7QmG8Eo',pic:'yt-fr_r7QmG8Eo',desc:'The beat bends the image itself.'}
+)
 const clients=[
+ ['swiss','Swiss Peak','DESISTORE','The bag in motion for the DESISTORE holiday campaign.'],
+ ['cranberry','Quokka Cranberry','DESISTORE','A pair of food flasks in the red holiday display.'],
+ ['solstice','Christmas in the tropics','Inca Botanica','The Inca Botanica holiday campaign in motion.'],
  ['aguaje','Aguaje','Inca Botanica','I animated the leaves around the Aguaje range to frame the products without covering the labels.'],
  ['winter','Quokka','DESISTORE','I built a Christmas window display in Blender for a looping homepage banner featuring the Quokka food flask.'],
 ].filter(([key])=>isBanner(key)).map(([key,title,client,desc])=>({title,client,desc,pic:'work/'+key,clip:'work/'+key,format:'banner',meta:client+' · Motion design'}))
 const films=[...clients,...channel]
 const renders=[
  ['peak-hero','Swiss Peak','DESISTORE','I modeled this laptop bag down to the seams. Come closer for the weave of the fabric and the zipper teeth.',[['Studio','peak-hero'],['Front','peak-front'],['Back','peak-back'],['Detail','peak-detail']]],
- ['mikulas','Mikuláš','Inca Botanica','A Blender lighting study for a holiday banner. I set the products between fir branches and lit the shelf with a candle and hanging bulbs.',[['Scene','mikulas']]]
 ].filter(([key])=>Object.values(publicWork).includes('media/collection/'+key)).map(([key,title,client,desc,views])=>({title,client,desc,views,pic:'collection/'+key,meta:client+' · Blender'}))
 const commercial=[...clients,...renders]
 const groups=[[...commercial,...channel],channel,[],renders,commercial]
 function watch(item){
- if(item.url)window.open('https://www.youtube.com/watch?v='+item.url,'_blank','noopener')
+ if(item.url)location.assign('index.html?lang=en&film='+item.url)
  else playFilm()
 }
 function activate(i){
  const item=groups[group][i]
  choose(i,!!item.stage)
  if(item.clip)watch(item)
-}
-let viewerReady
-function loadViewer(){
- return viewerReady??=new Promise((resolve,reject)=>{
-  const tag=document.createElement('script')
-  tag.onload=resolve
-  tag.onerror=()=>{viewerReady=null;reject(new Error('Viewer unavailable'))}
-  tag.src='viewer.js'
-  document.head.append(tag)
- })
-}
-async function explore(item,host){
- const inline=$('#art .orbit')
- if(!host&&inline){
-  inline.returnTo=$('#art')
-  openViewer(inline)
-  inline.querySelector('canvas')?.focus()
-  return
- }
- const panel=document.createElement('div')
- panel.className='orbit'
- panel.setAttribute('role','group')
- panel.setAttribute('aria-label',item.title+' in 3D')
- const src='media/'+item.pic+'.webp'
- panel.innerHTML='<img alt=""><span role="status">Loading 3D…</span>'
- panel.firstChild.src=src;panel.firstChild.alt=item.title+' render'
- if(host)host.append(panel)
- else openViewer(panel)
- const key=item===hall?'hall':item===couch?'couch':item===renders[0]?'peak':'mikulas'
- try{
-  await loadViewer()
-  if(panel.isConnected)showObject(panel,key,item.title,src)
- }catch{panel.lastChild.textContent='3D unavailable · Still render'}
 }
 const nav = [...document.querySelectorAll('nav button')]
 const audio = $('audio'), dialog = $('dialog'), strip = $('#strip')
@@ -134,7 +107,13 @@ function choose(index,auto=false,song){
    $('.disc div').style.backgroundImage='url('+src+')'
    showStage(item,song,auto)
  }else{
-   if(item.views)explore(item,$('#art'))
+   if(item.views){
+     $('#art').innerHTML='<button aria-label="View render"><img alt=""></button>'
+     $('#art img').src=src
+     $('#art button').onclick=zoom
+     const key=Object.keys(publicWork).find(k=>publicWork[k]==='media/'+item.pic)
+     action('Rotate 360°',()=>location.assign('index.html?lang=en&project='+key+'&view=spin'))
+   }
    if(item===couch){
      $('#art').innerHTML='<div id="compare"><img src="media/couch.webp" alt="Blender render"><img id="photo" src="media/reference.webp" alt="Reference photo with both faces blurred"><div id="divider"></div><input type="range" min="0" max="100" value="50" aria-label="Reveal original photo"><small>Photo</small><small>Blender</small></div>'
      $('#compare input').oninput=e=>{
@@ -146,10 +125,9 @@ function choose(index,auto=false,song){
    }
    if(item===couch)action('Show photo',()=>{const r=$('#compare input'); r.value=r.value==='100'?0:100;r.dispatchEvent(new Event('input'));$('#actions button').textContent=r.value==='100'?'Show render':'Show photo'})
    if(item.clip){
-     action(item.url?'Watch on YouTube ↗':'▶  Play banner',()=>watch(item))
+     action(item.url?'Watch film':'▶  Play banner',()=>watch(item))
      action('Contact ↗',()=>$('#info').click())
    }
-   if(item.views||item===hall||item===couch)action(item===hall?'Listening Room in 3D':item.views?'Expand 3D view':'Explore in 3D',()=>explore(item))
    if(item===hall){
      const room=$('#actions button:nth-child(3)')
      room.title=room.textContent
@@ -209,7 +187,7 @@ function switchGroup(g,start,track,auto=false){
    const im=new Image()
    im.src=thumb(item.pic)
    if(item.stage)b.style.setProperty('--sleeve','url("'+im.src+'")')
-   if(item===renders[0]){
+   if(item.pic==="collection/peak-hero"){
     b.classList.add('peakCard')
     b.insertAdjacentHTML('beforeend','<span aria-hidden="true">Swiss<br>Peak</span>')
    }

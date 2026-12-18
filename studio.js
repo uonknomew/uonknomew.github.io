@@ -12,75 +12,221 @@ $('#language').textContent=t('EN','CZ')
 $('#language').ariaLabel=t('English','Česky')
 $('#workLink').textContent=t('Projekty','Work')
 $('#contactLink').textContent=t('Kontakt','Contact')
-$('#work h2').textContent=t('Práce pro značky','Commercial work')
-$('#video h2').textContent=t('Střih videa','Video editing')
-$('#contact p').textContent=t('Od prvního návrhu po animaci. Pro e-shopy tvořím bannery a 3D vizualizace, pro tvůrce stříhám videa. Napište mi na Fiverru nebo Instagramu.','I design storefront banners, animate products in 3D and edit videos for creators. Reach me on Fiverr or Instagram.')
+const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+const arrow=icon('M4 12h16m-7-7 7 7-7 7')
+const play=icon('M7 4v16l13-8Z')
+const pause=icon('M8 5v14M16 5v14')
+$('#pitch').textContent=t('Jsem Bart. V Blenderu modeluji produkty, animuji kampaně pro e-shopy a stříhám videa pro tvůrce.','I’m Bart. I model products in Blender, animate storefront campaigns and edit videos for creators.')
+$('#start').innerHTML=t('Probrat projekt','Discuss a project')+icon('M12 4v16m-7-7 7 7 7-7')
+$('#videoTitle').textContent=t('Film a střih','Film & editing')
+$('#edits').textContent=t('V krátkém filmu The Hall jsem v Blenderu proměnil hudbu Edwarda Skeletrixe v hororové muzeum. Ve STUTTER se rytmus promítá přímo do pohybu obrazu.','For The Hall, I turned Edward Skeletrix’s music into a horror museum in Blender. In STUTTER, the beat bends the image itself.')
+$('#contact h2').textContent=t('Pojďme spolu tvořit.','Let’s work together.')
+$('#contact p').textContent=t('Napište mi na Fiverru nebo Instagramu, co chystáte, kde se to objeví a kdy to potřebujete.','Tell me what you’re making, where it’ll run and when you need it. You can reach me on Fiverr or Instagram.')
 const projects=[
- ['aguaje','Aguaje','Inca Botanica',t('Animovaný banner','Animated banner'),t('Listy rámují celou řadu Aguaje. Pro mobil jsem produkty přeskupil, aby vedle nich zůstal čitelný i nadpis.','Leaves frame the Aguaje range. I rearranged the products on mobile to give the headline room.')],
- ['winter','Quokka','DESISTORE',t('3D animace','3D animation'),t('Vánoční výloha pro e-shop. V Blenderu jsem vytvořil tři barevné varianty krátké smyčky s termonádobou Quokka.','A holiday window display for an online store. I created three colour variations of this seamless Quokka loop in Blender.')],
- ['peak','Swiss Peak','DESISTORE',t('Interaktivní 3D model','Interactive 3D model'),t('Tašku na notebook jsem vymodeloval až po švy a zipy. Otočte si ji a přibližte tkaninu.','I modelled the laptop bag down to the seams and zipper teeth. Turn it around and zoom in to see the weave.')],
- ['mikulas','Mikuláš','Inca Botanica',t('Světlo ve 3D','3D lighting'),t('Ve scéně pro mikulášský banner jsem zkombinoval teplé světlo svíčky a žárovek s tmavým jehličím.','Warm candlelight and hanging bulbs illuminate a holiday product display against dark fir branches.')]
+ ['aguaje','Aguaje','Inca Botanica',t('Animovaný banner','Product animation'),t('Pro mobilní verzi jsem změnil rozložení produktů i listů, aby zůstal čitelný celý nadpis.','I rearranged the products and foliage for the portrait layout to keep the headline legible on a phone.')],
+ ['peak','Swiss Peak','DESISTORE',t('Modelování produktů','Product modelling'),t('V Blenderu jsem vymodeloval tašku na notebook až po švy a zuby zipu. V detailu je vidět i struktura látky.','I modelled this laptop bag in Blender down to the seams and zipper teeth. Look closely and you can see the weave of the fabric.')],
+ ['winter','Quokka','DESISTORE',t('3D animace','3D animation'),t('Pro vánoční výlohu e-shopu DESISTORE jsem v Blenderu vytvořil pětisekundovou smyčku s termonádobou Quokka.','I built a holiday window display in Blender around the Quokka food flask, then animated it as a five-second loop for DESISTORE.')],
+ ['aqua','Aquas','Sacred Gallery',t('Webová grafika','Campaign design'),t('Do koruny stromu jsem zasadil šest vůní. Pro mobil jsem větve i lahvičky přeskládal, aby se vedle nich vešel nadpis i tlačítko.','I arranged six fragrances among the branches, then reworked the composition for mobile to make room for the headline and the shop link.')],
+ ['solstice',t('Vánoce v rytmu přírody','Christmas in the tropics'),'Inca Botanica',t('Vánoční kampaň','Holiday campaign'),t('Vánoční scénu jsem postavil kolem zlatého měsíce. Na telefonu jsem přesunul produkty pod text a nechal světlušky poletovat mezi listy.','I lit the display around a golden crescent moon. For the phone layout, I moved the products below the headline and framed them with foliage.')]
 ].filter(([key])=>Object.hasOwn(publicWork,key))
-const pic=i=>publicWork[projects[i][0]]
-const pausedByDefault=matchMedia('(prefers-reduced-motion: reduce)').matches
-let active=0,paused=pausedByDefault
-const label=(el,v)=>{el.title=v;el.ariaLabel=v}
-function playback(){
- const v=$('#stage video')
- if(paused)v.pause();else v.play().catch(()=>{if(v.isConnected&&v.paused){paused=true;playback()}})
- $('#pause').textContent=paused?'▶':'Ⅱ'
- label($('#pause'),paused?t('Přehrát','Play'):t('Pozastavit','Pause'))
-}
-function feature(i){
- active=i
- const [key,title,client,type,desc]=projects[i]
- $('#label').textContent=client+'  ·  '+type
- $('h1').textContent=title
- $('#description').textContent=desc
- $('#glow').style.backgroundImage='url('+pic(i)+'.webp)'
- $('#stage').innerHTML='<video muted playsinline loop poster="'+pic(i)+'.webp" src="'+pic(i)+'.mp4"></video>'
- $('#stage video').muted=true
- label($('#stage'),t('Zvětšit','Expand')+' '+title)
- document.querySelectorAll('.steps button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
- playback()
-}
+const hasPortrait=key=>['aguaje','solstice','aqua'].includes(key)
 const modal=$('dialog'),content=$('#content')
-label($('#close'),t('Zavřít','Close'))
-label($('#expand'),t('Zvětšit','Expand'))
-$('#close').onclick=()=>modal.close()
-modal.onclick=e=>{if(e.target===modal)modal.close()}
-modal.onclose=()=>{content.firstChild?.dispose?.();content.replaceChildren();playback()}
-async function openProject(i){
- const [key,title,client,type,desc]=projects[i],src=pic(i)+'.webp'
- $('#stage video').pause()
- content.innerHTML=(isBanner(key)?'<video playsinline controls autoplay loop muted poster="'+src+'" src="'+pic(i)+'.mp4"></video>':'<div class="orbit"><img alt="'+title+'" src="'+src+'"><span>'+t('Načítám model…','Loading 3D…')+'</span></div>')+'<h3>'+title+' · '+client+'</h3><p>'+desc+'</p>'
- modal.showModal()
- if(isBanner(key))return
- const panel=content.firstChild
- try{
- if(!window.showObject)await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='viewer.js';s.onload=ok;s.onerror=fail;document.head.append(s)})
- if(!panel.isConnected)return
- await window.showObject(panel,key,title,src)
- if(cs&&panel.isConnected){
- panel.querySelector('span').textContent=panel.querySelector('canvas')?'Tažením otáčíte, dvěma prsty nebo kolečkem přibližujete.':'3D není dostupné. Zobrazuji náhled.'
- panel.querySelectorAll('button').forEach((b,j)=>label(b,['Oddálit','Výchozí pohled','Přiblížit'][j]))
+const mobile=matchMedia('(max-width:700px)')
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData
+const label=(el,v)=>{el.title=v;el.setAttribute('aria-label',v)}
+const loops=[]
+function sync(){
+ for(const state of loops){
+  const {video,visible,paused,src}=state
+  if(!visible||paused||modal.open||document.hidden){video.pause();continue}
+  if(!video.hasAttribute('src'))video.src=src+'.mp4'
+  video.play().catch(()=>{})
  }
- }catch{panel.querySelector('span').textContent=t('3D není dostupné.','3D unavailable.')}
 }
-$('#stage').onclick=$('#expand').onclick=()=>openProject(active)
-$('#pause').onclick=()=>{paused=!paused;playback()}
-projects.forEach(([key,title,client,type],i)=>{
- if(isBanner(key)){
- const b=document.createElement('button');b.textContent=title;b.onclick=()=>feature(i);$('.steps').append(b)
+document.addEventListener('visibilitychange',sync)
+function loop(video,control,key,title){
+ const state={video,paused:quiet}
+ loops.push(state)
+ function update(){
+  state.src=publicWork[key]+(hasPortrait(key)&&mobile.matches?'-mobile':'')
+  video.removeAttribute('src')
+  video.poster=state.src+'.webp'
+  video.load()
+  sync()
  }
- const card=document.createElement('button')
+ function paint(){
+  control.innerHTML=video.paused?play:pause
+  label(control,(video.paused?t('Přehrát','Play'):t('Pozastavit','Pause'))+' '+title)
+ }
+ control.onclick=()=>{state.paused=!video.paused;sync()}
+ video.onplay=video.onpause=paint
+ video.muted=true
+ paint()
+ update()
+ if(hasPortrait(key))mobile.addEventListener('change',update)
+ new IntersectionObserver(([entry])=>{state.visible=entry.isIntersecting;sync()}).observe(video)
+}
+for(const project of projects){
+ const [key,title,client,type,desc]=project
+ const card=document.createElement('article')
  card.className=key
- card.innerHTML='<div class="photo"><img loading="lazy" src="'+pic(i)+'.webp" alt=""><span>'+(isBanner(key)?'▶':'3D')+'</span></div><h3>'+title+'</h3><small>'+client+' · '+type+'</small>'
- card.onclick=()=>openProject(i);$('.gallery').append(card)
-})
-feature(0)
-for(const [id,title] of [['Wduf4I4ZcaQ','Your Music Taste Is Objectively Wrong'],['AaTNxyxXPhg','How Gaming Ruined My Life'],['rtrBymCGBMI','RLCraft Hardcore Is Pure Chaos']]){
- const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id
- a.innerHTML='<div class="photo"><img loading="lazy" src="media/yt-'+id+'.webp" alt=""></div><h3>'+title+' ↗</h3>'
+ const banner=isBanner(key),src=publicWork[key]
+ const image='<picture>'+(hasPortrait(key)?'<source media="(max-width:700px)" srcset="'+src+'-mobile.webp">':'')+'<img loading="lazy" alt="" src="'+src+'.webp"></picture>'
+ card.innerHTML='<div class="frame"><button class="media">'+(banner?'<video playsinline muted loop preload="none"></video>':image)+'</button>'+(banner?'<button class="round"></button>':'')+'</div>'
+ const action=key==='peak'?t('Otočit o 360°','Rotate 360°'):['aqua','winter'].includes(key)?t('Celá kolekce','View collection'):t('Detail projektu','View project')
+ const link='<button class="link">'+action+arrow+'</button>'
+ card.insertAdjacentHTML('beforeend',key==='peak'?'<section><div class="eyebrow">'+client+' · '+type+'</div><h3>'+title+'</h3><p class="description">'+desc+'</p>'+link+'</section>':'<div class="caption"><div><h3>'+title+'</h3><p>'+client+' · '+type+'</p></div>'+link+'</div>')
+ $('#work').append(card)
+ if(banner)loop(card.querySelector('video'),card.querySelector('.round'),key,title)
+ for(const el of card.querySelectorAll('.media,.link')){
+  const spin=key==='peak'&&el.matches('.link')
+  label(el,(el.matches('.link')?action:t('Detail projektu','View project'))+' · '+title)
+  el.onclick=()=>openProject(project,spin?'spin':null)
+ }
+}
+$('#close').innerHTML=icon('M5 5l14 14M19 5 5 19')
+label($('#close'),t('Zavřít','Close'))
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{
+ const r=modal.getBoundingClientRect()
+ if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
+}
+let dispose
+function clearDisplay(){
+ dispose?.()
+ dispose=null
+ $('#content video')?.pause()
+ $('.display')?.replaceChildren()
+}
+modal.onclose=()=>{
+ clearDisplay()
+ content.replaceChildren()
+ sync()
+}
+function gallery(title,choices,initial,draw){
+ $('#projectTitle').textContent=title
+ content.innerHTML='<div class="display"></div><div class="options" role="group"></div><p></p>'
+ const display=$('.display'),options=$('.options'),note=$('#content p')
+ options.setAttribute('aria-label',t('Zobrazení','Views'))
+ function show(value){
+  clearDisplay()
+  display.className='display'
+  display.scrollTo(0,0)
+  note.replaceChildren()
+  for(const button of options.children)button.setAttribute('aria-pressed',button.value===value)
+  draw(value,display,note)
+ }
+ for(const [value,text] of choices){
+  const button=document.createElement('button')
+  button.textContent=text
+  button.value=value
+  button.onclick=()=>{if(button.getAttribute('aria-pressed')!=='true')show(value)}
+  options.append(button)
+ }
+ modal.showModal()
+ modal.scrollTop=0
+ sync()
+ show(choices.some(([key])=>key===initial)?initial:choices[0][0])
+}
+function still(display,path,alt){
+ const img=new Image()
+ img.src=path+'.webp'
+ img.alt=alt
+ img.tabIndex=0
+ img.setAttribute('role','button')
+ label(img,alt+' · '+t('Změnit přiblížení','Toggle zoom'))
+ img.onclick=()=>{img.setAttribute('aria-pressed',display.classList.toggle('zoom'))}
+ img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}}
+ display.append(img)
+}
+function animation(display,path,preview){
+ display.innerHTML='<video playsinline controls controlslist="nodownload" muted loop poster="'+path+'.webp" src="'+path+'.mp4"></video>'
+ const v=display.firstChild
+ v.muted=true
+ if(preview?.poster.endsWith(path+'.webp')&&preview.currentTime>0)v.currentTime=preview.currentTime
+ if(!quiet)v.play().catch(()=>{})
+}
+const sizes=[['desktop',t('Počítač','Desktop')],['mobile',t('Mobil','Mobile')]]
+const views={
+ peak:[['hero','Studio'],['spin','360°'],['swiss',t('Kampaň','Campaign')],['front',t('Zepředu','Front')],['back',t('Zezadu','Back')],['detail','Detail']],
+ winter:[['winter','Evergreen'],['cranberry','Cranberry'],['stream','Stream'],['snowlight',t('Snowlight · studie','Snowlight · Studio version')]],
+ aqua:[...sizes,...['Blanca','Chichita','Pachamama','Purifica','Rosita','Viva'].map(name=>[name.toLowerCase(),name])]
+}
+function openProject([key,title,client,type,desc],view){
+ const preview=$('.'+key+' video')
+ const initial=view||(hasPortrait(key)&&mobile.matches?'mobile':null)
+ gallery(title+' · '+client,views[key]||sizes,initial,(value,display,note)=>{
+  note.textContent=desc
+  if(value==='spin'){
+   dispose=rotateProduct(display,t,icon)
+   note.textContent=t('HD načte jemnější detaily právě zvoleného úhlu. Přibližujte dvěma prsty, kolečkem nebo tlačítky.','HD loads a sharper image of the angle you choose. Pinch, scroll or use the controls to zoom.')
+  }else if(value==='stream'){
+   display.innerHTML='<div class="streamStage"><ds-gift lang="cs"></ds-gift></div>'
+   note.textContent=t('Interaktivní vánoční banner pro termohrnek Stream. Pohybem kurzoru rozhýbete jednotlivé vrstvy.','I built this interactive holiday banner for the Stream tumbler. Move the pointer across the scene to shift the layers.')
+  }else if(isBanner(value)){
+   animation(display,publicWork[value],preview)
+   if(value==='swiss')note.textContent=t('Taška Swiss Peak v pohybu na vánoční úvodní stránce DESISTORE.','The Swiss Peak bag in motion on DESISTORE’s holiday homepage.')
+   if(value==='cranberry')note.textContent=t('Pro červenou variantu jsem scénu přestavěl pro dvě termonádoby.','For the cranberry version, I rebuilt the scene around a pair of flasks.')
+   if(value==='snowlight')note.textContent=t('Studiová varianta kampaně se studeným světlem a padajícím sněhem.','An alternate studio cut with cool light and falling snow.')
+  }else if(key==='peak'){
+   still(display,'media/collection/peak-'+value,title+' · '+views.peak.find(([id])=>id===value)[1])
+  }else if(key==='aqua'){
+   const hero=value==='desktop'||value==='mobile'
+   const name=views.aqua.find(([id])=>id===value)[1]
+   still(display,hero?publicWork.aqua+(value==='mobile'?'-mobile':''):'media/aqua/'+value,'Aquas · '+name)
+   if(!hero)note.textContent=t('Aqua '+name+' v produktové galerii Sacred Gallery.','Aqua '+name+' in the Sacred Gallery product gallery.')
+  }else animation(display,publicWork[key]+(value==='mobile'?'-mobile':''),preview)
+ })
+}
+
+const films=[
+ ['puJIysBw4Qs','The Hall','8:14',t('Krátký film v Blenderu','Blender short film')],
+ ['fr_r7QmG8Eo','STUTTER','1:30',t('Hudební vizualizace','Music visualizer')],
+ ['Wduf4I4ZcaQ','Your Music Taste Is Objectively Wrong','2:34',t('Videoesej','Video essay')],
+ ['AaTNxyxXPhg','How Gaming Ruined My Life','5:32',t('Videoesej','Video essay')],
+ ['rtrBymCGBMI','RLCraft Hardcore Is Pure Chaos','5:53',t('Herní sestřih','Gaming edit')]
+]
+function openFilm([id,title]){
+ const local=location.protocol==='file:'
+ const choices=[['clip',t('Ukázka','Preview')]]
+ if(!local)choices.unshift(['full',t('Celé video','Full video')])
+ gallery(title,choices,null,(v,display,note)=>{
+  display.classList.add('theater')
+  if(v==='full'){
+   const frame=document.createElement('iframe')
+   frame.title=title
+   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+   frame.allowFullscreen=true
+   frame.referrerPolicy='strict-origin-when-cross-origin'
+   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&autoplay=1'
+   display.append(frame)
+  }else animation(display,'media/yt-'+id)
+  note.innerHTML='<a class="link" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">'+t('Přehrát na YouTube','Watch on YouTube')+' ↗</a>'
+ })
+}
+for(const film of films){
+ const [id,title,time,type]=film
+ const a=document.createElement('a')
+ a.href='?lang='+t('cs','en')+'&film='+id
+ a.innerHTML='<div class="media videoTile"><img loading="lazy" src="media/yt-'+id+'.webp" alt=""><video muted playsinline loop preload="none"></video><span class="round">'+play+'</span></div><h3>'+title+'</h3><small>'+type+' · '+time+'</small>'
+ const video=a.querySelector('video')
+ video.muted=true
+ video.onplaying=()=>{if(!video.paused)video.classList.add('running')}
+ a.onmouseenter=a.onfocus=()=>{
+  if(quiet||modal.open)return
+  if(!video.src)video.src='media/yt-'+id+'.mp4'
+  video.play().catch(()=>{})
+ }
+ a.onmouseleave=a.onblur=()=>{video.pause();video.classList.remove('running')}
+ a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  a.onmouseleave()
+  openFilm(film)
+ }
  $('.videos').append(a)
 }
+const selected=projects.find(([key])=>key===url.searchParams.get('project'))
+const selectedFilm=films.find(([id])=>id===url.searchParams.get('film'))
+if(selected)openProject(selected,url.searchParams.get('view'))
+else if(selectedFilm)openFilm(selectedFilm)

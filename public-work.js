@@ -1,9 +1,12 @@
-// Both public galleries use this list. Add only finished portfolio pieces.
-// Private previews, drafts and social post studies stay outside the public tree.
+// Both public galleries use this list. Source scenes and drafts stay private.
 const publicWork = Object.freeze({
  aguaje: 'media/work/aguaje',
- winter: 'media/work/winter',
  peak: 'media/collection/peak-hero',
- mikulas: 'media/collection/mikulas'
+ swiss: 'media/work/swiss',
+ winter: 'media/work/winter',
+ cranberry: 'media/work/cranberry',
+ snowlight: 'media/work/snowlight',
+ aqua: 'media/aqua/hero',
+ solstice: 'media/work/solstice'
 })
 const isBanner = key => publicWork[key]?.startsWith('media/work/')

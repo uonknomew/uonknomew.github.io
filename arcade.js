@@ -138,14 +138,7 @@ function show(tile,silent=false){
  }else if(item===couch){
   screen.insertAdjacentHTML('beforeend','<img class="wipe" alt="" src="media/reference.webp">')
  }else if(item.views){
-  const still=screen.firstChild
   screen.classList.add('renderPeek')
-  screen.onpointermove=e=>{
-   const rect=screen.getBoundingClientRect()
-   const f=Math.max(0,Math.min(.999,(e.clientX-rect.x)/rect.width))
-   if(item.views.length>1)still.src='media/collection/thumb/'+item.views[Math.floor(item.views.length*f)][1]+'.webp'
-   else if(!motionOff)still.style.objectPosition=(f*100)+'% 50%'
-  }
  }else if(item.clip&&!motionPreference.matches){
   const v=document.createElement('video')
   v.playsInline=v.loop=true
@@ -196,7 +189,7 @@ function show(tile,silent=false){
  const play=tool(item.stage?'sound':item===couch||item.views?'eye':'play',item.stage?'Play track':item===couch?'Compare photo':item.views?'View render':'Play '+name,()=>{
   choose(i,!!item.stage)
   if(item.clip)watch(item)
-  if(item.views)explore(item)
+  if(item.views)zoom()
 
  })
  bar.prepend(play)
