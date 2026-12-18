@@ -154,7 +154,7 @@ body{background:var(--ink);color:var(--paper);font-family:Geist,-apple-system,sa
 .wrap{width:min(91%,1680px)}
 header{background:#101010cf;border-color:#ffffff17}
 nav{height:70px;gap:2.4vw}
-.brand{font-size:17px;font-weight:570;margin-right:0}
+.brand{font-size:17px;font-weight:570;margin-right:0;white-space:nowrap}
 .brand img{filter:none}
 .clock,.slate,.timeline output,h3[data-no]::before,.videos small{font:500 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.03em;text-transform:uppercase}
 .clock{margin-right:auto;display:flex;align-items:center;gap:9px;color:#cccac5}
@@ -226,4 +226,5 @@ dialog{--grey:#595961;--blue:#0066c6}
  .direct a{grid-template-columns:1fr auto;gap:8px;font-size:5.7vw}
  .direct small{grid-column:1/-1}
 }
+@media(max-width:380px){.brand img{display:none}}
 @media(max-width:360px){nav{gap:7px}#contactLink{padding:7px 9px}}
