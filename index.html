@@ -1,65 +1,51 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bartoloměj Brabec — uonknomew</title>
-<meta property="og:title" content="Bartoloměj Brabec — Selected work">
-<meta property="og:description" content="Minecraft mods, music tools and motion design by uonknomew.">
-<meta property="og:image" content="https://uonknomew.github.io/assets/share-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bartoloměj Brabec and the chrome uonknomew mark">
-<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Selected projects by Bartoloměj Brabec. Minecraft mods, music tools and motion design.">
-<meta name="theme-color" content="#101010"><link rel="icon" href="logo.svg">
-<link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-</head><body id="top">
-<header><a class="brand" href="#top"><img width="40" height="40" src="logo.svg" alt="">uonknomew</a>
-<nav><a href="#work">Work</a><a href="#about">About</a><a href="#links">Links <span>↓</span></a></nav></header>
-<main><section class="hero">
-<div class="intro"><small><i></i>Independent developer &amp; designer</small>
-<h1>Bartoloměj<br>Brabec<em>.</em></h1>
-<p>I make Minecraft mods, tools for music and video, and the animations that show how they work.</p>
+<title>uonknomew — Bartoloměj Brabec</title>
+<meta name="description" content="Commercial motion design, animated storefront banners, 3D product renders and video editing by Bartoloměj Brabec.">
+<meta property="og:title" content="uonknomew — Motion design, 3D and video">
+<meta property="og:image" content="https://uonknomew.github.io/assets/share-2.jpg">
+<link rel="icon" href="logo.svg"><link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="screening.css"><link rel="stylesheet" href="album.css"><link rel="stylesheet" href="portfolio.css"><link rel="stylesheet" href="stage.css"></head>
+<body>
+<div id="backdrop"><div id="threshold"><div id="leaf"><i></i></div></div></div><div id="cinema" aria-hidden="true"></div><canvas id="tides" aria-hidden="true"></canvas><div id="shade"></div>
+<button id="entrance" aria-label="Play project"><img src="entry.svg" alt=""></button>
+<header><button id="brand"><img src="assets/mark-sm.webp" alt="">uonknomew</button>
+<nav aria-label="Portfolio"><button>Commercial</button><button>Videos</button><button>All</button><button>Blender</button></nav>
+<div id="tools"><button id="motion" aria-label="Pause motion" title="Pause motion"><span></span></button><button id="browse" aria-label="Search all work" title="Search all work (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="info">Info</button></div></header>
+<main>
+<div id="art"></div>
+<section id="copy" aria-live="polite">
+<div id="client"></div><h1></h1><p id="intro"></p>
+<div id="actions"></div>
+<div id="player" hidden>
+<button id="play" aria-label="Play track">▶</button>
+<div class="transport"><div class="track"><b id="track"></b><time>0:00</time></div>
+<div id="wave"><div id="bars"></div><input type="range" min="0" max="1" value="0" step=".1" aria-label="Seek through track"></div></div>
 </div>
-<figure><picture><source media="(max-width:640px)" srcset="assets/mark-sm.webp"><img src="assets/mark.webp" width="1440" height="1440" fetchpriority="high" alt=""></picture></figure>
+<div id="recordTools">
+<button id="backSong" aria-label="Previous track" title="Previous track"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></svg></button>
+<button id="nextSong" aria-label="Next track" title="Next track"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
+<button id="songs"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h10M3 19h8M17 10v10l6-5z"/></svg>Tracks</button>
+<button id="immerse"><svg viewBox="0 0 24 24"><path d="M2 12q5-13 10 0t10 0M2 12q5 13 10 0t10 0"/></svg><span>Visuals</span></button>
+</div>
 </section>
-<section id="work"><div class="rail"><h2>Selected work</h2><small>01 — 05 &nbsp; ↓</small></div>
-<div class="grid">
-<article><a class="cover green" href="https://github.com/uonknomew/matcha-fabric" aria-label="View Matcha for Fabric on GitHub">
-<img src="assets/glade.webp" width="2000" height="1400" alt="Isometric pine forest split by a turquoise waterfall"><b>01</b><span>↗</span></a>
-<small>Minecraft &nbsp; / &nbsp; Fabric 26.2 &nbsp; / &nbsp; Alpha</small>
-<h3><a href="https://github.com/uonknomew/matcha-fabric">Matcha for Fabric</a></h3>
-<p>Keep a compass on your belt, craft from nearby chests or mine a block together. Nine independent mods let you pick the changes you want.</p>
-<a class="line" href="https://github.com/uonknomew/matcha-fabric/releases">Browse builds ↗</a></article>
-<article><a class="cover orange" href="https://github.com/uonknomew/relay-mix" aria-label="View Relay Mix on GitHub">
-<div class="record"><div class="label">RELAY<div></div>MIX</div></div><b>02</b><span>↗</span></a>
-<small>Music &nbsp; / &nbsp; Spicetify extension</small>
-<h3><a href="https://github.com/uonknomew/relay-mix">Relay Mix</a></h3>
-<p>A softer ending for tracks in Spotify’s desktop player. Relay uses the track’s tempo to time a fade over the last bar. Touch the volume and you’re back in control.</p>
-<a class="line" href="https://github.com/uonknomew/relay-mix#readme">Explore the extension ↗</a></article>
-</div></section>
-<section class="film"><div class="screen"><a id="watch" href="https://www.youtube.com/watch?v=ZiOHUfMmDpI" aria-label="Play the Matcha Flavoured update showcase"><img src="assets/showcase.webp" alt="" width="1280" height="720" loading="lazy"><span>▶</span></a></div>
-<div><small>03 &nbsp; / &nbsp; Motion design &amp; editing</small><h3>Matcha Flavoured</h3>
-<p>How do you explain a whole update in 74 seconds? I gave each change its own visual cue, from a copper bucket to a dragon egg that switches mob spawning on and off.</p>
-<p class="credit">Data pack by Klei_Wright. Edit by me.</p><a class="line" href="https://www.youtube.com/watch?v=ZiOHUfMmDpI">Watch on YouTube ↗</a></div></section>
-<div class="grid extras">
-<article><a class="cover lavender" href="https://github.com/uonknomew/relay-for-lucid" aria-label="Relay for Lucid on GitHub"><b>04</b><span>↗</span><div class="deck" aria-hidden="true"><div class="sleeve"></div><div class="queue">Up next<div></div><div></div><div></div></div><div class="bar">◀ &nbsp; II &nbsp; ▶ <div></div></div></div></a>
-<small>Interface design &nbsp; / &nbsp; Spicetify</small><h3>Relay for Lucid</h3><p>I wanted to see the next song without leaving the one playing. My take on the Lucid theme docks the queue beside the artwork and keeps playback controls within reach.</p><a class="line" href="https://github.com/uonknomew/relay-for-lucid">Explore the theme ↗</a></article>
-<article><a class="cover mint" href="https://uonknomew.github.io/worklog-web/" aria-label="Open Worklog"><b>05</b><span>↗</span><div class="clock" aria-hidden="true">45<sub>min</sub></div></a>
-<small>Web app &nbsp; / &nbsp; Offline</small><h3>Worklog</h3><p>A place to log the minutes between edits. I can check where the day went, group time by client and export my records. Entries stay in the browser.</p><a class="line" href="https://uonknomew.github.io/worklog-web/">Open Worklog ↗</a></article>
-</div>
-<section id="about"><small><i></i>About me</small><div><h2>If something takes five clicks, I’ll spend a weekend making it take one.</h2><p>I’m Bart, also known as uonknomew. Most of my projects start with something I keep doing while editing a video, listening to music or playing Minecraft. I build a tool, try it in my own setup and make a short video about the parts worth sharing.</p>
-<a class="line" href="https://www.youtube.com/@uonknomew">Watch on YouTube ↗</a></div></section><section id="links"><div class="rail"><h2>All links</h2><button id="copy" hidden>Copy links page</button></div><div class="directory"><div><h3>Watch & follow</h3><a href="https://www.youtube.com/@uonknomew">YouTube <span aria-hidden="true">↗</span></a>
-<a href="https://www.instagram.com/uonknomew/">Instagram <span aria-hidden="true">↗</span></a>
-<a href="https://www.tiktok.com/@uonknomew">TikTok <span aria-hidden="true">↗</span></a>
-<a href="https://www.threads.com/@uonknomew">Threads <span aria-hidden="true">↗</span></a>
-<a href="https://www.facebook.com/1597767820077364">Facebook <span aria-hidden="true">↗</span></a></div>
-<div><h3>Profiles & bookings</h3><a href="https://github.com/uonknomew">GitHub <span aria-hidden="true">↗</span></a>
-<a href="https://modrinth.com/user/uonknomew">Modrinth <span aria-hidden="true">↗</span></a>
-<a href="https://steamcommunity.com/id/uonknomew/">Steam <span aria-hidden="true">↗</span></a>
-<a href="https://open.spotify.com/user/31wwywhdvjdelo2u7j6oa62pwqfe">Spotify <span aria-hidden="true">↗</span></a>
-<a href="https://www.fiverr.com/extermit">Fiverr <span aria-hidden="true">↗</span></a></div>
-<div><h3>Code & tools</h3><a href="https://github.com/uonknomew?tab=repositories">All repositories <span aria-hidden="true">↗</span></a>
-<a href="https://github.com/uonknomew/matcha-fabric/releases">Matcha builds <span aria-hidden="true">↗</span></a>
-<a href="https://github.com/uonknomew/worklog-web">Worklog source <span aria-hidden="true">↗</span></a>
-<a href="https://github.com/uonknomew/openusage">OpenUsage fork <span aria-hidden="true">↗</span></a></div></div></section></main>
-<footer><a href="#top" class="brand"><img width="36" height="36" loading="lazy" src="logo.svg" alt="">uonknomew</a><a href="#top">Back to top ↑</a></footer>
-<script src="motion.js"></script></body></html>
+</main>
+<footer><div id="controls"><button id="workFilter" hidden>Client work</button>
+<div><button id="prev" aria-label="Previous work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button><button id="shelfToggle" aria-expanded="false" aria-controls="strip"><span>Explore work</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><button id="next" aria-label="Next work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button></div></div>
+<div id="strip" hidden aria-label="Choose a work"></div></footer>
+<audio preload="metadata"></audio>
+<aside id="mini" aria-label="Now playing" hidden>
+<button id="returnSong" title="Back to music"><img alt=""><span></span></button>
+<button id="miniPrev" title="Previous track" aria-label="Previous track"></button>
+<button id="miniPlay" aria-label="Pause track"><svg viewBox="0 0 24 24"><path/></svg></button>
+<button id="miniNext" title="Next track" aria-label="Next track"></button>
+<button id="miniQueue" title="Tracks" aria-label="Choose a track"></button>
+<button id="miniClose" title="Stop music" aria-label="Stop music"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<input id="miniSeek" type="range" min="0" max="1" step=".1" value="0" aria-label="Seek music">
+</aside>
+<dialog><button id="close" aria-label="Close">×</button><div id="content"></div></dialog>
+<template id="about"><article><small>uonknomew</small><h2>Bartoloměj Brabec</h2>
+<p>I’m Bart. I started editing videos in 2017. I’ve cut radio clips for Hitrádio, animated packaging for Inca Botanica and made recipe videos for DESISTORE.</p><div class="links"><a href="https://www.youtube.com/@uonknomew">YouTube ↗</a><a href="https://soundcloud.com/extermit">SoundCloud ↗</a><a href="https://www.instagram.com/uonknomew/">Instagram ↗</a><a href="https://www.tiktok.com/@uonknomew">TikTok ↗</a><a href="https://www.fiverr.com/extermit">Fiverr ↗</a></div>
+<p>Use the arrow keys to browse projects or press / to search.</p></article></template>
+<script src="tracks.js"></script><script src="album.js"></script><script src="projection.js"></script><script src="screening.js"></script><script src="motion.js"></script><script src="arcade.js"></script><script src="browse.js"></script><script src="stage.js"></script></body></html>

@@ -1,0 +1,195 @@
+#recordTools,#tides{display:none}
+.music #tides{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.music #backdrop{filter:blur(40px) brightness(.42) saturate(1.3)}
+.music #shade{background:linear-gradient(180deg,#0b090f66,transparent 23%,transparent 65%,#0b090fd9),linear-gradient(90deg,#09060eaf,transparent 72%)}
+.music #copy{max-width:min(47vw,780px)}
+.music h1{font-size:clamp(39px,min(5vw,7.8vh),88px);line-height:1.02;letter-spacing:-.05em;margin:0 0 .32em}
+.music #intro{max-width:34em;font-size:clamp(15px,1.08vw,20px);color:#fffdf1df}
+.music .disc{animation-play-state:paused}
+.music.playing .disc{animation-play-state:running}
+.music #recordTools{display:flex;align-items:center;margin-top:8px;gap:12px}
+#recordTools button{display:flex;align-items:center;gap:7px;min-height:38px;min-width:32px;justify-content:center;letter-spacing:-.025em;font-size:14px}
+#recordTools button:hover{transform:translateY(-2px)}
+#recordTools button:disabled{opacity:.34;pointer-events:none}
+#recordTools svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#recordTools button:nth-child(-n+2) svg{fill:currentColor}
+#songs,#immerse{margin-left:10px}
+#player{max-width:620px}
+#player time,#albumList time{font-variant-numeric:tabular-nums;font-weight:450;color:#fffd}
+#track{letter-spacing:-.025em;font-size:clamp(16px,1.25vw,23px);line-height:1.1;font-weight:580}
+#wave{height:36px;margin-top:8px}
+#bars i{border-radius:8px;background:#fff8}
+#bars i.lit{background:var(--acid)}
+dialog.listing{width:min(580px,94vw);max-height:80svh;border-radius:20px;overscroll-behavior:contain}
+.listing #close{z-index:4}
+#albumList{padding:0 26px 26px}
+#albumList h3{display:flex;align-items:center;gap:16px;margin:0;padding:20px 0 12px;position:sticky;top:0;background:#121213;font-size:23px;letter-spacing:-.045em;font-weight:600}
+#albumList img{width:48px;border-radius:5px}
+#albumList button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;letter-spacing:-.02em;border-bottom:1px solid #fff1}
+#albumList button[aria-current]{color:var(--acid)}
+#albumList button[aria-current] span:before{content:'♫';margin-right:8px}
+.listening .music :is(footer,#art,h1,#intro,header){display:none}
+.listening .music{display:flex;flex-direction:column;justify-content:end}
+.listening .music main{min-height:100svh;align-items:end;justify-content:center;padding-bottom:5svh}
+.listening .music #copy{width:min(600px,90vw);max-width:100%;text-shadow:0 2px 6px black}
+.listening .music #shade{background:linear-gradient(transparent 62%,#07050ad9)}
+.listening .music #recordTools{justify-content:center}
+.listening .music #immerse{color:var(--acid)}
+@media(max-width:850px){
+ .music #copy{max-width:100%}
+ .music h1{font-size:clamp(30px,min(8.7vw,5.1svh),48px)}
+ .music #intro{font-size:14px;line-height:1.32;margin-bottom:12px}
+ .music main{gap:16px;padding-block:12px}
+ .music #art{width:min(49vw,22svh)}
+ .music #shade{background:linear-gradient(#08060b99,transparent 25%,#07050a99 54%,#07050ad9)}
+ .music #recordTools{gap:8px;margin-top:0}
+ #songs,#immerse{margin-left:4px}
+ #recordTools button{font-size:13px}
+ #player{margin-top:12px}
+ #wave{height:30px}
+ #albumList{padding-inline:16px}
+ .listing #close{top:4px;right:5px;width:36px;height:36px}
+}
+
+.music.alternate :is(#recordTools,#player,#tides){display:none}
+#mini:not([hidden]){display:flex}
+#mini{
+ position:fixed;top:calc(6.8vh + 50px);right:var(--pad);z-index:6;
+ width:min(392px,42vw);padding:9px 10px 12px;gap:3px;align-items:center;
+ color:#fffaf0;border:1px solid #fff3;border-radius:20px;overflow:hidden;
+ background:linear-gradient(110deg,#161419ce,#141317ab);
+ backdrop-filter:blur(24px) saturate(1.45);-webkit-backdrop-filter:blur(24px) saturate(1.45);
+ box-shadow:0 10px 36px #0004,inset 0 1px #fff1;
+ animation:arrive .32s cubic-bezier(.16,1,.3,1)
+}
+@keyframes arrive{from{opacity:0;translate:0 -8px}}
+#mini button{display:flex;align-items:center;justify-content:center;flex:none;width:32px;height:38px;border-radius:50%}
+#mini button:disabled{opacity:.32;pointer-events:none}
+#mini svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#mini :is(#miniPrev,#miniNext) svg{fill:currentColor}
+#mini #miniPlay{background:var(--acid);color:#141313;width:37px;height:37px}
+#mini #miniPlay:hover{background:white;transform:scale(1.07)}
+#mini #miniPlay svg{fill:currentColor;stroke:none;width:22px;height:22px}
+#mini #returnSong{flex:1;min-width:0;gap:10px;border-radius:10px;justify-content:flex-start;text-align:left}
+#returnSong img{height:38px;aspect-ratio:1;border-radius:10px}
+#returnSong span{font-size:13px;font-weight:580;letter-spacing:-.02em;line-height:1.17;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mini #miniClose{width:24px;color:#fffb}
+#mini #miniClose:hover{color:white}
+#miniSeek{inset:auto 0 0;opacity:1;height:14px;appearance:none;background:linear-gradient(90deg,var(--acid) var(--pos),#fff3 var(--pos)) center bottom/100% 4px no-repeat}
+#miniSeek::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:var(--acid);margin-top:9px}
+#miniSeek:hover,#miniSeek:focus-visible{background-size:100% 7px}
+#miniSeek:focus-visible{outline-offset:-2px}
+@media(max-width:850px){
+ body:has(#mini:not([hidden])) footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ #mini{width:min(94vw,398px);top:auto;bottom:calc(10px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
+}
+@media(max-width:370px){
+ #mini{padding-inline:7px;gap:1px}
+ #mini #returnSong{gap:7px}
+ #returnSong span{font-size:12px}
+}
+@media(min-width:851px){
+ .video[data-format=portrait] #mini,.video[data-format=banner] #mini{left:var(--pad);right:auto}
+}
+@media(max-width:850px){
+ body:has(#mini:not([hidden])) footer{padding-bottom:10px}
+ body:has(#mini:not([hidden])){grid-template-rows:auto 1fr auto auto}
+ #mini{position:sticky;right:auto;transform:none;justify-self:center;margin-bottom:calc(10px + env(safe-area-inset-bottom))}
+ body.video[data-format=portrait]:has(#mini:not([hidden])) #cinema{height:32svh}
+ body.video[data-format=portrait]:has(#mini:not([hidden])) main{padding-top:calc(32svh + 20px)}
+}
+
+.orbit canvas:focus-visible{outline:2px solid var(--acid);outline-offset:-3px}
+@media(max-width:850px) and (max-height:740px) and (orientation:portrait){
+ header{padding-top:10px;gap:7px}
+ main,.music main{padding-block:10px;gap:8px}
+ .hall main,.video main{min-height:0}
+ .hall{--poster-h:min(56svh,148vw)}
+ .hall #backdrop{background-size:auto var(--poster-h)}
+ .hall h1{font-size:min(16.5vw,9svh)}
+ .hall #client{font-size:14px}
+ .hall #copy{padding-bottom:0}
+ .video[data-format=portrait] main{padding-top:calc(32svh + 18px)}
+ body.video[data-format=portrait] #cinema{height:32svh;top:90px}
+ #copy p,.music #intro{font-size:13px;line-height:1.32;margin-bottom:9px}
+ .still #art{max-width:35svh}
+ .still h1{font-size:32px}
+ .music #art{width:18svh}
+ .music h1{font-size:26px}
+ .music #player{margin-top:5px}
+ #actions{gap:10px;font-size:13px;flex-wrap:wrap}
+ #actions>:first-child{padding:10px 14px}
+ footer{padding-bottom:10px}
+ #controls{margin-bottom:1px}
+}
+@media(min-width:625px) and (max-width:1050px) and (max-height:505px){
+ :root{--pad:3vw}
+ body>header{flex-wrap:nowrap;gap:8px;padding:6px var(--pad)}
+ #brand{font-size:19px;gap:6px}
+ #tools{gap:9px}
+ #tools button,#info,nav button{font-size:13px}
+ nav{order:0;position:static;width:auto;transform:none;gap:1.8vw}
+ nav button{gap:4px}
+ nav svg.glyph{width:16px}
+ main,.music main,.video main,.hall main,body.video[data-format] main{
+  flex-direction:row;align-items:center;justify-content:space-between;gap:2vw;min-height:0;padding:5px var(--pad)
+ }
+ #copy,.music #copy,.video #copy,.hall #copy,body.video[data-format=banner] #copy{width:50vw;max-width:50vw;padding:0}
+ #art{order:2;width:40vw}
+ .still #art{width:min(42vw,70svh)}
+ .music #art{width:42svh;margin-right:10vw}
+ .music #art img{max-height:42svh}
+ .orbit{height:50svh}
+ .orbit>span{display:none}
+ .hall{--poster-h:max(56.25vw,100svh);--mouth-y:calc(50svh + var(--poster-h)*.10833)}
+ .hall #backdrop{background-size:cover;background-position:center}
+ .hall #entrance{width:18vw}
+ .hall #shade,.video #shade,.video:has(#cinema .running) #shade{background:linear-gradient(90deg,#09070ad9,transparent 73%),linear-gradient(transparent 65%,#080609db)}
+ .video #cinema{height:100svh;mask-image:none}
+ body.video:is([data-format=portrait],[data-format=banner]) #cinema,body.video[data-format=portrait]:has(#mini:not([hidden])) #cinema{top:14svh;right:21vw;translate:50%;height:55svh;width:auto}
+ body.video[data-format=banner] #cinema{width:39vw;height:auto;top:26svh}
+ #client,.hall #client{font-size:13px}
+ .hall h1{font-size:16svh;margin:0}
+ .video h1,.still h1,.music h1{font-size:min(4vw,7.3svh);margin:4px 0}
+ .video.pulse h1{font-size:11svh}
+ #copy p,.music #intro{font-size:13px;line-height:1.26;margin-bottom:7px}
+ #actions,.hall #actions,.video #actions{gap:6px 12px;font-size:12px;flex-wrap:wrap}
+ #actions>:first-child{padding:9px 13px}
+ .music #player{margin-top:4px}
+ #play{width:37px;height:37px}
+ #wave{height:20px;margin-top:3px}
+ #track{font-size:14px}
+ .music #recordTools{margin:0;gap:5px}
+ #recordTools button{min-height:31px;font-size:12px}
+ footer{padding-bottom:6px}
+ #controls{margin-bottom:2px}
+ #controls button{height:30px}
+ #strip button{flex-basis:24svh}
+ #strip{gap:8px}
+ #strip .peakCard span{font-size:10cqw}
+}
+@media(max-height:600px) and (orientation:portrait){
+ .music #art{width:15svh}
+ .music h1{font-size:23px}
+ .music #intro{font-size:12px}
+ .still .orbit{height:30svh}
+ .music #recordTools button{min-height:32px}
+}
+@media(min-width:625px) and (max-width:1050px) and (max-height:505px){
+ body:has(#mini:not([hidden])){grid-template-rows:auto 1fr auto}
+ body #mini:not([hidden]){position:fixed;inset:auto auto calc(24svh / 1.68 + 12px) var(--pad);width:min(46vw,365px);padding:3px 6px 6px;margin:0;gap:2px;transform:none;border-radius:12px}
+ body:has(#mini:not([hidden])) #workFilter{margin-left:48vw}
+ body:has(#mini:not([hidden])) footer{padding-bottom:6px}
+ body:has(#mini:not([hidden])) #controls>div{gap:4px}
+ body:has(#mini:not([hidden])) #controls button{width:34px}
+ body:has(#mini:not([hidden])) #controls #workFilter{width:auto;font-size:13px}
+ #mini #returnSong span{font-size:12px}
+ #mini #returnSong img{width:30px;height:30px}
+ #mini button{width:29px;height:34px}
+ #mini #miniPlay{height:31px;width:31px}
+}
+
+.transport:has(#track:empty){display:flex;align-items:center;gap:12px}
+.transport:has(#track:empty) #wave{flex:1;margin:0}
+.transport:has(#track:empty) .track{order:2;font-variant-numeric:tabular-nums;min-width:5ch;justify-content:flex-end}
+#track:empty{display:none}

@@ -1,0 +1,100 @@
+:root{--acid:#94caff;--secondary:#f5f5f7cc}
+body{font-family:-apple-system,BlinkMacSystemFont,Geist,sans-serif;color:#f5f5f7}
+body>header{background:#09090b80;backdrop-filter:saturate(170%) blur(24px);-webkit-backdrop-filter:saturate(170%) blur(24px);z-index:3}
+body>header nav{background:none;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+body>header nav button,body>header nav button[aria-pressed=true]{background:none;font-weight:450;letter-spacing:-.01em}
+body>header nav button[aria-pressed=true],body>header nav button:hover{color:white}
+body>header nav button:not([aria-pressed=true]){color:#f5f5f7ae}
+body>header nav .glyph{display:none}
+#brand{font-size:19px;letter-spacing:-.045em;gap:6px}
+#brand img{width:26px;animation:none}
+#tools{gap:10px}
+#tools button{font-size:13px;display:grid;place-items:center;min-width:28px;height:32px}
+#tools .glyph{width:17px}
+#motion{width:28px}
+#tools #motion span{scale:.7}
+#copy h1,body.hall #copy h1,body:not(.hall,.pulse) #copy h1{font-family:-apple-system,BlinkMacSystemFont,Geist,sans-serif;font-style:normal;font-weight:630;letter-spacing:-.047em;line-height:1.04}
+#copy #client{color:#f5f5f7bd;font-weight:500;letter-spacing:-.015em}
+#copy #intro{color:#f5f5f7dc;font-weight:420;letter-spacing:-.012em;text-wrap:pretty}
+#entrance img{opacity:.68}
+#entrance:hover img{opacity:1}
+#actions{position:relative;gap:12px}
+#copy #actions>button:first-child,#player #play{background:#f5f5f7;color:#151516;font-weight:560}
+#copy #actions>button:first-child{padding:13px 22px;letter-spacing:-.016em}
+#copy #actions>button:first-child:hover,#player #play:hover{background:white;transform:scale(1.02)}
+#copy #moreActions{display:grid;place-items:center;background:#80808454;border-radius:50%;width:42px;height:42px}
+#copy #moreActions:hover,#copy #moreActions[aria-expanded=true]{background:#808084aa;color:white}
+#projectOptions{position:absolute;bottom:calc(100% + 10px);left:0;z-index:4;border-radius:18px;padding:6px;background:#19191cf5;box-shadow:0 12px 36px #0005,inset 0 0 0 1px #fff2}
+#actions #projectOptions button{display:flex;align-items:center;gap:7px;min-height:40px;padding:10px 14px;width:100%;font-size:14px;font-weight:500;white-space:nowrap;border-radius:12px;color:white;background:none}
+#actions #projectOptions button span{display:inline}
+#actions #projectOptions button:hover{background:#fff2;transform:none}
+#actions #projectOptions button svg{margin:0;transform:none;rotate:none}
+#actions #projectOptions button:nth-child(2) span{margin-right:-4px}
+#strip[hidden]{display:none}
+footer #controls{position:relative;justify-content:center;min-height:40px;margin-bottom:0}
+footer #controls>div{gap:8px}
+#controls #shelfToggle,#controls :is(#prev,#next){display:flex;align-items:center;justify-content:center;gap:8px;color:#fafafa;background:#79797e45;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;height:40px;width:40px}
+#controls #shelfToggle{width:auto;padding:0 18px;font:500 14px -apple-system,BlinkMacSystemFont,Geist,sans-serif;letter-spacing:-.018em}
+#controls #shelfToggle svg{transition:rotate .25s}
+#controls #shelfToggle[aria-expanded=true] svg{rotate:180deg}
+#controls #shelfToggle:hover,#controls :is(#prev,#next):hover{background:#88889072;transform:none}
+#controls #workFilter{position:absolute;left:0}
+#strip:not([hidden]){margin-top:10px}
+body:has(#strip[hidden]) #shade::after{background:linear-gradient(#05050655,transparent 23%,transparent 66%,#08080adc)}
+@media(min-width:851px) and (min-height:506px){
+ body>header{padding:5px max(4vw,(100vw - 1200px)/2);height:52px}
+ body>header nav{gap:clamp(16px,3vw,48px)}
+ body>header nav button{font-size:13px;padding:10px 2px}
+ body main{padding-inline:7vw}
+ .hall #copy h1,body.hall #copy h1{font-size:min(9vw,15svh);margin:.1em 0 .19em}
+ body:not(.hall,.pulse) #copy h1{font-size:clamp(38px,min(5vw,8svh),94px)}
+ #copy #intro{max-width:29em;font-size:clamp(16px,min(1.4vw,2.4svh),23px);line-height:1.38}
+ .music #art{margin-right:7vw}
+ body:not(.entering) #shade::before{background:linear-gradient(90deg,#08080aa8,rgba(8,8,11,.33) 39%,transparent 58%)}
+ body.video[data-format=portrait]:has(#strip[hidden]) #cinema{top:12svh;width:min(41svh,35vw);right:calc(28vw - min(20.5svh,17.5vw))}
+ body.video[data-format=banner] #copy{max-width:33vw}
+ .still #art{width:43vw}
+}
+@media(max-width:850px){
+ body>header{padding-block:7px 3px;gap:2px}
+ body>header nav{justify-content:space-around}
+ body>header nav button{font-size:13px;padding:9px 5px}
+ #brand{font-size:17px}
+ #tools{gap:3px}
+ #tools button{min-width:25px}
+ body.hall #copy h1{font-size:clamp(50px,14vw,82px);margin:.12em 0 .2em}
+ #controls #shelfToggle{padding:0 12px;font-size:13px}
+ footer #controls:has(#workFilter:not([hidden])){justify-content:flex-end}
+ #controls #workFilter{font-size:12px}
+ #controls #workFilter:after{display:none}
+}
+@media(max-width:420px),(max-height:505px){
+ #controls #shelfToggle,#controls :is(#prev,#next){height:34px}
+ #controls :is(#prev,#next){width:34px}
+ footer #controls>div{gap:4px}
+ #controls #shelfToggle{font-size:12px;padding:0 10px;gap:4px}
+}
+@media(max-width:360px){#controls #shelfToggle svg{display:none}#tools button{min-width:21px}}
+@media(min-width:625px) and (max-width:1050px) and (max-height:505px){
+ body>header{padding:3px var(--pad)}
+ body>header nav{gap:1vw}
+ body>header nav button{font-size:12px;padding:5px}
+ body.hall #copy h1{font-size:14svh}
+ body:has(#mini:not([hidden])) footer #controls{justify-content:flex-end}
+ body:has(#mini:not([hidden])) #controls #shelfToggle{width:auto}
+ body:has(#mini:not([hidden])) #controls #workFilter{margin:0;left:48vw}
+ body:has(#mini:not([hidden])) #controls #workFilter:not([hidden])~div #shelfToggle span{display:none}
+ body:has(#strip[hidden]) #mini:not([hidden]){bottom:6px}
+}
+@media(max-width:850px) and (min-height:741px) and (orientation:portrait){
+ body.video[data-format=portrait]:has(#strip[hidden]):has(#mini[hidden]) #cinema{height:min(49svh,calc(100svh - 410px));top:100px}
+ body.video[data-format=portrait]:has(#strip[hidden]):has(#mini[hidden]) main{padding-top:calc(min(49svh,100svh - 410px) + 32px)}
+}
+body.video[data-work="work/aguaje"] #cinema{aspect-ratio:3840/1100}
+@media(max-width:600px) and (min-height:680px){
+ body.video[data-format=banner] #cinema{top:clamp(112px,25svh,260px)}
+ body.video[data-format=banner] #copy{margin-bottom:6svh}
+ body.video[data-format=banner]:has(#strip:not([hidden])) #cinema{top:110px}
+ body.video[data-format=banner]:has(#strip:not([hidden])) #copy{margin-bottom:0}
+}
+@media(min-width:900px){#strip:not([hidden]){justify-content:safe center}}
