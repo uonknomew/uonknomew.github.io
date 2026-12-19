@@ -376,9 +376,48 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
 #releases{border-radius:36px;background:#152c20;color:#f5ffeb;padding:13px 22px}
 #releases:hover{background:#294936}
 #modLink:hover,#modSource:hover,#macLink:hover{text-decoration:underline;text-underline-offset:.21em}
-.forest{display:block;width:112%;margin-left:-5%}
-.forest img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px #244b1b27);transition:transform .7s cubic-bezier(.19,.8,.25,1)}
-.forest:hover img{transform:translateY(-8px) scale(1.025)}
+.gameStage{position:relative;min-width:0;width:98%;margin-left:auto;aspect-ratio:16/9;box-sizing:content-box;padding-bottom:58px}
+.gameStage>#gamePlayer{position:absolute;inset:0}
+#gamePlayer{border-radius:var(--radius);background:#12261e;color:#f6fff1;isolation:isolate;overflow:hidden;box-shadow:0 24px 62px -22px #233c2573,0 6px 16px -6px #28402827}
+.gameScreen{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;cursor:zoom-in;background:#12261e}
+.gameCamera,.gameFrames,.gameFrames img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gameCamera{transform-origin:top left;overflow:hidden}
+.gameFrames{display:grid;place-items:center}
+.gameFocus{position:absolute;box-shadow:0 0 0 1px #efff9f,0 0 0 2px #0e171658,0 0 0 100vw #061c1f44;border-radius:3px;pointer-events:none}
+.gameSize{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#10191299;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .28s,background .25s}
+.gameScreen:hover .gameSize{transform:scale(1.09);background:#07120bed}
+#gamePlayer :focus-visible{outline:2px solid #d5f498;outline-offset:-3px}
+.gameBar,.gameSteps,.gameTop{display:flex;align-items:center}
+.gameBar{height:58px;gap:8px;padding:0 18px 0 7px}
+.gameSteps{gap:8px;flex:1}
+.gameSteps button{position:relative;flex:1 1 0;min-width:0;height:46px;color:#c0cec4;padding-bottom:7px;line-height:1.04;font-size:clamp(12px,1vw,15px);font-weight:510}
+.gameSteps button[aria-pressed=true],.gameSteps button:hover{color:#e0ffa8}
+.gameSteps button::before,.gameSteps button::after{content:'';position:absolute;bottom:5px;width:100%;height:3px;background:#ffffff30;left:0;border-radius:6px}
+.gameSteps button::after{background:#d6f89d;transform-origin:left center;transform:scaleX(var(--played,0))}
+.gameSteps button:hover::before{background:#ffffff70}
+#gamePlay,.gameTop button{width:44px;height:44px;flex-shrink:0;border-radius:50%}
+#gamePlay:hover,.gameTop button:hover{background:#ffffff21}
+#gamePlay svg{stroke-width:2.5}
+#gameDialog{width:min(94vw,1320px,calc((94svh - 196px)*16/9));min-width:min(94vw,320px);background:#12261e;color:white;padding:0;border-radius:var(--radius)}
+#gameDialog::backdrop{background:#040905b8}
+#gameDialog #gamePlayer{border-radius:0;box-shadow:none}
+#gameDialog .gameScreen{cursor:zoom-out}
+#gameDialog :focus-visible{outline-color:#d6f89d;outline-offset:-3px}
+.gameTop{padding:6px 12px 6px 22px}
+#gameHeading{font-size:clamp(18px,2.4vw,25px);letter-spacing:-.03em;line-height:1.1;margin-right:auto}
+#gameDescription{padding:8px 22px 24px;color:#e0ebe0;line-height:1.36;max-width:75ch;font-size:clamp(15px,1.3vw,18px)}
+@media(max-width:600px){
+ .gameBar{gap:3px;padding:0 11px 0 1px}
+ .gameSteps{gap:5px}
+ .gameSteps button{font-size:clamp(10.7px,3.2vw,13px)}
+ .gameSize{width:30px;height:30px;top:7px;right:7px}
+ .gameSize svg{width:17px;height:17px}
+ .gameTop{padding-inline:15px 3px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #gameDialog{width:min(94vw,calc((94svh - 114px)*16/9));min-width:0}
+ #gameDescription{display:none}
+}
 #apps{padding-top:clamp(70px,8vw,142px)}
 #appsTitle{font-size:clamp(42px,5.2vw,85px)}
 .mac{margin:clamp(32px,4vw,70px) 0;display:grid;grid-template-columns:55% 1fr;gap:6%;align-items:center}
@@ -403,8 +442,12 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
  .outro .profiles a{font-size:14px}
 }
 @media(max-width:850px){
- .modsLayout{grid-template-columns:1fr;gap:12px;padding:48px 0 60px}
- .forest{grid-row:1;width:min(95%,490px);margin:0 auto}
+ .modsLayout{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;padding:40px 0 54px;text-align:center}
+ .gameStage{grid-row:3;width:min(100%,620px);margin:24px auto 0}
+ .modIntro{display:contents}
+ .modsLayout #slots{width:100%;margin-block:24px 12px}
+ #modText{margin-top:9px}
+ #modNote{min-height:4.2em}
  .modIntro{text-align:center}
  #modText,.modDetail{margin-inline:auto}
  .modDetail{padding:0;min-height:7.3em}
@@ -458,7 +501,12 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
  #slots{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;margin-bottom:12px;max-width:324px}
  #slots button{width:100%;grid-column:span 2}
  #slots button:nth-child(6){grid-column:2/span 2}
- #modTitle{font-size:56px}
+ #modTitle{font-size:48px}
+ .modsLayout{padding:26px 0 40px}
+ .gameStage{margin-top:18px}
+ .modsLayout #slots{margin-block:23px 6px;max-width:min(88%,288px);gap:11px}
+ .modDetail{min-height:auto}
+ .modActions{margin-top:16px}
  #modText{font-size:17px}
  .modActions{gap:12px}
  #releases{padding:12px 15px}
