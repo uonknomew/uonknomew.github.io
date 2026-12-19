@@ -262,7 +262,7 @@ for(const [id,client,title] of shorts){
 const query=new URLSearchParams(location.search)
 const state={
  "primary": "open",
- "opening": "aqua",
+ "opening": "winter",
  "theme": "product",
  "accent": "ink",
  "type": "sans",
@@ -275,9 +275,9 @@ const state={
  "grow": true,
  "pin": true,
  "role": true,
- "credit": false,
- "notes": false,
- "words": "brief",
+ "credit": true,
+ "notes": true,
+ "words": "hello",
  "included": [
   "aguaje",
   "peak",
