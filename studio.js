@@ -317,6 +317,178 @@ for(const [i,a] of [...document.querySelectorAll('.videos a')].entries()){
  a.hidden=!included(films[i][0])
 }
 const lead=state.opening,list=projects.filter(([key])=>included(key)).sort((a,b)=>Number(b[0]===lead)-Number(a[0]===lead))
+/* The introduction links into the same selected work as the navigation. */
+const header=$('header'),intro=$('#intro')
+const introObserver=new IntersectionObserver(([entry])=>{
+ header.classList.toggle('atIntro',entry.isIntersecting)
+},{rootMargin:'-'+(header.offsetHeight+1)+'px 0px 0px'})
+introObserver.observe(intro)
+$('#toolsLink').textContent=t('Mody a aplikace','Mods & apps')
+$('#heroWork span').textContent=t('Moje práce','See my work')
+const clipSection=showSocial?'social':showFilms?'video':null
+const workPhrase=t('3D animace','animate products in 3D')
+const filmPhrase=t('stříhám videa','edit videos')
+const gamesPhrase=t('mody do Minecraftu','Minecraft mods')
+const appsPhrase=t('aplikace pro Mac','Mac apps')
+const jump=(id,text)=>id?'<a href="#'+id+'">'+text+'</a>':text
+$('#bio').innerHTML=t(
+ 'Pro značky tvořím '+jump('work',workPhrase)+' a '+jump(clipSection,filmPhrase)+'.<br>Vyvíjím i '+jump('matcha',gamesPhrase)+' a '+jump('apps',appsPhrase)+'.',
+ 'I '+jump('work',workPhrase)+' and '+jump(clipSection,filmPhrase)+' for brands.<br>I also build '+jump('matcha',gamesPhrase)+' and '+jump('apps',appsPhrase)+'.'
+)
+const sections=$('#sections'),menuButton=$('#sectionsButton')
+const destinations=[
+ ['work',$('#workLink').textContent],
+ [showSocial&&'social',$('#shortTitle').textContent],
+ [showFilms&&'video',$('#videoTitle').textContent],
+ ['matcha',t('Mody do Minecraftu','Minecraft mods')],
+ ['apps',t('Aplikace a nástroje','Apps & tools')]
+]
+for(const [id,title] of destinations){
+ if(!id)continue
+ const link=document.createElement('a')
+ link.href='#'+id
+ link.innerHTML=title+arrow
+ sections.append(link)
+}
+function setMenu(open){
+ sections.hidden=!open
+ menuButton.setAttribute('aria-expanded',String(open))
+ menuButton.setAttribute('aria-label',open?t('Zavřít menu','Close menu'):t('Menu','Menu'))
+}
+menuButton.onclick=()=>setMenu(sections.hidden)
+document.addEventListener('click',e=>{
+ if(!sections.hidden&&!menuButton.contains(e.target))setMenu(false)
+})
+document.addEventListener('focusin',e=>{
+ if(!sections.hidden&&!sections.contains(e.target)&&e.target!==menuButton)setMenu(false)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!sections.hidden){
+  e.preventDefault()
+  e.stopPropagation()
+  setMenu(false)
+  menuButton.focus()
+ }
+})
+mobile.addEventListener('change',()=>setMenu(false))
+addEventListener('scroll',()=>{if(!sections.hidden)setMenu(false)},{passive:true})
+addEventListener('hashchange',()=>{
+ url.hash=location.hash
+ $('#language').href=url.href
+})
+const out=icon('M5 19 19 5M6 5h13v13')
+const profiles=$('.profiles')
+profiles.role='group'
+profiles.setAttribute('aria-label',t('Moje profily','My profiles'))
+$('.outro').append(profiles.cloneNode(true))
+const topLink=document.createElement('a')
+topLink.href='#top'
+topLink.innerHTML=t('Nahoru','Back to top')+icon('M12 21V3M5 10l7-7 7 7')
+$('.outro').append(topLink)
+const channel=profiles.querySelector('a').cloneNode(false)
+channel.innerHTML=t('Můj YouTube','My YouTube channel')+out
+channel.className='channel'
+channel.removeAttribute('aria-label')
+$('#videoTitle').after(channel)
+if(showSocial&&showFilms){
+ const more=document.createElement('a')
+ more.href='#video'
+ more.className='moreFilms'
+ more.innerHTML=t('Vlastní filmy','Personal films')+icon(state.order==='video'?'M12 21V3M5 10l7-7 7 7':'M12 3v18m-7-7 7 7 7-7')
+ $('#shortTitle').after(more)
+}
+if(state.touch&&!quiet){
+ const emblem=$('.emblem')
+ intro.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return
+  const dx=e.clientX/innerWidth-.5,dy=(e.clientY-intro.getBoundingClientRect().top)/intro.offsetHeight-.5
+  emblem.style.transform='perspective(850px) rotateY('+dx*29+'deg) rotateX('+dy*-24+'deg) rotate('+dx*7+'deg)'
+ })
+ intro.addEventListener('pointerleave',()=>emblem.style.transform='')
+ const pictures={matcha:'assets/glade.webp',apps:'assets/mac-tweaks.webp'}
+ const leadPoster={winter:'work/winter',peak:'peak-spin/s/00',aqua:'aqua/pachamama',aguaje:'work/aguaje-mobile',solstice:'work/solstice-mobile'}
+ pictures.work='media/'+leadPoster[lead]+'.webp'
+ if(showSocial)pictures.social='media/shorts/'+shorts.find(s=>included(s[0]))[0]+'.webp'
+ if(showFilms)pictures.video='media/yt-'+films.find(f=>included(f[0]))[0]+'.webp'
+ const sample=new Image()
+ sample.alt=''
+ sample.className='sample'
+ emblem.append(sample)
+ let current
+ for(const a of document.querySelectorAll('#bio a')){
+  const id=a.hash.slice(1)
+  const show=()=>{
+   if(!matchMedia('(hover:hover) and (min-width:701px)').matches)return
+   current=a
+   sample.src=pictures[id]
+   sample.decode().then(()=>{
+    if(current===a)emblem.dataset.preview=id
+   }).catch(()=>{})
+  }
+  const hide=()=>{if(current===a){current=null;delete emblem.dataset.preview}}
+  a.onmouseenter=a.onfocus=show
+  a.onmouseleave=a.onblur=a.onclick=hide
+ }
+}
+
+/* Published Fabric alpha. Only link to modules in this public release. */
+$('#modText').textContent=t('Vytvořil jsem devět modů pro Minecraft Java. Každý funguje samostatně. Vyberte si jeden z nich.','I designed nine mods for Minecraft Java. Each works on its own. Pick a slot to see what changes.')
+$('#slots').setAttribute('aria-label',t('Mody pro Minecraft','Minecraft mods'))
+$('#releases').innerHTML=t('Veřejná alfa na GitHubu','Public alpha on GitHub')+out
+$('#modSource').innerHTML=t('Zdrojový kód','Source code')+out
+const modules=[
+ ['combat','Combat',t('Útoku se můžete vyhnout kotoulem, odrazit ho nebo bojovat se zbraní v každé ruce.','Dodge a hit with a roll, time a parry or fight with a weapon in each hand.')],
+ ['belt-slots','Belt Slots',t('Svítilna, kompas a dalekohled se vejdou na opasek a uvolní tři místa v liště.','Carry a light, compass and spyglass on your belt to free up three hotbar slots.')],
+ ['inventory','Inventory',t('Při výrobě předmětů můžete sáhnout po surovinách v okolních truhlách.','Craft at a workbench using materials from nearby chests.')],
+ ['mining','Mining',t('Na těžbě jednoho bloku se může podílet víc hráčů najednou.','Two miners can work on the same block and share the progress.')],
+ ['farming','Farming',t('Vypěstujte si věž z cukrové třtiny, aniž by se změnila výška rostlin v celém světě.','Grow a tower of sugar cane without making every plant in the world taller.')],
+ ['mobs','Mobs',t('Nepřátelé se před úderem napřáhnou a ostatní ve skupině se mezitím přesunou do pozice.','Spot an enemy winding up for a strike as the rest of the group moves into position.')],
+ ['graves','Graves',t('Značky hrobů zůstávají ve správné dimenzi. K věcem se dostanete i pod terénem.','Find your grave in the right dimension and reach your gear even if the grave is buried.')],
+ ['travel','Travel',t('Nalaďte kompas na jinou dimenzi nebo vybavte loď na delší cestu.','Tune a compass to another dimension or fit out a boat for a longer trip.')],
+ ['test-tools','Test Tools',t('V kreativním režimu můžete opakovat stejný pokus se stejnými podmínkami.','Set up a test in Creative mode and repeat it under the same conditions.')]
+]
+const slots=$('#slots')
+function selectMod(i){
+ const [id,title,note]=modules[i]
+ for(const b of slots.children)b.setAttribute('aria-pressed',String(b===slots.children[i]))
+ $('#modLink').href='https://github.com/uonknomew/matcha-fabric/tree/main/matcha-'+id
+ $('#modLink').innerHTML=title+out
+ $('#modNote').textContent=note
+}
+modules.forEach(([id,title],i)=>{
+ const btn=document.createElement('button')
+ btn.type='button'
+ label(btn,title)
+ btn.innerHTML='<img loading="lazy" decoding="async" src="assets/mods/'+id+'.webp" width="160" height="160" alt="">'
+ btn.onclick=()=>selectMod(i)
+ btn.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const n=modules.length
+  const next=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n
+  slots.children[next].focus()
+  selectMod(next)
+ }
+ slots.append(btn)
+})
+selectMod(0)
+$('#appsTitle').textContent=t('Aplikace a nástroje','Apps & tools')
+$('#macText').textContent=t('Chtěl jsem zavírat okna pod kurzorem a mít po ruce historii schránky. Obě funkce jsem dal do jedné aplikace v řádku nabídek macOS.','I wanted to close the window under my pointer and bring back something I copied a few minutes ago. I put both shortcuts in one Mac menu bar app.')
+$('#macLink').innerHTML=t('Mac Tweaks na GitHubu','Mac Tweaks on GitHub')+out
+const tools=[
+ ['Relay for Lucid',t('Do motivu Lucid pro Spotify jsem vedle obalu alba přidal frontu skladeb a ovládání přehrávače.','I adapted the Lucid theme for Spotify to keep the queue and playback controls beside the album art.'),'https://github.com/uonknomew/relay-for-lucid','M3 4h18v16H3zM14 4v16m3-12h1m-1 4h1m-1 4h1M7 9v6l4-3z'],
+ ['Relay Mix',t('Rozšíření pro Spotify, které ztiší poslední takt skladby před přechodem na další.','A Spotify extension that eases down the volume over the last bar of a track before the next one starts.'),'https://github.com/uonknomew/relay-mix','M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4'],
+ ['Worklog',t('Čas strávený střihem si zapisuju podle klienta a zakázky. Aplikace běží i offline a data zůstávají v prohlížeči.','I track editing time by client and project in this offline web app. The entries stay in the browser.'),'https://uonknomew.github.io/worklog-web/','M12 6v6l4 2M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0']
+]
+for(const [title,desc,href,path] of tools){
+ const item=document.createElement('a')
+ item.href=href
+ item.target='_blank'
+ item.rel='noopener'
+ item.innerHTML=icon(path)+'<h3>'+title+'</h3><p>'+desc+'</p>'+out
+ $('.appList').append(item)
+}
+
 const brands=new Set([...list.map(p=>p[2]),...shorts.filter(s=>included(s[0])).map(s=>s[1])])
 $('#clientList').hidden=!state.credit
 for(const client of brands){const span=document.createElement('span');span.textContent=client;$('#clientList').append(span)}
@@ -467,7 +639,7 @@ for(const [i,project] of list.entries()){
  host.dataset.key=key
  host.setAttribute('aria-label',title)
  if(!hasMotion)host.classList.add('present')
- const heading=i?'h2':'h1'
+ const heading='h2'
  const labelText=state.primary==='contact'?ask:state.primary==='detail'?t('Prozkoumat','Explore details'):t('Zobrazit projekt','View project')
  let art
  if(key==='aqua')art='<div class="bouquet"></div>'

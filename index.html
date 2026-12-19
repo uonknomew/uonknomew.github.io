@@ -5,9 +5,9 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bárt Brabec</title>
-<meta name="description" content="Motion design, 3D vizualizace produktů a střih videa. Bárt Brabec pro Inca Botanica a DESISTORE.">
-<meta property="og:title" content="Bárt Brabec — Motion design &amp; 3D">
-<meta property="og:description" content="Product animation, 3D modelling and video editing for Inca Botanica, DESISTORE, Hitrádio and Sacred Gallery.">
+<meta name="description" content="Bárt Brabec. 3D animace, střih videa, mody do Minecraftu a aplikace pro Mac.">
+<meta property="og:title" content="Bárt Brabec — 3D, video &amp; software">
+<meta property="og:description" content="3D animation and video editing for brands, the Matcha mods for Minecraft and Mac Tweaks for macOS.">
 <meta property="og:image" content="https://uonknomew.github.io/assets/portfolio.webp?v=bart2">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
@@ -15,25 +15,61 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="studio.css?v=reveal1">
+<link rel="stylesheet" href="studio.css?v=signature1">
 </head>
 <body id="top">
-<header><nav class="wrap">
+<header class="atIntro"><nav class="wrap">
 <a class="brand" href="#top"><img src="assets/mark-sm.webp" width="32" height="32" alt="">Bárt Brabec</a>
 <span class="job"></span>
 <a href="#work" id="workLink">Projekty</a>
 <a href="#social" id="videoLink">Video</a>
+<a id="toolsLink" href="#matcha">Mody a aplikace</a>
 <a href="#contact" id="contactLink">Kontakt ↓</a>
 <a id="language" href="?lang=en">EN</a>
+<button type="button" id="sectionsButton" aria-controls="sections" aria-expanded="false" aria-label="Menu"></button>
+<div id="sections" hidden></div>
 </nav></header>
 <main>
-<noscript><section class="wrap"><h1>Bárt Brabec</h1><p>Motion design, 3D &amp; video</p><img width="100%" src="media/aqua/hero.webp" alt="Aquas · Sacred Gallery"><p>Pro prohlížení projektů zapněte JavaScript. Enable JavaScript to explore the projects.</p></section></noscript>
+<section id="intro" aria-labelledby="signature">
+<div class="introBody wrap">
+<h1 id="signature" aria-label="Bárt Brabec"><span>Bárt</span> <span class="emblem" aria-hidden="true"><img src="assets/mark-sm.webp" width="720" height="720" fetchpriority="high" alt=""></span><span>Brabec</span></h1>
+<div class="introRow">
+<p id="bio">Pro značky tvořím <a href="#work">3D animace</a> a <a href="#social">stříhám videa</a>.<br>Vyvíjím i <a href="#matcha">mody do Minecraftu</a> a <a href="#apps">aplikace pro Mac</a>.</p>
+<a id="heroWork" href="#work"><span>Moje práce</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+</div>
+</div>
+<div class="introBase wrap"><div class="profiles"><a href="https://www.youtube.com/@uonknomew" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M22.8 7.3a3 3 0 0 0-2.1-2.1C19 4.7 12 4.7 12 4.7s-7 0-8.7.5a3 3 0 0 0-2.1 2.1C.7 9 .7 12 .7 12s0 3 .5 4.7a3 3 0 0 0 2.1 2.1c1.7.5 8.7.5 8.7.5s7 0 8.7-.5a3 3 0 0 0 2.1-2.1c.5-1.7.5-4.7.5-4.7s0-3-.5-4.7ZM10 15.6l6-3.6-6-3.6z"/></svg><span>YouTube</span></a><a href="https://www.instagram.com/uonknomew/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="5.6"/><circle cx="12" cy="12" r="4.45"/><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@uonknomew" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.1 1.7h3.6c.4 3.2 2.1 5 5.3 5.4v3.7c-2-.1-3.9-.8-5.3-1.9v7a6.7 6.7 0 1 1-7.5-6.7V13a3 3 0 1 0 3.9 2.9z"/></svg><span>TikTok</span></a><a href="https://github.com/uonknomew" target="_blank" rel="noopener" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .95a11.2 11.2 0 0 0-3.57 21.82c.56.1.76-.24.76-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.43-2.23 1.15-3.02-.11-.28-.5-1.42.11-2.97 0 0 .94-.3 3.08 1.15 1.8-.5 3.82-.5 5.61 0 2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.22 2.69.11 2.97.72.79 1.15 1.79 1.15 3.02 0 4.31-2.62 5.26-5.12 5.53.4.35.76 1.03.76 2.08v3.06c0 .3.21.65.77.54A11.2 11.2 0 0 0 12 .95Z"/></svg><span>GitHub</span></a><a href="https://www.fiverr.com/extermit" target="_blank" rel="noopener" aria-label="Fiverr"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 10V8c0-4 2.2-6 6.1-6H14v3.6h-2.4c-1.9 0-2.6.7-2.6 2.6V10h10v11h-4v-7.5H9V21H5v-7.5H2V10z"/><circle fill="currentColor" stroke="none" cx="17" cy="5.7" r="2.35"/></svg><span>Fiverr</span></a></div></div>
+</section>
+<noscript><section class="wrap"><img width="100%" src="media/aqua/hero.webp" alt="Aquas · Sacred Gallery"><p>Pro prohlížení projektů zapněte JavaScript. Enable JavaScript to explore the projects.</p></section></noscript>
 <section id="work" aria-labelledby="workLink"></section>
 <div id="clientList" class="wrap"></div>
 <section id="social" class="wrap" aria-labelledby="shortTitle"><h2 id="shortTitle"></h2><div class="shortGrid"></div></section>
 <section id="video" aria-labelledby="videoTitle"><div class="wrap">
 <h2 id="videoTitle"></h2><div class="videos"></div>
 </div></section>
+<section id="matcha" aria-labelledby="modTitle">
+<div class="wrap modsLayout">
+<div class="modIntro">
+<h2 id="modTitle">Matcha</h2>
+<p id="modText">Devět samostatných modů pro Minecraft Java. Každý mění jinou část hry.</p>
+<div id="slots" role="group" aria-label="Mody"></div>
+<div class="modDetail" aria-live="polite" aria-atomic="true">
+<h3><a id="modLink" href="https://github.com/uonknomew/matcha-fabric/tree/main/matcha-combat" target="_blank" rel="noopener">Combat</a></h3>
+<p id="modNote"></p>
+</div>
+<div class="modActions"><a id="releases" href="https://github.com/uonknomew/matcha-fabric/releases" target="_blank" rel="noopener">Veřejná alfa</a><a href="https://github.com/uonknomew/matcha-fabric" id="modSource" target="_blank" rel="noopener">GitHub</a></div>
+</div>
+<a class="forest" href="https://github.com/uonknomew/matcha-fabric" target="_blank" rel="noopener" aria-label="Matcha for Fabric · GitHub"><img alt="" width="2000" height="1400" loading="lazy" decoding="async" src="assets/glade.webp"></a>
+</div>
+</section>
+<section id="apps" class="wrap" aria-labelledby="appsTitle">
+<h2 id="appsTitle">Aplikace a nástroje</h2>
+<article class="mac">
+<a class="appShot" href="https://github.com/uonknomew/mac-tweaks" target="_blank" rel="noopener" aria-label="Mac Tweaks · GitHub"><img src="assets/mac-tweaks.webp" alt="Mac Tweaks" loading="lazy" decoding="async" width="1520" height="1240"></a>
+<div><h3>Mac Tweaks</h3><p id="macText"></p><a id="macLink" href="https://github.com/uonknomew/mac-tweaks" target="_blank" rel="noopener">GitHub</a></div>
+</article>
+<div class="appList"></div>
+</section>
 </main>
 <footer class="wrap" id="contact">
 <h2>Napište mi.</h2>
@@ -42,7 +78,8 @@
 <a href="mailto:bartolomejbrabec@icloud.com"><small>E-mail</small><span>bartolomejbrabec@icloud.com</span><b aria-hidden="true">↗</b></a>
 <a href="sms:+420605764277"><small id="textOnly">Pouze SMS, prosím nevolejte</small><span>+420 605 764 277</span><b aria-hidden="true">↗</b></a>
 </div>
+<div class="outro"></div>
 </footer>
 <dialog aria-labelledby="projectTitle"><div class="dialogBar"><h2 id="projectTitle"></h2><button id="close" type="button" autofocus></button></div><div id="content"></div></dialog>
-<script src="public-work.js?v=cut1"></script><script src="media/work/stream/hero.js"></script><script src="rotate.js?v=cut1"></script><script src="studio.js?v=quokka1"></script>
+<script src="public-work.js?v=cut1"></script><script src="media/work/stream/hero.js"></script><script src="rotate.js?v=cut1"></script><script src="studio.js?v=signature1"></script>
 </body></html>
