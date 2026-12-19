@@ -356,7 +356,8 @@ function createMatchaPlayer(mods,select){
   if(!video.hasAttribute('src')){
    loading(true)
    const small=mobile.matches||navigator.connection?.saveData
-   video.src=base+(small?'-small':'')+'.mp4'
+   const revision=['farming','travel'].includes(player.dataset.mod)?'?v=2':''
+   video.src=base+(small?'-small':'')+'.mp4'+revision
   }
   seek()
   video.play().catch(e=>{
