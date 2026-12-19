@@ -5,45 +5,16 @@ try{pref=localStorage.getItem('folio-language')}catch{}
 const cs=/^(cs|cz|sk)/i.test(explicit||pref||navigator.language)
 const t=(a,b)=>cs?a:b
 document.documentElement.lang=t('cs','en')
-if(explicit)try{localStorage.setItem('folio-language',cs?'cs':'en')}catch{}
+if(explicit&&parent===window)try{localStorage.setItem('folio-language',cs?'cs':'en')}catch{}
 url.searchParams.set('lang',t('en','cs'))
 $('#language').href=url.href
 $('#language').textContent=t('EN','CZ')
 $('#language').ariaLabel=t('English','Česky')
 $('#workLink').textContent=t('Projekty','Work')
-$('#contactLink').textContent=t('Kontakt ↓','Contact ↓')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
 const arrow=icon('M4 12h16m-7-7 7 7-7 7')
 const play=icon('M7 4v16l13-8Z')
 const pause=icon('M8 5v14M16 5v14')
-$('.slate h2').textContent=t('Práce pro značky','Client work')
-$('#pitch').innerHTML=t('Přes den animuji produkty pro e-shopy.<br>V noci stavím <a href="#video">hororové muzeum</a> v Blenderu.','By day I animate products for online stores.<br>At night I build a <a href="#video">horror museum</a> in Blender.')
-$('.clock').firstChild.data=t('Praha ','Prague ')
-const prague=new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit'})
-function tick(){ $('.clock time').textContent=prague.format(new Date()) }
-tick()
-setInterval(tick,1000)
-const nameplate=$('h1')
-function fit(){
- const [first,last]=nameplate.querySelectorAll('span')
- const em=parseFloat(getComputedStyle(nameplate).fontSize)
- const units=(first.getBoundingClientRect().width+last.getBoundingClientRect().width)/em+1.02
- nameplate.style.fontSize=nameplate.clientWidth/units+'px'
-}
-fit()
-document.fonts.ready.then(fit)
-window.addEventListener('resize',fit)
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const mark=nameplate.querySelector('img')
- nameplate.onpointermove=e=>{
-   const r=nameplate.getBoundingClientRect()
-   mark.style.transform='perspective(700px) rotateY('+((e.clientX-r.left)/r.width-.5)*65+'deg) rotateX('+(0.5-(e.clientY-r.top)/r.height)*35+'deg)'
- }
- nameplate.onpointerleave=()=>mark.style.transform=''
-}
-$('#videoTitle').textContent=t('Vlastní tvorba','Personal films')
-$('#contact h2').textContent=t('Napište mi.','Drop me a line.')
-$('#contact p').textContent=t('Stačí pár vět o projektu a termín.','A few words about the project and your deadline are enough.')
 $('.direct small').textContent=t('E-mail','Email')
 $('#textOnly').textContent=t('Pouze SMS, prosím nevolejte','Text only, no calls please')
 const projects=[
@@ -58,83 +29,7 @@ const modal=$('dialog'),content=$('#content')
 const mobile=matchMedia('(max-width:700px)')
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData
 const label=(el,v)=>{el.title=v;el.setAttribute('aria-label',v)}
-const loops=[]
-function sync(){
- for(const state of loops){
-  const {video,visible,paused,src}=state
-  if(!visible||paused||modal.open||document.hidden){video.pause();continue}
-  if(!video.hasAttribute('src'))video.src=src+'.mp4'
-  video.play().catch(()=>{})
- }
-}
-document.addEventListener('visibilitychange',sync)
-function loop(video,control,key,title){
- const state={video,paused:quiet}
- loops.push(state)
- function update(){
-  state.src=publicWork[key]+(hasPortrait(key)&&mobile.matches?'-mobile':'')
-  video.removeAttribute('src')
-  video.poster=state.src+'.webp'
-  video.load()
-  sync()
- }
- function paint(){
-  control.innerHTML=video.paused?play:pause
-  label(control,(video.paused?t('Přehrát','Play'):t('Pozastavit','Pause'))+' '+title)
- }
- control.onclick=()=>{state.paused=!video.paused;sync()}
- const strip=document.createElement('div')
- strip.className='timeline'
- strip.innerHTML='<input type="range" min="0" max="1000" value="0"><output>00:00.00</output>'
- const seek=strip.firstChild
- label(seek,t('Posunout video','Scrub video')+' · '+title)
- const frame=video.closest('.frame')
- frame.after(strip)
- strip.prepend(control)
- const pad=n=>String(n).padStart(2,'0')
- function updateTime(){
-   const value=video.currentTime||0
-   seek.value=Math.round(1000*value/(video.duration||1))
-   seek.style.setProperty('--pos',seek.value/10+'%')
-   strip.lastChild.value='00:'+pad(Math.floor(value))+'.'+pad(Math.floor(value*100)%100)
-   seek.setAttribute('aria-valuetext',strip.lastChild.value)
- }
- seek.oninput=()=>{
-   state.paused=true
-   video.pause()
-   if(!video.hasAttribute('src'))video.src=state.src+'.mp4'
-   const ratio=seek.value/1000
-   const move=()=>{video.currentTime=ratio*(video.duration-0.045);updateTime()}
-   if(video.readyState)move()
-   else video.onloadedmetadata=()=>{video.onloadedmetadata=null;move()}
- }
- video.ontimeupdate=updateTime
- video.onplay=video.onpause=paint
- video.muted=true
- paint()
- update()
- if(hasPortrait(key))mobile.addEventListener('change',update)
- new IntersectionObserver(([entry])=>{state.visible=entry.isIntersecting;sync()}).observe(video)
-}
-for(const project of projects){
- const [key,title,client,type,desc]=project
- const card=document.createElement('article')
- card.className=key
- const banner=isBanner(key),src=publicWork[key]
- const image='<picture>'+(hasPortrait(key)?'<source media="(max-width:700px)" srcset="'+src+'-mobile.webp">':'')+'<img loading="lazy" alt="" src="'+src+'.webp"></picture>'
- card.innerHTML='<div class="frame"><button class="media">'+(banner?'<video playsinline muted loop preload="none"></video>':image)+'</button>'+(banner?'<button class="round"></button>':'')+'</div>'
- const action=key==='peak'?t('Otočit o 360°','Rotate 360°'):['aqua','winter'].includes(key)?t('Celá kolekce','View collection'):t('Detail projektu','View project')
- const link='<button class="link">'+action+arrow+'</button>'
- card.insertAdjacentHTML('beforeend',key==='peak'?'<section><div class="eyebrow">'+client+' · '+type+'</div><h3>'+title+'</h3><p class="description">'+desc+'</p>'+link+'</section>':'<div class="caption"><div><h3>'+title+'</h3><p>'+client+' · '+type+'</p></div>'+link+'</div>')
- card.querySelector('h3').dataset.no=String(projects.indexOf(project)+1).padStart(2,'0')
- $('#work').append(card)
- if(banner)loop(card.querySelector('video'),card.querySelector('.round'),key,title)
- for(const el of card.querySelectorAll('.media,.link')){
-  const spin=key==='peak'&&el.matches('.link')
-  label(el,(el.matches('.link')?action:t('Detail projektu','View project'))+' · '+title)
-  el.onclick=()=>openProject(project,spin?'spin':null)
- }
-}
+function sync(){document.dispatchEvent(new Event('viewerchange'))}
 $('#close').innerHTML=icon('M5 5l14 14M19 5 5 19')
 label($('#close'),t('Zavřít','Close'))
 $('#close').onclick=()=>modal.close()
@@ -150,6 +45,12 @@ function clearDisplay(){
  $('.display')?.replaceChildren()
 }
 modal.onclose=()=>{
+ if(['project','film','short'].some(key=>url.searchParams.has(key))){
+  const clean=new URL(location.href)
+  for(const key of ['project','view','film','short']){clean.searchParams.delete(key);url.searchParams.delete(key)}
+  try{history.replaceState(null,'',clean)}catch{}
+  $('#language').href=url.href
+ }
  clearDisplay()
  content.replaceChildren()
  sync()
@@ -166,6 +67,7 @@ function gallery(title,choices,initial,draw){
   note.replaceChildren()
   for(const button of options.children)button.setAttribute('aria-pressed',button.value===value)
   draw(value,display,note)
+  display.dataset.view=value
  }
  for(const [value,text] of choices){
   const button=document.createElement('button')
@@ -195,7 +97,7 @@ function animation(display,path,preview){
  const v=display.firstChild
  v.muted=true
  if(preview?.poster.endsWith(path+'.webp')&&preview.currentTime>0)v.currentTime=preview.currentTime
- if(!quiet)v.play().catch(()=>{})
+ if(!quiet||display.classList.contains('theater'))v.play().catch(()=>{})
 }
 const sizes=[['desktop',t('Počítač','Desktop')],['mobile',t('Mobil','Mobile')]]
 const views={
@@ -204,7 +106,7 @@ const views={
  aqua:[...sizes,...['Blanca','Chichita','Pachamama','Purifica','Rosita','Viva'].map(name=>[name.toLowerCase(),name])]
 }
 function openProject([key,title,client,type,desc],view){
- const preview=$('.'+key+' video')
+ const preview=document.querySelector('[data-key="'+key+'"] video')
  const initial=view||(hasPortrait(key)&&mobile.matches?'mobile':null)
  gallery(title+' · '+client,views[key]||sizes,initial,(value,display,note)=>{
   note.textContent=desc
@@ -227,7 +129,35 @@ function openProject([key,title,client,type,desc],view){
    still(display,hero?publicWork.aqua+(value==='mobile'?'-mobile':''):'media/aqua/'+value,'Aquas · '+name)
    if(!hero)note.textContent=t('Aqua '+name+' v produktové galerii Sacred Gallery.','Aqua '+name+' in the Sacred Gallery product gallery.')
   }else animation(display,publicWork[key]+(value==='mobile'?'-mobile':''),preview)
+  if(note.textContent===desc)note.textContent=''
  })
+ const overview=document.createElement('div')
+ overview.className='overview'
+ const brief={
+  peak:t('Ukázat střih, materiál a detaily tašky Swiss Peak i bez návštěvy prodejny.','Show the shape and fabric of a Swiss Peak laptop bag to someone shopping online.'),
+  aqua:t('Představit šest vůní Sacred Gallery na společném banneru pro počítač i mobil.','Introduce six fragrances on one banner for the Sacred Gallery store, on desktop and mobile.'),
+  winter:t('Představit termonádobu Quokka jako vánoční dárek na e-shopu DESISTORE.','Give the Quokka food flask a place in DESISTORE’s holiday gift selection.'),
+  solstice:t('Propojit vánoční kolekci Inca Botanica s tropickým původem výrobků.','Connect Inca Botanica’s holiday gifts with the tropical origins of its products.'),
+  aguaje:t('Ukázat různé podoby aguaje v jediném animovaném banneru i na úzkém displeji.','Show the Aguaje range together in one animated banner, even on a narrow phone screen.')
+ }
+ for(const [heading,body] of [[t('Zadání','The brief'),brief[key]],[t('Moje řešení','My approach'),desc]]){
+  const block=document.createElement('div')
+  const h=document.createElement('h3'),p=document.createElement('p')
+  h.textContent=heading;p.textContent=body;block.append(h,p);overview.append(block)
+ }
+ content.prepend(overview,$('.options'))
+ const enquire=document.createElement('button')
+ enquire.className='caseLink link'
+ enquire.innerHTML=t('Mám zájem o podobný projekt','Start a similar project')+arrow
+ enquire.onclick=()=>{
+  modal.close()
+  const suggested={peak:'model',aqua:'campaign',winter:'animation',aguaje:'animation',solstice:'campaign'}[key]
+  const service=document.querySelector('[data-service="'+suggested+'"]')
+  if(service.getAttribute('aria-pressed')!=='true')service.click()
+  service.focus({preventScroll:true})
+  $('#contact').scrollIntoView()
+ }
+ content.append(enquire)
 }
 
 const films=[
@@ -238,7 +168,7 @@ const films=[
  ['rtrBymCGBMI','RLCraft Hardcore Is Pure Chaos','5:53',t('Herní sestřih','Gaming edit')]
 ]
 function openFilm([id,title]){
- const local=location.protocol==='file:'
+ const local=location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost"
  const choices=[['clip',t('Ukázka','Preview')]]
  if(!local)choices.unshift(['full',t('Celé video','Full video')])
  gallery(title,choices,null,(v,display,note)=>{
@@ -255,20 +185,39 @@ function openFilm([id,title]){
   note.innerHTML='<a class="link" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">'+t('Přehrát na YouTube','Watch on YouTube')+' ↗</a>'
  })
 }
+// Preview only after a deliberate hover. Never mix a preview with an open player.
+let activePreview
+function connectPreview(target,path){
+ const player=target.querySelector('video')
+ player.muted=true
+ let timer
+ function stop(){
+  clearTimeout(timer)
+  player.pause()
+  player.classList.remove('running')
+  if(activePreview===stop)activePreview=null
+ }
+ function start(){
+  if(quiet||modal.open||document.hidden||document.documentElement.dataset.playback==='click')return
+  activePreview?.()
+  activePreview=stop
+  timer=setTimeout(()=>{
+   if(!player.src)player.src=path+'.mp4'
+   player.play().catch(stop)
+  },210)
+ }
+ player.onplaying=()=>{if(!player.paused)player.classList.add('running')}
+ target.onmouseenter=target.onfocus=start
+ target.onmouseleave=target.onblur=stop
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)activePreview?.()})
+document.addEventListener('viewerchange',()=>{if(modal.open)activePreview?.()})
 for(const film of films){
  const [id,title,time,type]=film
  const a=document.createElement('a')
  a.href='?lang='+t('cs','en')+'&film='+id
  a.innerHTML='<div class="media videoTile"><img loading="lazy" src="media/yt-'+id+'.webp" alt=""><video muted playsinline loop preload="none"></video><span class="round">'+play+'</span></div><h3>'+title+'</h3><small>'+type+' · '+time+'</small>'
- const video=a.querySelector('video')
- video.muted=true
- video.onplaying=()=>{if(!video.paused)video.classList.add('running')}
- a.onmouseenter=a.onfocus=()=>{
-  if(quiet||modal.open)return
-  if(!video.src)video.src='media/yt-'+id+'.mp4'
-  video.play().catch(()=>{})
- }
- a.onmouseleave=a.onblur=()=>{video.pause();video.classList.remove('running')}
+ connectPreview(a,'media/yt-'+id)
  a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
   e.preventDefault()
@@ -276,14 +225,6 @@ for(const film of films){
   openFilm(film)
  }
  $('.videos').append(a)
-}
-const hall=$('#pitch a')
-hall.href=$('.videos a').href
-hall.setAttribute('aria-label',t('Hororové muzeum · The Hall','Horror museum · The Hall'))
-hall.onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
- e.preventDefault()
- openFilm(films[0])
 }
 const shorts=[
  ['lemon','DESISTORE',t('Citronová matcha','Lemon matcha'),t('Recept končí ochutnávkou v kanceláři.','An iced matcha recipe turns into an office taste test.')],
@@ -293,13 +234,8 @@ const shorts=[
  ['soup','DESISTORE',t('Polévka s sebou','Soup to go'),t('Animované rty doprovázejí termonádobu z kuchyně až do parku.','A pair of animated lips follows the flask from the kitchen to a park bench.')],
  ['banana','DESISTORE',t('Banánová matcha','Banana matcha'),t('Přípravu nápoje jsem poskládal z detailů od pánve po šlehač.','I cut between close-ups of the pan, the glass and the whisk to tell the recipe.')]
 ]
-const social=document.createElement('section')
-social.id='social'
-social.setAttribute('aria-labelledby','shortTitle')
-social.innerHTML='<div class="slate"><h2 id="shortTitle">'+t('Videa pro sociální sítě','Social video edits')+'</h2><i></i><span>9 × 16</span></div><div class="shortGrid"></div>'
-$('.aguaje').after(social)
 function showShort(key){
- gallery(t('Videa pro sociální sítě','Social video edits'),shorts.map(([id,,name])=>[id,name]),key,(id,display,note)=>{
+ gallery(t('Videa pro sociální sítě','Social video edits'),shorts.filter(([id])=>document.querySelector('[data-short="'+id+'"]')?.hidden===false).map(([id,,name])=>[id,name]),key,(id,display,note)=>{
   const [,client,title,desc]=shorts.find(s=>s[0]===id)
   const v=document.createElement('video')
   v.controls=v.playsInline=v.muted=v.loop=true
@@ -314,12 +250,323 @@ function showShort(key){
 }
 for(const [id,client,title] of shorts){
  const button=document.createElement('button')
- button.innerHTML='<span class="shortFrame"><img width="900" height="1600" loading="lazy" src="media/shorts/'+id+'.webp" alt=""><span class="round">'+play+'</span></span><small>'+client+'</small><strong>'+title+'</strong>'
+ button.dataset.short=id
+ button.innerHTML='<span class="shortFrame"><img width="900" height="1600" loading="lazy" src="media/shorts/'+id+'.webp" alt=""><video muted playsinline loop preload="none"></video><span class="round">'+play+'</span></span><small>'+client+'</small><strong>'+title+'</strong>'
  label(button,t('Přehrát ukázku','Play excerpt')+' · '+client+' · '+title)
+ connectPreview(button,'media/shorts/'+id)
  button.onclick=()=>showShort(id)
  $('.shortGrid').append(button)
 }
-const selected=projects.find(([key])=>key===url.searchParams.get('project'))
-const selectedFilm=films.find(([id])=>id===url.searchParams.get('film'))
-if(selected)openProject(selected,url.searchParams.get('view'))
-else if(selectedFilm)openFilm(selectedFilm)
+
+;(()=>{
+const query=new URLSearchParams(location.search)
+const state={
+ "primary": "open",
+ "opening": "aqua",
+ "theme": "product",
+ "accent": "ink",
+ "type": "sans",
+ "edge": "soft",
+ "layout": "wide",
+ "order": "social",
+ "playback": "auto",
+ "reveal": "rise",
+ "touch": true,
+ "grow": true,
+ "pin": true,
+ "role": true,
+ "credit": false,
+ "notes": false,
+ "words": "brief",
+ "included": [
+  "aguaje",
+  "peak",
+  "winter",
+  "aqua",
+  "solstice",
+  "lemon",
+  "langos",
+  "hojicha",
+  "adele",
+  "soup",
+  "banana",
+  "puJIysBw4Qs",
+  "fr_r7QmG8Eo",
+  "Wduf4I4ZcaQ",
+  "AaTNxyxXPhg",
+  "rtrBymCGBMI"
+ ]
+}
+const root=document.documentElement
+const included=key=>state.included.includes(key)
+for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[key]=value
+$('.job').textContent=state.role?t('Motion design, 3D a střih','Motion design, 3D & editing'):''
+const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
+$('#contactLink').textContent=ask
+$('#contact h2').textContent=ask+'.'
+$('#shortTitle').textContent=t('Videa pro značky','Social edits')
+$('#videoTitle').textContent=t('Vlastní filmy','Personal films')
+const showSocial=shorts.some(s=>included(s[0])),showFilms=films.some(f=>included(f[0]))
+$('#social').hidden=!showSocial
+$('#video').hidden=!showFilms
+$('#videoLink').hidden=!showSocial&&!showFilms
+$('#videoLink').href=showSocial&&(!showFilms||state.order==='social')?'#social':'#video'
+if(state.order==='video')$('#social').before($('#video'))
+for(const el of document.querySelectorAll('[data-short]'))el.hidden=!included(el.dataset.short)
+for(const [i,a] of [...document.querySelectorAll('.videos a')].entries()){
+ a.hidden=!included(films[i][0])
+}
+const lead=state.opening,list=projects.filter(([key])=>included(key)).sort((a,b)=>Number(b[0]===lead)-Number(a[0]===lead))
+const brands=new Set([...list.map(p=>p[2]),...shorts.filter(s=>included(s[0])).map(s=>s[1])])
+$('#clientList').hidden=!state.credit
+for(const client of brands){const span=document.createElement('span');span.textContent=client;$('#clientList').append(span)}
+const deck=$('#work'),rail=['row','cycle'].includes(state.layout)&&list.length>1
+deck.classList.toggle('rail',rail)
+const scrub=state.layout==='scrub'&&!quiet
+const copy={
+ aqua:t('Webová grafika pro Sacred Gallery','Botanical artwork for Sacred Gallery'),
+ peak:t('3D modelování pro DESISTORE','Product modelling for DESISTORE'),
+ aguaje:t('Animace pro Inca Botanica','Product animation for Inca Botanica'),
+ winter:t('3D animace pro DESISTORE','3D animation for DESISTORE'),
+ solstice:t('Vánoční kampaň Inca Botanica','A holiday campaign for Inca Botanica')
+}
+const hasMotion=!quiet&&state.reveal!=='still'
+const players=[],stages=[]
+// Give each composition its own entrance, even if its heading appeared earlier.
+const arrival=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.intersectionRatio<.12)continue
+  const art=entry.target
+  arrival.unobserve(art)
+  const show=()=>art.classList.add('arrived')
+  const images=Array.from(art.querySelectorAll('img'))
+  if(!images.length){show();continue}
+  const unpack=Promise.allSettled(images.map(img=>img.decode()))
+  Promise.race([unpack,new Promise(resolve=>setTimeout(resolve,950))]).then(show)
+ }
+},{threshold:.12})
+const nearby=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.preparePoster()
+  nearby.unobserve(entry.target)
+ }
+},{rootMargin:'480px 0px'})
+const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const item=entry.target
+  if(entry.intersectionRatio>=.08)item.classList.add('present')
+  item.inView=entry.intersectionRatio>=.08
+ }
+ refresh()
+},{threshold:.08})
+const scrollHandlers=[]
+function refresh(){
+ for(const p of players){
+  const {v,host,action}=p
+  const allowed=host.inView&&!modal.open&&!document.hidden
+  if(!allowed){v.pause();continue}
+  if(!v.getAttribute('src')&&(p.scrub||p.playing)){v.src=v.dataset.src;v.muted=true}
+  if(p.scrub){v.pause();p.update();continue}
+  if(p.playing){if(v.paused)v.play().catch(()=>{action.innerHTML=play})}
+  else v.pause()
+ }
+}
+document.addEventListener('viewerchange',refresh)
+document.addEventListener('visibilitychange',refresh)
+function prepareVideo(host,key){
+ const view=host.querySelector('.scene'),v=view.querySelector('video'),action=host.querySelector('.playback')
+ const p={host,v,action,playing:state.playback==='auto'&&!quiet,scrub}
+ function path(){
+  const src=publicWork[key]+(hasPortrait(key)&&mobile.matches?'-mobile':'')
+  v.dataset.src=src+'.mp4'
+  if(v.hasAttribute('poster'))host.preparePoster()
+  v.removeAttribute('src');v.load()
+  refresh()
+ }
+ host.preparePoster=()=>v.poster=v.dataset.src.replace('.mp4','.webp')
+ v.muted=true
+ path()
+ nearby.observe(host)
+ mobile.addEventListener('change',path)
+ function iconUpdate(){
+  action.innerHTML=v.paused?play:pause
+  label(action,v.paused?t('Přehrát','Play'):t('Pozastavit','Pause'))
+ }
+ v.onplay=v.onpause=iconUpdate
+ iconUpdate()
+ action.onclick=()=>{p.playing=v.paused;p.manual=true;refresh()}
+ if(state.playback==='hover'&&!quiet){
+  host.onpointerenter=()=>{if(!p.manual){p.playing=true;refresh()}}
+  host.onpointerleave=()=>{if(!p.manual){p.playing=false;refresh()}}
+ }
+ if(scrub){
+  action.hidden=true
+  host.parentElement.classList.add('long')
+  p.update=()=>{
+   if(!v.duration||!host.inView)return
+   const r=host.parentElement.getBoundingClientRect()
+   const ratio=Math.max(0,Math.min(1,(56-r.top)/Math.max(1,r.height-host.offsetHeight)))
+   if(Math.abs(ratio-v.currentTime/v.duration)>.003)v.currentTime=ratio*(v.duration-.05)
+  }
+  v.addEventListener('loadedmetadata',p.update);scrollHandlers.push(p.update)
+ }
+ players.push(p)
+}
+addEventListener('scroll',()=>scrollHandlers.forEach(f=>f()),{passive:true})
+function turn(h){
+ const surface=h.querySelector('.spinHero'),img=surface.querySelector('img')
+ let origin,initial=0,frame=0,last=0
+ function set(n){
+  frame=(n%48+48)%48
+  const next=new Image(),req=++last
+  next.src='media/peak-spin/s/'+String(frame).padStart(2,'0')+'.webp'
+  next.decode().then(()=>{if(req===last)img.src=next.src}).catch(()=>{})
+  surface.setAttribute('aria-valuenow',frame)
+  surface.setAttribute('aria-valuetext',frame*7.5+'°')
+ }
+ surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);origin=e.clientX;initial=frame}
+ surface.onpointermove=e=>{if(origin==null)return
+  const n=initial+Math.round((e.clientX-origin)*48/surface.clientWidth)
+  if((n%48+48)%48!==frame)set(n)
+ }
+ surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=()=>origin=null
+ surface.onkeydown=e=>{
+  const position={ArrowRight:frame+1,ArrowLeft:frame-1,Home:0,End:47}[e.key]
+  if(typeof position==='number'){e.preventDefault();set(position)}
+ }
+ h.querySelector('.spinHint').onclick=()=>openProject(projects.find(p=>p[0]==='peak'),'spin')
+}
+function garden(parent,project){
+ const scents=['blanca','pachamama','chichita']
+ const arrangement=parent.querySelector('.bouquet')
+ const flowers=scents.map((name,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<img alt="" draggable="false" src="media/aqua/'+name+'.webp">'
+  b.firstChild.loading=lead==='aqua'?'eager':'lazy'
+  b.firstChild.fetchPriority=lead==='aqua'?'high':'auto'
+  b.setAttribute('aria-label','Aqua '+name[0].toUpperCase()+name.slice(1))
+  b.onclick=()=>openProject(project,name)
+  arrangement.append(b)
+  return b
+ })
+ if(state.touch&&!quiet){
+  arrangement.onpointermove=e=>{
+   if(e.pointerType!=='mouse')return
+   const box=arrangement.getBoundingClientRect(),pos=(e.clientX-box.left)/box.width-.5
+   flowers.forEach((f,i)=>f.style.setProperty('--shift',pos*(i===1?10:-12)+'px'))
+  }
+  arrangement.onpointerleave=()=>flowers.forEach(f=>f.style.removeProperty('--shift'))
+ }
+}
+for(const [i,project] of list.entries()){
+ const [key,title,client,type,desc]=project
+ const section=document.createElement('div')
+ section.className='chapter'
+ const host=document.createElement('section')
+ host.className='show'
+ host.dataset.key=key
+ host.setAttribute('aria-label',title)
+ if(!hasMotion)host.classList.add('present')
+ const heading=i?'h2':'h1'
+ const labelText=state.primary==='contact'?ask:state.primary==='detail'?t('Prozkoumat','Explore details'):t('Zobrazit projekt','View project')
+ let art
+ if(key==='aqua')art='<div class="bouquet"></div>'
+ else if(key==='peak')art='<div class="spinHero" tabindex="0" role="slider" aria-label="Swiss Peak 360°" aria-valuenow="0" aria-valuetext="0°" aria-valuemin="0" aria-valuemax="47"><img loading="'+(i?'lazy':'eager')+'" decoding="async" draggable="false" src="media/peak-spin/'+(navigator.connection?.saveData||mobile.matches?'s':'hd')+'/00.webp" alt="Swiss Peak"></div><button class="spinHint">'+icon('M4 10c-5 8 21 8 16 0M5 6l-2 4 5 1M9 15l4 2-4 2')+t('Otáčejte tažením','Drag to rotate')+'</button>'
+ else art='<button class="scene" aria-label="'+title+'"><video playsinline muted loop preload="none"></video></button><button class="playback"></button>'
+ host.innerHTML='<div class="headline"><'+heading+'>'+title+'</'+heading+'><p>'+copy[key]+'</p><div class="heroActions"><button class="action">'+labelText+'</button></div>'+(state.notes?'<p class="story">'+desc+'</p>':'')+'</div><div class="stageArt">'+art+'</div>'
+ const action=host.querySelector('.action')
+ action.onclick=()=>{
+  if(state.primary==='contact')return $('#contact').scrollIntoView()
+  const detail={peak:'spin',aqua:'pachamama',winter:'winter',solstice:'mobile',aguaje:'mobile'}
+  openProject(project,state.primary==='detail'?detail[key]:undefined)
+ }
+ if(key==='aqua')garden(host,project)
+ else if(key==='peak')turn(host)
+ else host.querySelector('.scene').onclick=()=>openProject(project)
+ section.append(host)
+ deck.append(section)
+ if(host.querySelector('video'))prepareVideo(host,key)
+ const stage=host.querySelector('.stageArt')
+ if(hasMotion)arrival.observe(stage)
+ else stage.classList.add('arrived')
+ observer.observe(host)
+ stages.push(host)
+}
+if(rail){
+ let index=0,playing=state.layout==='cycle'&&!quiet,interval
+ const nav=document.createElement('div')
+ nav.className='slideControl'
+ nav.innerHTML='<button>'+icon('M15 5l-7 7 7 7')+'</button><button>'+pause+'</button><button>'+icon('M9 5l7 7-7 7')+'</button>'
+ const [backward,toggle,forward]=nav.children
+ deck.after(nav)
+ toggle.hidden=state.layout!=='cycle'
+ label(backward,t('Předchozí','Previous project'))
+ label(forward,t('Další','Next project'))
+ function schedule(){
+  clearInterval(interval)
+  toggle.innerHTML=playing?pause:play
+  label(toggle,playing?t('Pozastavit','Pause slideshow'):t('Přehrát','Play slideshow'))
+  if(playing)interval=setInterval(()=>{if(!document.hidden&&!modal.open&&stages[index]?.inView&&!deck.contains(document.activeElement))go(1)},7500)
+ }
+ function go(step){
+  index=(index+step+stages.length)%stages.length
+  deck.scrollTo({left:deck.clientWidth*index,behavior:quiet?'instant':'smooth'})
+ }
+ backward.onclick=()=>{go(-1);schedule()}
+ forward.onclick=()=>{go(1);schedule()}
+ toggle.onclick=()=>{playing=!playing;schedule()}
+ deck.onscroll=()=>index=Math.round(deck.scrollLeft/deck.clientWidth)
+ schedule()
+}
+const project=list.find(([id])=>id===query.get('project'))
+const film=films.find(([id])=>included(id)&&id===query.get('film'))
+const short=shorts.find(([id])=>included(id)&&id===query.get('short'))
+if(project)openProject(project,query.get('view'))
+else if(film)openFilm(film)
+else if(short)showShort(short[0])
+if(state.touch&&!quiet){
+ const mark=$('.brand img')
+ $('header').onpointermove=e=>{mark.style.transform='perspective(120px) rotateY('+((e.clientX/innerWidth-.5)*68)+'deg)'}
+ $('header').onpointerleave=()=>mark.style.transform=''
+}
+})()
+
+;(()=>{
+ const direct=$('#contact .direct'),email=direct.querySelector('a').href
+ const prompt=t('Co potřebujete?','What do you need?')
+ $('#contact p').textContent=prompt
+ const service=document.createElement('div')
+ service.className='services'
+ service.setAttribute('role','group')
+ service.setAttribute('aria-label',prompt)
+ const draft=document.createElement('div')
+ draft.className='draft'
+ const link=document.createElement('a')
+ link.className='send'
+ link.innerHTML=t('Připravit e-mail','Draft email')+arrow
+ const tip=document.createElement('small')
+ tip.textContent=t('E-mail před odesláním upravíte v poště.','Review and send it in your email app.')
+ draft.append(link,tip)
+ direct.before(service,draft)
+ const categories=[
+ [t('Animace produktů','Product animation'),t('animaci produktů','product animation')],
+ [t('3D modelování','3D modelling'),t('3D modelování','3D modelling')],
+ [t('Střih videa','Video editing'),t('střih videa','video editing')],
+ [t('Grafika kampaně','Campaign design'),t('grafiku kampaně','campaign design')],
+ [t('Jiný projekt','Something else'),t('spolupráci','a new project')]
+ ]
+ function choose(b,text,value){
+  for(const item of service.children)item.setAttribute('aria-pressed',String(item===b))
+  const subject=text||t('Nový projekt','New project')
+  const body=t('Dobrý den, Bárte,\n\nmám zájem o '+(value||'spolupráci')+'. Můžeme probrat možnosti a termín?\n\nDěkuji.','Hi Bárt,\n\nI’m interested in '+(value||'working with you')+'. Could we talk about your availability and what you’d need to get started?\n\nThanks!')
+  link.href=email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
+ }
+ for(const [index,[text,value]] of categories.entries()){
+  const button=document.createElement('button')
+  button.dataset.service=['animation','model','editing','campaign','other'][index]
+  button.textContent=text
+  button.onclick=()=>button.getAttribute('aria-pressed')==='true'?choose():choose(button,text,value)
+  service.append(button)
+ }
+ choose()
+})()
