@@ -258,64 +258,21 @@ for(const [id,client,title] of shorts){
  $('.shortGrid').append(button)
 }
 
-/* Chapters use the 16:9 Matcha test-world captures. Positions are measured
-   on a 480 × 270 reference frame. Each cut refers to a real, complete frame. */
-function matchaGuides(){
- const wide=[240,135,1]
- const shot=(name,caption,view=wide,focus=null,cuts=[])=>({name,caption,view,focus,cuts})
- return {
-  combat:[
-   shot('combat',t('Levá ruka','Off hand'),[143,196,1.38],[117,245,27,24]),
-   shot('combat',t('Pravá ruka','Main hand'),[302,196,1.24],[147,245,27,24]),
-   shot('combat-duel',t('Obě zbraně','Dual wield'),wide,null,[[.28,'combat-battle'],[.47,'combat-fight']])
-  ],
-  'belt-slots':[
-   shot('belt-slots',t('Opasek','Belt'),[216,91,2.18],[225,55,23,63]),
-   shot('belt-slots',t('Štít','Shield'),[163,91,2.28],[130,70,26,32]),
-   shot('belt-slots',t('Lišta','Hotbar'),[240,194,1.65],[157,192,168,24])
-  ],
-  inventory:[
-   shot('inventory',t('R · Recept','R · Recipe'),[134,74,1.98],[55,69,124,80]),
-   shot('inventory-uses',t('U · Využití','U · Uses'),[240,136,1.21],[53,69,371,141]),
-   shot('inventory-uses',t('Kovadlina','Anvil'),[242,153,2.08],[177,141,127,68])
-  ],
-  mining:[
-   shot('mining',t('Dva nástroje','Two tools'),[211,170,1.13],[117,244,56,25]),
-   shot('mining',t('Podržet pravé tlačítko','Hold right-click'),wide,null,[[.20,'mining-strike'],[.39,'mining'],[.56,'mining-strike'],[.75,'mining'],[.9,'mining-strike']]),
-   shot('mining-strike',t('Zásah','Impact'),[220,146,1.68],[204,95,74,72])
-  ],
-  farming:[
-   shot('farming',t('Třtina','Sugar cane'),[170,206,1.57],[146,245,27,24]),
-   shot('farming-reeds',t('Růst do výšky','Height'),[240,68,1.33]),
-   shot('farming-reeds',t('Celá řada','Full row'))
-  ],
-  mobs:[
-   shot('mobs',t('Skupina','Group'),[232,153,1.26],null,[[.62,'mobs-pack']]),
-   shot('mobs-rush',t('Z boku','Flank'),[252,154,1.4],[260,101,63,109],[[.48,'mobs-surround']]),
-   shot('mobs-attack',t('Na dosah','Up close'),[214,150,1.55])
-  ],
-  graves:[
-   shot('graves',t('Po návratu','Respawn'),wide),
-   shot('graves',t('Značka','Marker'),[240,125,1.64],[197,85,86,26]),
-   shot('graves-angle',t('Hrob','Grave'),[233,135,1.84],[214,114,52,61])
-  ],
-  travel:[
-   shot('travel',t('Plachta +15 %','Sail +15%'),[310,151,1.74],[198,152,227,11]),
-   shot('travel',t('Zakotvit','Anchor'),[310,158,1.81],[198,162,227,11]),
-   shot('travel',t('Zvon · 8 bloků','Bell · 8 blocks'),[310,166,1.88],[198,172,227,11])
-  ],
-  'test-tools':[
-   shot('test-tools',t('Létání','Flight'),[164,67,1.65],[84,38,154,22]),
-   shot('test-tools',t('Oprava','Repair'),[306,91,1.73],[242,79,154,22]),
-   shot('test-tools',t('Počasí','Weather'),[312,185,1.8],[242,184,154,22])
-  ]
- }
-}
-
+// Matcha gameplay, in seconds from the beginning of each capture.
 function createMatchaPlayer(mods,select){
- const guides=matchaGuides()
+ const moments={
+  combat:[[0,t('První protivník','First target')],[3.1,t('Druhý protivník','Second target')]],
+  'belt-slots':[[0,t('Lucerna','Lantern')],[2.35,t('Kompas','Compass')],[3.75,t('Dalekohled','Spyglass')],[5.15,t('Štít','Shield')]],
+  inventory:[[0,t('Recept · R','Recipe · R')],[3.45,t('Využití · U','Uses · U')]],
+  mining:[[0,t('Levá ruka','Offhand')],[3.25,t('Další ruda','Next block')],[5.15,t('Sběr','Collect')]],
+  farming:[[0,t('Sázení','Planting')],[3.5,t('Zrychlený růst','Fast growth')],[6.9,t('Srovnání','Compare')]],
+  mobs:[[0,t('Útok','Ambush')],[1.55,t('Skok','Leap')],[3.4,t('Obrana','Block')]],
+  graves:[[0,t('Hrob','Grave')],[2.2,t('Vyzvednutí','Recover')],[4.75,t('Výbava','Gear')]],
+  travel:[[0,t('Výbava','Upgrades')],[2,t('Nalodění','Board')],[4,t('Plavba','Sail')]],
+  'test-tools':[[0,t('Půlnoc','Midnight')],[3.75,t('Ráno','Morning')]]
+ }
  const host=$('.gameStage'), player=$('#gamePlayer'), screen=$('.gameScreen'), playBtn=$('#gamePlay')
- const camera=$('.gameCamera'), frames=$('.gameFrames'), mark=$('.gameFocus'), steps=$('.gameSteps')
+ const video=screen.querySelector('video'), steps=$('.gameSteps'), status=$('.gameStatus')
  const pop=document.createElement('dialog')
  pop.id='gameDialog'
  pop.setAttribute('aria-labelledby','gameHeading')
@@ -330,128 +287,124 @@ function createMatchaPlayer(mods,select){
  const replay=icon('M4 10a8.3 8.3 0 1 1 .8 6M4 4v6h6')
  const expand=icon('M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6')
  const shrink=icon('M4 10h6V4m4 0v6h6M4 14h6v6m4 0v-6h6')
- const duration=2550
- let chosen=-1,chapters,position=0,previous=-1,run=false,frame=0,last=0,visible=false,ready=false
- let pictures=new Map(),painted='',failed=false
- const current=()=>Math.min(chapters.length-1,Math.floor(position/duration))
- const finished=()=>position>=duration*chapters.length
- const canPlay=()=>run&&!finished()&&(visible||pop.open)&&!modal.open&&!document.hidden
- function controls(){
-  const done=finished()
-  playBtn.innerHTML=failed||done?replay:run?pause:play
-  label(playBtn,failed?t('Zkusit znovu','Retry'):done?t('Přehrát znovu','Replay'):run?t('Pozastavit','Pause'):t('Přehrát ukázku','Play walkthrough'))
- }
  function sizeButton(){
   const title=mods[chosen][1]
   label(screen,(pop.open?t('Zmenšit','Collapse'):t('Zvětšit','Expand'))+' · '+title)
   $('.gameSize').innerHTML=pop.open?shrink:expand
   player.setAttribute('aria-labelledby',pop.open?'gameHeading':'modLink')
  }
- function showMessage(text){
-  frames.textContent=text
-  mark.hidden=true
-  camera.style.transform='none'
-  painted=''
+ let chosen=-1, chapters, base, visible=false, wanted=false, failed=false
+ let pending=null, frame=0, attempt=0, timer
+ const onscreen=()=>!document.hidden&&!modal.open&&(visible||pop.open)
+ function progress(){
+  const time=pending??video.currentTime
+  chapters.forEach(([start],i)=>{
+   const end=chapters[i+1]?.[0]??(video.duration||Infinity)
+   const btn=steps.children[i]
+   btn.style.setProperty('--played',Math.max(0,Math.min(1,(time-start)/(end-start))))
+   const selected=String(time>=start&&(time<end||i===chapters.length-1))
+   if(btn.getAttribute('aria-pressed')!==selected)btn.setAttribute('aria-pressed',selected)
+  })
  }
- function imageFor(name){
-  const width=host.clientWidth*devicePixelRatio
-  const small=(!pop.open&&width<=1280||navigator.connection?.saveData)&&/^(combat|mining|farming|mobs|graves)/.test(name)
-  const key=name+(small?'-small':'')
-  if(!pictures.has(key)){
-   const img=new Image()
-   img.alt=''
-   img.decoding='async'
-   const entry={key,img,status:'loading'}
-   pictures.set(key,entry)
-   const complete=status=>{
-    if(pictures.get(key)!==entry)return
-    entry.status=status
-    if(!frame)update()
-   }
-   img.onload=()=>complete('ready')
-   img.onerror=()=>complete('error')
-   img.src='assets/mods/game/'+key+'.webp'
+ function measure(){
+  cancelAnimationFrame(frame)
+  progress()
+  if(!video.paused&&onscreen())frame=requestAnimationFrame(measure)
+ }
+ function controls(){
+  const done=video.ended&&!wanted
+  playBtn.innerHTML=failed||done?replay:wanted?pause:play
+  label(playBtn,failed?t('Zkusit znovu','Retry'):done?t('Přehrát znovu','Replay'):wanted?t('Pozastavit','Pause'):t('Přehrát ukázku','Play gameplay'))
+ }
+ function loading(busy){
+  clearTimeout(timer)
+  player.setAttribute('aria-busy',String(busy))
+  status.hidden=true
+  if(busy)timer=setTimeout(()=>{
+   status.textContent=t('Načítám video…','Loading video…')
+   status.hidden=false
+  },500)
+ }
+ function error(){
+  if(!video.error)return
+  wanted=false
+  failed=true
+  loading(false)
+  status.textContent=t('Video nelze načíst. Zkuste to znovu.','Couldn’t load the clip. Try again.')
+  status.hidden=false
+  controls()
+ }
+ function seek(){
+  if(pending!==null&&video.readyState>=1){
+   video.currentTime=pending
+   pending=null
   }
-  return pictures.get(key)
+  progress()
  }
- function render(){
-  const i=current(),chapter=chapters[i],phase=position/duration-i
-  let name=chapter.name
-  for(const [at,key] of chapter.cuts)if(phase>=at)name=key
-  const image=imageFor(name)
-  if(image.status==='error'){
-   player.setAttribute('aria-busy','false')
-   failed=true
-   run=false
-   showMessage(t('Ukázku se nepodařilo načíst.','Couldn’t load the preview.'))
+ function sync(){
+  const ticket=++attempt
+  if(!onscreen()){
+   video.pause()
+   return
+  }
+  if(!video.hasAttribute('poster'))video.poster=base+'.webp'
+  if(!wanted||failed){
+   video.pause()
+   if(!failed)loading(false)
+   return
+  }
+  if(!video.hasAttribute('src')){
+   loading(true)
+   const small=mobile.matches||navigator.connection?.saveData
+   video.src=base+(small?'-small':'')+'.mp4'
+  }
+  seek()
+  video.play().catch(e=>{
+   if(ticket!==attempt||e.name==='AbortError')return
+   if(video.error)return error()
+   wanted=false
+   loading(false)
    controls()
-   return false
-  }
-  if(image.status!=='ready')return false
-  if(painted!==image.key){
-   frames.replaceChildren(image.img)
-   painted=image.key
-   player.setAttribute('aria-busy','false')
-  }
-  // Prefetch only the next cut of this mod, after the visible image arrives.
-  if(canPlay()){
-   const upcoming=chapter.cuts.find(([at])=>at>phase)?.[1]||chapters[i+1]?.name
-   if(upcoming)imageFor(upcoming)
-  }
-  if(previous!==i){
-   previous=i
-   for(const [k,b] of [...steps.children].entries()){
-    b.setAttribute('aria-pressed',String(i===k))
-    b.style.setProperty('--played',k<i?1:0)
-   }
-   const rect=chapter.focus
-   mark.hidden=!rect
-   if(rect){
-    const [x,y,w,h]=rect
-    Object.assign(mark.style,{left:x/4.8+'%',top:y/2.7+'%',width:w/4.8+'%',height:h/2.7+'%'})
-   }
-  }
-  steps.children[i].style.setProperty('--played',phase)
-  const prev=i?chapters[i-1].view:[240,135,1]
-  const progress=quiet||finished()?1:Math.min(1,phase*(chapters===guides.farming?1.12:2.4))
-  const ease=progress*progress*(3-2*progress)
-  const [x,y,scale]=chapter.view.map((v,k)=>prev[k]+(v-prev[k])*ease)
-  const offset=(v,max)=>Math.min(0,Math.max(100*(1-scale),50-100*v*scale/max))
-  camera.style.transform='translate('+offset(x,480)+'%,'+offset(y,270)+'%) scale('+scale+')'
-  mark.style.opacity=quiet?1:Math.min(1,phase*6,(1-phase)*10+(i===chapters.length-1?1:0))
-  return true
+  })
  }
- function update(){
-  if(frame)cancelAnimationFrame(frame)
-  frame=last=0
-  if(ready&&!failed&&render()&&canPlay())frame=requestAnimationFrame(tick)
+ function clearVideo(){
+  ++attempt
+  video.pause()
+  video.removeAttribute('poster')
+  if(video.hasAttribute('src')){
+   video.removeAttribute('src')
+   video.load()
+  }
+  failed=false
+  loading(false)
  }
- function tick(stamp){
-  frame=0
-  if(!canPlay())return
-  if(last)position=Math.min(chapters.length*duration,position+Math.min(100,stamp-last))
-  last=stamp
-  if(!render())return
-  if(finished()){run=false;controls()}
-  else frame=requestAnimationFrame(tick)
- }
- function jump(index){
-  if(failed){pictures.clear();failed=false}
-  // Pause on the action, past the camera move and before the next scene.
-  const key=chapters[index].name
-  const stop=key==='mining'&&index===1 ? .67 : .84
-  position=(index+stop)*duration
-  run=false
-  previous=-1
+ function startAt(time){
+  if(failed)clearVideo()
+  pending=time
+  wanted=true
+  progress()
   controls()
-  update()
+  sync()
  }
+ video.muted=true
+ video.onloadedmetadata=seek
+ video.onplaying=()=>{loading(false);measure()}
+ video.onwaiting=()=>{if(wanted&&!failed)loading(true)}
+ video.ontimeupdate=progress
+ video.onpause=()=>{if(video.paused)cancelAnimationFrame(frame)}
+ video.onended=()=>{
+  if(!video.ended)return
+  wanted=false
+  loading(false)
+  progress()
+  controls()
+ }
+ video.onerror=error
  playBtn.onclick=()=>{
-  if(failed){pictures.clear();failed=false}
-  if(finished())position=0
-  run=!run
+  if(failed||video.ended)return startAt(0)
+  wanted=!wanted
   controls()
-  update()
+  sync()
  }
  function change(delta){select((chosen+mods.length+delta)%mods.length)}
  back.onclick=()=>change(-1)
@@ -463,14 +416,17 @@ function createMatchaPlayer(mods,select){
   pop.querySelector('p').before(player)
   pop.showModal()
   sizeButton()
-  update()
+  // Expanding an unwatched poster or a finished clip starts the action.
+  // Keep the frame if the visitor intentionally paused to inspect it.
+  if(video.ended||!video.hasAttribute('src'))startAt(0)
+  requestAnimationFrame(sync)
  }
  pop.onclose=()=>{
   host.append(player)
   pop.remove()
   sizeButton()
   screen.focus({preventScroll:true})
-  update()
+  requestAnimationFrame(sync)
  }
  pop.onclick=e=>{
   const r=pop.getBoundingClientRect()
@@ -482,46 +438,35 @@ function createMatchaPlayer(mods,select){
  }
  new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting&&entry.intersectionRatio>=.25
-  if(visible)ready=true
-  update()
+  sync()
  },{threshold:[0,.25]}).observe(host)
- // A paused frame can also move to a high-density screen.
- window.addEventListener('resize',()=>{if(!frame&&ready&&(visible||pop.open))update()})
- document.addEventListener('visibilitychange',update)
- document.addEventListener('viewerchange',update)
+ document.addEventListener('visibilitychange',sync)
+ document.addEventListener('viewerchange',sync)
  return function loadMod(index){
-  if(chosen===index&&ready&&!failed){
-   position=0
-   run=!quiet
-   previous=-1
-   controls()
-   update()
-   return
-  }
+  if(index===chosen)return startAt(0)
+  const initial=chosen===-1
+  clearVideo()
   chosen=index
   const [id,title,note]=mods[index]
-  chapters=guides[id]
-  pictures.clear()
-  position=0
-  previous=-1
-  failed=false
-  run=!quiet&&document.documentElement.dataset.playback!=='click'
+  base='assets/mods/clips/'+id
+  chapters=moments[id]
+  pending=null
+  wanted=!initial||(!quiet&&document.documentElement.dataset.playback!=='click')
   player.dataset.mod=id
-  player.setAttribute('aria-busy','true')
   pop.querySelector('h2').textContent='Matcha '+title
   pop.querySelector('p').textContent=note
-  showMessage(t('Načítání…','Loading…'))
   steps.replaceChildren()
-  chapters.forEach(({caption},i)=>{
+  chapters.forEach(([time,caption])=>{
    const b=document.createElement('button')
    b.type='button'
    b.textContent=caption
-   b.onclick=()=>jump(i)
+   b.onclick=()=>startAt(time)
    steps.append(b)
   })
   sizeButton()
+  progress()
   controls()
-  update()
+  sync()
  }
 }
 
@@ -704,15 +649,15 @@ $('#slots').setAttribute('aria-label',t('Mody pro Minecraft','Minecraft mods'))
 $('#releases').innerHTML=t('Veřejná alfa na GitHubu','Public alpha on GitHub')+out
 $('#modSource').innerHTML=t('Zdrojový kód','Source code')+out
 const modules=[
- ['combat','Combat',t('V levé ruce mám železný meč, v pravé diamantový. Útočit můžu oběma.','An iron sword in my left hand, a diamond sword in my right. I can attack with either one.')],
- ['belt-slots','Belt Slots',t('Dalekohled, kompas a lucernu nosím na opasku. Štít má vlastní kapsu a lišta zůstává volná.','My spyglass, compass and lantern sit on the belt. The shield gets its own pocket, leaving room on the hotbar.')],
- ['inventory','Inventory',t('Najedu na předmět a stisknu R pro recept nebo U pro jeho využití. Z železa tak najdu třeba cestu ke kovadlině.','Hover over an item and press R for its recipe or U to see what it makes. That’s how I go from an iron ingot to an anvil.')],
- ['mining','Mining',t('Podržím pravé tlačítko a těžím železným krumpáčem v levé ruce. Diamantový přitom nemusím odkládat.','I hold right-click to mine with the iron pickaxe in my off hand. The diamond pickaxe stays equipped.')],
- ['farming','Farming',t('Když třtinu zasadím sám, může vyrůst až k výškovému limitu světa. Divoká třtina roste jako dřív.','Sugar cane I plant can grow all the way to the build limit. Wild cane keeps its usual height.')],
- ['mobs','Mobs',t('Zatímco jedna z pouštních zombií míří přímo na mě, další mě obcházejí ze stran.','Watch the husks at the gate. One comes straight at me while the others move in from the sides.')],
- ['graves','Graves',t('Můj doplněk pro Vanilla Tweaks Graves pomáhá po smrti najít hrob a dosáhnout na něj i pod terénem.','My add-on helps me find my Vanilla Tweaks grave after respawning and reach it even when it’s buried.')],
- ['travel','Travel',t('S plachtou pluju o 15 % rychleji. Kotva drží loď na místě a díky zvonu můžu dýchat pod vodou až osm bloků od lodi.','I sail 15% faster, drop anchor and dive. The bell lets me breathe underwater within eight blocks of the boat.')],
- ['test-tools','Test Tools',t('Při testování si můžu zapnout létání, opravit nástroj v ruce nebo vypnout déšť přímo z jedné nabídky.','In a test world I can switch on flight, repair the tool in my hand and clear the weather from one menu.')]
+ ['combat','Combat',t('Na prvního nájezdníka zaútočím železným mečem v levé ruce. Další ránu zasadím diamantovým mečem v pravé.','I open with the iron sword in my left hand, then strike with the diamond sword in my right.')],
+ ['belt-slots','Belt Slots',t('Lucernu, kompas a dalekohled přesunu na opasek. Štít má vlastní kapsu, takže mi nezabírá místo na liště.','I move my lantern, compass and spyglass onto the belt. The shield gets its own pocket, freeing up a slot on my hotbar.')],
+ ['inventory','Inventory',t('Klávesou R si zobrazím recept na pracovní stůl. Pak najedu na železný ingot a přes U zjistím, co z něj můžu vyrobit.','I press R over a crafting table to see its recipe. Then I press U over an iron ingot to see what I can make with it.')],
+ ['mining','Mining',t('Pravým tlačítkem těžím diamanty železným krumpáčem v levé ruce. Diamantový přitom můžu nechat v pravé.','I hold right-click to mine diamonds with the iron pickaxe in my left hand. The diamond pickaxe stays in my right.')],
+ ['farming','Farming',t('Tři stébla, která zasadím doprostřed, přerostou divokou třtinu po stranách. Pro ukázku jsem růst zrychlil.','The three stalks I plant in the middle keep growing after the wild cane on either side stops. I sped up growth for this clip.')],
+ ['mobs','Mobs',t('Malá zombie mi skočí přímo na obličej. Než se jí zbavím, už se na mě ze stran hrnou další.','A baby zombie jumps onto my face. By the time I shake it off, the husks have closed in on both sides.')],
+ ['graves','Graves',t('Hrob z Vanilla Tweaks uvízl v kamenném půlbloku. Díky mému doplňku z něj získám výbavu zpět, aniž bych musel kámen rozbít.','My Vanilla Tweaks grave is stuck inside a stone slab. My add-on lets me retrieve my gear without breaking the slab.')],
+ ['travel','Travel',t('Na loď jsem přidal plachtu a hák na lucernu. S plachtou pluju o 15 % rychleji a lucerna osvětluje vodu kolem lodi.','I fitted the boat with a sail and a lantern hook. The sail adds 15% to its speed and the lantern lights the water around it.')],
+ ['test-tools','Test Tools',t('Při testování přepínám mezi půlnocí a ránem přímo z nabídky. Nemusím pokaždé psát příkaz.','I switch from daylight to midnight and back from a test menu, without typing a command each time.')]
 ]
 const slots=$('#slots')
 const previewMod=createMatchaPlayer(modules,selectMod)
