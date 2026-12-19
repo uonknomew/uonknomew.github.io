@@ -645,20 +645,20 @@ if(state.touch&&!quiet){
 }
 
 /* Published Fabric alpha. Only link to modules in this public release. */
-$('#modText').textContent=t('Devět mých modů pro Minecraft Java. Kliknutím na ikonu spustíte ukázku ze hry.','I built nine mods for Minecraft Java. Pick an icon to see one in action.')
+$('#modText').textContent=t('Devět samostatných modů pro Minecraft Java. Vyberte mod a zjistěte, co jsem přidal a proč.','Nine standalone mods for Minecraft Java. Pick a mod to see what I added and why.')
 $('#slots').setAttribute('aria-label',t('Mody pro Minecraft','Minecraft mods'))
 $('#releases').innerHTML=t('Veřejná alfa na GitHubu','Public alpha on GitHub')+out
 $('#modSource').innerHTML=t('Zdrojový kód','Source code')+out
 const modules=[
- ['combat','Combat',t('Na prvního nájezdníka zaútočím železným mečem v levé ruce. Další ránu zasadím diamantovým mečem v pravé.','I open with the iron sword in my left hand, then strike with the diamond sword in my right.')],
- ['belt-slots','Belt Slots',t('Lucernu, kompas a dalekohled přesunu na opasek. Štít má vlastní kapsu, takže mi nezabírá místo na liště.','I move my lantern, compass and spyglass onto the belt. The shield gets its own pocket, freeing up a slot on my hotbar.')],
- ['inventory','Inventory',t('Klávesou R si zobrazím recept na pracovní stůl. Pak najedu na železný ingot a přes U zjistím, co z něj můžu vyrobit.','I press R over a crafting table to see its recipe. Then I press U over an iron ingot to see what I can make with it.')],
- ['mining','Mining',t('Pravým tlačítkem těžím diamanty železným krumpáčem v levé ruce. Diamantový přitom můžu nechat v pravé.','I hold right-click to mine diamonds with the iron pickaxe in my left hand. The diamond pickaxe stays in my right.')],
- ['farming','Farming',t('Tři stébla, která zasadím doprostřed, přerostou divokou třtinu po stranách. Pro ukázku jsem růst zrychlil.','The three stalks I plant in the middle keep growing after the wild cane on either side stops. I sped up growth for this clip.')],
- ['mobs','Mobs',t('Malá zombie mi skočí přímo na obličej. Než se jí zbavím, už se na mě ze stran hrnou další.','A baby zombie jumps onto my face. By the time I shake it off, the husks have closed in on both sides.')],
- ['graves','Graves',t('Hrob z Vanilla Tweaks uvízl v kamenném půlbloku. Díky mému doplňku z něj získám výbavu zpět, aniž bych musel kámen rozbít.','My Vanilla Tweaks grave is stuck inside a stone slab. My add-on lets me retrieve my gear without breaking the slab.')],
- ['travel','Travel',t('Na loď jsem přidal plachtu a hák na lucernu. S plachtou pluju o 15 % rychleji a lucerna osvětluje vodu kolem lodi.','I fitted the boat with a sail and a lantern hook. The sail adds 15% to its speed and the lantern lights the water around it.')],
- ['test-tools','Test Tools',t('Při testování přepínám mezi půlnocí a ránem přímo z nabídky. Nemusím pokaždé psát příkaz.','I switch from daylight to midnight and back from a test menu, without typing a command each time.')]
+ ['combat','Combat',t("Přidal jsem útok levou rukou, aby druhá zbraň nebyla jen na okrasu. V ukázce střídám železný meč vlevo s diamantovým vpravo.","I added offhand attacks so a second weapon actually changes how you fight. Here I switch from an iron sword in my left hand to a diamond sword in my right.")],
+ ['belt-slots','Belt Slots',t("Dal jsem lucerně, kompasu a dalekohledu vlastní místa na opasku, aby mi pomůcky na cestu nezabíraly lištu. Vlastní kapsu má i štít.","I gave the lantern, compass and spyglass belt slots so travel gear wouldn’t crowd the hotbar. The shield gets its own pocket too.")],
+ ['inventory','Inventory',t("Přidal jsem recepty přímo do inventáře, abych kvůli každému předmětu nemusel odcházet ze hry na wiki. R ukáže, jak předmět vyrobit, U zase co z něj můžu vyrobit.","I put recipes in the inventory so looking one up doesn’t mean leaving the game for a wiki. R shows how to make an item; U shows what you can make with it.")],
+ ['mining','Mining',t("Chtěl jsem používat oba krumpáče bez přehazování nástrojů. Pravým tlačítkem těžím krumpáčem v levé ruce a druhý mi zůstane v pravé.","I wanted to use both pickaxes without swapping tools. Right-click mines with the pickaxe in my left hand while the other stays in my main hand.")],
+ ['farming','Farming',t("Chtěl jsem pěstovat vyšší cukrovou třtinu, aniž bych změnil i tu divokou. Výš dorůstá jen zasazená třtina; v ukázce jsem růst zrychlil.","I wanted to grow taller sugar cane without making wild cane taller too. Only planted cane grows higher; I sped up growth for the demo.")],
+ ['mobs','Mobs',t("Chtěl jsem, aby souboj se skupinou nebyl jen řada stejných útoků. Zatímco mi malá zombie skočí do obličeje, ostatní se přibližují ze stran.","I wanted a group fight to feel different from fighting the same enemy five times. A baby zombie leaps at me while the others close in from the sides.")],
+ ['graves','Graves',t("Přidal jsem pojistku pro hroby z Vanilla Tweaks, které uvíznou v terénu. Tady si vezmu výbavu zpět z hrobu v kamenném půlbloku, aniž bych ho rozbil.","I added a way to recover Vanilla Tweaks graves that end up inside terrain. Here I get my gear back from a grave in a stone slab without breaking it.")],
+ ['travel','Travel',t("Chtěl jsem si loď vybavit i na delší cestu, ne jen na přejezd přes řeku. Přidal jsem plachtu pro rychlejší plavbu a hák na lucernu, abych viděl na vodu i v noci.","I wanted a boat I could outfit for a longer trip, not just cross a river in. I added a sail for speed and a lantern hook to light the water at night.")],
+ ['test-tools','Test Tools',t("Při testování jsem nechtěl pořád opakovat stejné příkazy. Přidal jsem nabídku, ze které přepnu mezi půlnocí a ránem a můžu zkusit stejnou situaci znovu.","I built a test menu to stop typing the same commands between runs. I can switch between midnight and morning and try the same situation again.")]
 ]
 const slots=$('#slots')
 const previewMod=createMatchaPlayer(modules,selectMod)
@@ -683,7 +683,7 @@ modules.forEach(([id,title],i)=>{
  const btn=document.createElement('button')
  btn.type='button'
  label(btn,title)
- btn.innerHTML='<img loading="lazy" decoding="async" src="assets/mods/'+id+'.webp" width="160" height="160" alt="">'
+ btn.innerHTML='<img loading="lazy" decoding="async" src="assets/mods/'+id+'.webp?v=custom1" width="160" height="160" alt="">'
  btn.setAttribute('aria-controls','gamePlayer')
  btn.onclick=()=>chooseFromSlots(i)
  btn.onkeydown=e=>{
