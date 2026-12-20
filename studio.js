@@ -703,7 +703,6 @@ $('#macLink').innerHTML=t('Mac Tweaks na GitHubu','Mac Tweaks on GitHub')+out
 const tools=[
  ['Relay for Lucid',t('Do motivu Lucid pro Spotify jsem vedle obalu alba přidal frontu skladeb a ovládání přehrávače.','I adapted the Lucid theme for Spotify to keep the queue and playback controls beside the album art.'),'https://github.com/uonknomew/relay-for-lucid','M3 4h18v16H3zM14 4v16m3-12h1m-1 4h1m-1 4h1M7 9v6l4-3z'],
  ['Relay Mix',t('Rozšíření pro Spotify, které ztiší poslední takt skladby před přechodem na další.','A Spotify extension that eases down the volume over the last bar of a track before the next one starts.'),'https://github.com/uonknomew/relay-mix','M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4'],
- ['Worklog',t('Čas strávený střihem si zapisuju podle klienta a zakázky. Aplikace běží i offline a data zůstávají v prohlížeči.','I track editing time by client and project in this offline web app. The entries stay in the browser.'),'https://uonknomew.github.io/worklog-web/','M12 6v6l4 2M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0']
 ]
 for(const [title,desc,href,path] of tools){
  const item=document.createElement('a')
