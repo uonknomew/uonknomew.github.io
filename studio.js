@@ -491,25 +491,63 @@ const state={
  "credit": true,
  "notes": true,
  "words": "hello",
- "included": [
-  "aguaje",
-  "peak",
-  "winter",
-  "aqua",
-  "solstice",
-  "lemon",
-  "langos",
-  "hojicha",
-  "adele",
-  "soup",
-  "banana",
-  "puJIysBw4Qs",
-  "fr_r7QmG8Eo",
-  "Wduf4I4ZcaQ",
-  "AaTNxyxXPhg",
-  "rtrBymCGBMI"
- ]
+ "included": ["peak", "winter", "aqua", "solstice", "langos", "adele", "soup", "Wduf4I4ZcaQ", "AaTNxyxXPhg", "rtrBymCGBMI", "mikulas", "aguaje", "jungle", "sale", "smile", "des06", "des05", "mac"]
 }
+const chosen=new Set(state.included)
+const enabled=id=>!chosen||chosen.has(id)
+
+const extra=collection.filter(x=>chosen?.has(x.id))
+const applications=['mac','lucid','mix']
+const hasApps=applications.some(enabled),hasMods=enabled('matcha')
+$('#apps').hidden=!hasApps
+$('#matcha').hidden=!hasMods
+$('.mac').hidden=!enabled('mac')
+$('#toolsLink').hidden=!hasMods&&!hasApps
+$('#toolsLink').href=hasMods?'#matcha':'#apps'
+function inspectWork(x){
+ const labels=x.media.map((m,i)=>[String(i),(i+1)+' · '+m.w+' × '+m.h])
+ gallery(t(...x.title),labels,'0',(value,box,note)=>{
+  const m=x.media[+value]
+  const el=document.createElement(m.movie?'video':'img')
+  box.classList.add('proof')
+  if(m.h>m.w*2.7)box.classList.add('scrollProof')
+  if(m.movie){
+   el.controls=true;el.playsInline=true;el.poster=m.img;el.src=m.movie
+  }else{el.src=m.img;el.alt=t(...x.title)}
+  box.append(el)
+  note.textContent=t(...x.note)
+  $('.options').hidden=labels.length===1
+ })
+}
+const archive=document.createElement('div')
+archive.id='archive'
+archive.className='wrap'
+$('#clientList').before(archive)
+for(const [kind,name] of [['design',t('Kampaně a web','Campaigns & web')],['edit',t('Krátká videa','Short edits')],['motion',t('Studie pohybu','Motion studies')],['archive',t('Politická videa','Political video edits')]]){
+ const entries=extra.filter(x=>x.group===kind)
+ if(!entries.length)continue
+ const block=document.createElement('section'),heading=document.createElement('h2'),grid=document.createElement('div')
+ heading.textContent=name
+ grid.className='caseGrid '+kind
+ for(const x of entries){
+  const m=x.media[0],button=document.createElement('button')
+  button.className=m.w>m.h*1.35?'wideCase':''
+  button.innerHTML='<span class="casePicture"><img loading="lazy" alt="" src="'+m.img+'"><b>'+(m.movie?'▶':'＋')+'</b></span><small>'+x.client+(x.study?t(' · koncept',' · concept'):'')+'</small><strong>'+t(...x.title)+'</strong>'
+  if(m.w/m.h>2.3){
+   const frame=button.firstChild,other=x.media.find(v=>v.h>v.w)
+   if(other){
+    frame.classList.add('duo')
+    const alt=document.createElement('img');alt.src=other.img;alt.alt='';alt.loading='lazy'
+    frame.append(alt)
+   }else frame.classList.add('panorama')
+  }
+  button.onclick=()=>inspectWork(x)
+  grid.append(button)
+ }
+ block.append(heading,grid);archive.append(block)
+}
+archive.hidden=!extra.length
+
 const root=document.documentElement
 const included=key=>state.included.includes(key)
 for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[key]=value
@@ -538,23 +576,37 @@ const introObserver=new IntersectionObserver(([entry])=>{
 introObserver.observe(intro)
 $('#toolsLink').textContent=t('Mody a aplikace','Mods & apps')
 $('#heroWork span').textContent=t('Moje práce','See my work')
+const hasWork=list.length||extra.length
+const workTarget=list.length?'work':extra.length?'archive':null
+$('#work').hidden=!list.length
+$('#workLink').hidden=!hasWork
+$('#workLink').href='#'+(workTarget||'contact')
+if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):t('Mody','Mods')
 const clipSection=showSocial?'social':showFilms?'video':null
 const workPhrase=t('3D animace','animate products in 3D')
 const filmPhrase=t('stříhám videa','edit videos')
 const gamesPhrase=t('mody do Minecraftu','Minecraft mods')
 const appsPhrase=t('aplikace pro Mac','Mac apps')
 const jump=(id,text)=>id?'<a href="#'+id+'">'+text+'</a>':text
+const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
+$('#heroWork').href='#'+first
+if(chosen){
+ const parts=[[workTarget,t('Grafika a animace','Design & animation')],[showSocial&&'social',t('Střih videa','Video editing')],[showFilms&&'video',t('Filmy','Films')],[hasMods&&'matcha','Matcha'],[hasApps&&'apps',t('Aplikace','Apps')]]
+ $('#bio').innerHTML=parts.filter(p=>p[0]).map(p=>jump(...p)).join(' · ')
+ if(first==='contact')$('#heroWork span').textContent=ask
+}else{
 $('#bio').innerHTML=t(
  'Pro značky tvořím '+jump('work',workPhrase)+' a '+jump(clipSection,filmPhrase)+'.<br>Vyvíjím i '+jump('matcha',gamesPhrase)+' a '+jump('apps',appsPhrase)+'.',
  'I '+jump('work',workPhrase)+' and '+jump(clipSection,filmPhrase)+' for brands.<br>I also build '+jump('matcha',gamesPhrase)+' and '+jump('apps',appsPhrase)+'.'
 )
+}
 const sections=$('#sections'),menuButton=$('#sectionsButton')
 const destinations=[
- ['work',$('#workLink').textContent],
+ [workTarget,$('#workLink').textContent],
  [showSocial&&'social',$('#shortTitle').textContent],
  [showFilms&&'video',$('#videoTitle').textContent],
- ['matcha',t('Mody do Minecraftu','Minecraft mods')],
- ['apps',t('Aplikace a nástroje','Apps & tools')]
+ [hasMods&&'matcha',t('Mody do Minecraftu','Minecraft mods')],
+ [hasApps&&'apps',t('Aplikace a nástroje','Apps & tools')]
 ]
 for(const [id,title] of destinations){
  if(!id)continue
@@ -620,7 +672,7 @@ if(state.touch&&!quiet){
  intro.addEventListener('pointerleave',()=>emblem.style.transform='')
  const pictures={matcha:'assets/glade.webp',apps:'assets/mac-tweaks.webp'}
  const leadPoster={winter:'work/winter',peak:'peak-spin/s/00',aqua:'aqua/pachamama',aguaje:'work/aguaje-mobile',solstice:'work/solstice-mobile'}
- pictures.work='media/'+leadPoster[lead]+'.webp'
+ pictures.work='media/'+leadPoster[list[0]?.[0]||lead]+'.webp';pictures.archive=extra[0]?.media[0].img
  if(showSocial)pictures.social='media/shorts/'+shorts.find(s=>included(s[0]))[0]+'.webp'
  if(showFilms)pictures.video='media/yt-'+films.find(f=>included(f[0]))[0]+'.webp'
  const sample=new Image()
@@ -713,7 +765,8 @@ for(const [title,desc,href,path] of tools){
  $('.appList').append(item)
 }
 
-const brands=new Set([...list.map(p=>p[2]),...shorts.filter(s=>included(s[0])).map(s=>s[1])])
+;[...$('.appList').children].forEach((a,i)=>a.hidden=!enabled(applications[i+1]))
+const brands=new Set([...extra.filter(x=>!x.study).map(x=>x.client),...list.map(p=>p[2]),...shorts.filter(s=>included(s[0])).map(s=>s[1])])
 $('#clientList').hidden=!state.credit
 for(const client of brands){const span=document.createElement('span');span.textContent=client;$('#clientList').append(span)}
 const deck=$('#work'),rail=['row','cycle'].includes(state.layout)&&list.length>1
@@ -917,7 +970,8 @@ if(rail){
 const project=list.find(([id])=>id===query.get('project'))
 const film=films.find(([id])=>included(id)&&id===query.get('film'))
 const short=shorts.find(([id])=>included(id)&&id===query.get('short'))
-if(project)openProject(project,query.get('view'))
+if(extra.some(x=>x.id===query.get("project")))inspectWork(extra.find(x=>x.id===query.get("project")))
+else if(project)openProject(project,query.get('view'))
 else if(film)openFilm(film)
 else if(short)showShort(short[0])
 if(state.touch&&!quiet){
