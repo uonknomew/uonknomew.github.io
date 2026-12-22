@@ -2,7 +2,8 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { GROUPS, ITEMS } from './items.js'
+import { GROUPS, ITEMS as ALL } from './items.js'
+const ITEMS = ALL.filter(x => x.kind !== 'model')
 const $ = s => document.querySelector(s), root = document.documentElement
 const q = new URLSearchParams(location.search); let pref; try { pref = localStorage.getItem('folio-language') } catch {}
 const cs = /^(cs|cz|sk)/i.test(q.get('lang') || pref || navigator.language), L = cs ? 0 : 1, t = (a, b) => cs ? a : b
@@ -64,7 +65,7 @@ function screen(it) {
 let spun = false, cur = -1, obj = null, job = 0, rx = 0, ry = 0, vx = 0, vy = 0, zoom = 1, zt = 1, drag = null, touched = false, idle = 0, inn = null, outs = [], home = 0
 const layers = document.querySelectorAll('#bg i'); let layer = 0
 const tiles = []
-for (const [g, label] of GROUPS) { const d = document.createElement('div'), s = document.createElement('small'); s.textContent = label[L]; d.append(s)
+for (const [g, label] of GROUPS) { if (!ITEMS.some(x => x.g === g)) continue; const d = document.createElement('div'), s = document.createElement('small'); s.textContent = label[L]; d.append(s)
   ITEMS.forEach((it, i) => { if (it.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.name[L] + ', ' + it.client); b.title = it.name[L]; if (it.kind === 'model') b.className = 'cut'
     b.style.backgroundImage = `url(tiles/${it.id}.webp)`; b.onclick = () => pick(i); b.onpointerenter = () => it.kind === 'model' && model(it); tiles[i] = b; d.append(b) }); $('#roster').append(d) }
 function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .93 : .9) / w, innerHeight * (pt ? .27 : .5)) + 'px' }
@@ -134,5 +135,5 @@ const start = Math.max(0, ITEMS.findIndex(x => '#' + x.id === location.hash))
 document.fonts.load('900 100px Geist').then(() => { fit(); frame() })
 pick(start, true); setTimeout(() => { if (!touched) { $('#hint').classList.add('on'); setTimeout(() => $('#hint').classList.remove('on'), 4500) } }, 1300)
 // fetch the other 3D pieces right after the first, so every click is instant
-model(ITEMS[0]).then(async () => { for (const it of ITEMS) if (it.kind === 'model') await model(it).catch(() => {}); root.dataset.ready = 1 })
+root.dataset.ready = 1
 window.__stage = { pick, ITEMS, R, scene, cam, props: [disc, under, blob], get obj() { return obj }, set(y, x = 0) { ry = y; rx = x; vx = vy = 0; idle = performance.now() + 1e7 } }
