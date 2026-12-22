@@ -523,3 +523,7 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
  .introRow{flex-direction:row;align-items:center}
  #bio{font-size:16px}
 }
+
+#alphaLink{color:#ff2e88}
+header nav #alphaLink:hover{color:#ff6cab;opacity:1}
+@media(max-width:700px){#alphaLink{display:none}}

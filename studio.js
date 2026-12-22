@@ -554,6 +554,7 @@ for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[
 $('.job').textContent=state.role?t('Motion design, 3D a střih','Motion design, 3D & editing'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
+$('#alphaLink').textContent=t('Alfa verze','Alpha version')
 $('#contact h2').textContent=ask+'.'
 $('#shortTitle').textContent=t('Videa pro značky','Social edits')
 $('#videoTitle').textContent=t('Vlastní filmy','Personal films')
@@ -615,6 +616,10 @@ for(const [id,title] of destinations){
  link.innerHTML=title+arrow
  sections.append(link)
 }
+const alpha=document.createElement('a')
+alpha.href='alpha/'
+alpha.innerHTML=$('#alphaLink').textContent+arrow
+sections.append(alpha)
 function setMenu(open){
  sections.hidden=!open
  menuButton.setAttribute('aria-expanded',String(open))
