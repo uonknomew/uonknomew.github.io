@@ -565,7 +565,7 @@ for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[
 $('.job').textContent=state.role?t('Animace, 3D a střih videa','Animation, 3D & video editing'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
-$('#alphaLink').textContent=t('Prozkoumat','Explore')
+$('#alphaLink').textContent='3D'
 $('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
 $('#shortTitle').textContent=t('Videa pro značky','Videos for brands')
