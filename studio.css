@@ -536,3 +536,30 @@ header nav #alphaLink:hover{color:#ff6cab;opacity:1}
 .demoLink svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8}
 .demoLink:hover{text-decoration:underline}
 @media(prefers-color-scheme:dark){.overview .demoLink{color:#5bb3ff}}
+
+/* Editorial introduction: evidence, not a second CV. */
+@media(min-width:701px){#bio{white-space:normal}}
+.workProof{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(34px,6.6vw,112px);padding-block:clamp(56px,8vw,128px);border-bottom:1px solid #93939b45}
+.proofLead{align-self:start}
+.proofKicker,.proofLabel{font-size:clamp(12px,1vw,15px);font-weight:640;letter-spacing:.085em;text-transform:uppercase;opacity:.72}
+.workProof h2{font-size:clamp(35px,4.6vw,72px);line-height:1.04;letter-spacing:-.052em;margin-block:20px 24px;text-wrap:balance}
+.proofLead>#processText{font-size:clamp(17px,1.52vw,24px);line-height:1.5;max-width:34ch;opacity:.83}
+.proofList{display:grid;gap:25px}
+.proofList article{border-top:1px solid #93939b68;padding-top:20px;display:grid;gap:10px}
+.proofList h3{font-size:clamp(22px,2.1vw,35px);line-height:1.12}
+.proofList article>p:not(.proofLabel){font-size:clamp(16px,1.17vw,20px);line-height:1.45;opacity:.83;max-width:62ch}
+.proofLinks{display:flex;flex-wrap:wrap;gap:4px 22px}
+.proofLinks a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#93939b99;font-weight:600}
+.proofLinks a:hover,.proofLinks a:focus-visible{text-decoration-color:currentColor}
+@media(max-width:850px){.workProof{grid-template-columns:1fr;gap:35px}.proofLead>#processText{max-width:60ch}}
+@media(max-width:700px){.workProof{padding-block:46px}.workProof h2{font-size:clamp(34px,9vw,50px);margin-block:14px 18px}.proofList{gap:20px}.proofLinks{gap:0 16px}.proofList h3{font-size:25px}}
+
+.proofSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
+.proofSamples a{display:grid;gap:8px;align-content:start}
+.proofSamples img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:clamp(10px,1vw,18px);background:#cac9c6;transition:transform .28s}
+.proofSamples a:hover img{transform:translateY(-3px)}
+.proofSamples span{display:flex;justify-content:space-between;font-size:clamp(13px,1vw,16px);font-weight:620;letter-spacing:-.02em}
+@media(max-width:700px){.proofSamples{margin-top:24px;gap:10px}.proofSamples span{font-size:13px}}
+
+#proofAguaje img{object-position:30% center}
+#proofPeak img{object-fit:contain;background:#e4e3e1}
