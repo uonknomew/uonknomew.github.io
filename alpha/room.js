@@ -1,8 +1,13 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const t = museumLanguage
 const root = document.documentElement, stage = $('#stage'), world = $('#world')
 const walls = $$('.wall'), N = walls.length, STEP = 360 / N
 const floor = $('.floor'), ceiling = $('.ceiling')
+// WebKit can flatten the nested 3D transforms of a room containing video.
+const webkit = CSS.supports('font', '-apple-system-body')
+root.classList.toggle('projected', webkit)
+let lastCamera = ''
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const fine = matchMedia('(pointer:fine)').matches
 const TAN = Math.tan(Math.PI / N)
@@ -19,10 +24,11 @@ let cur = 0, ang = 0, G = {}, par = { x: 0, y: 0, tx: 0, ty: 0 }, raf = 0, tween
 function layout() {
   const vw = innerWidth, vh = innerHeight, pt = vh > vw * 1.05, tiny = vh < 520 && !pt
   root.classList.toggle('pt', pt); root.classList.toggle('tiny', tiny)
-  const s = pt ? .9 : tiny ? .84 : .8, W = vw, H = (pt ? .62 : tiny ? .74 : .7) * vh / s
+  const s = pt ? .9 : tiny ? .84 : .8, W = vw, H = (pt ? Math.min(.62, Math.max(.46, 1 - 282/vh)) : tiny ? .67 : .7) * vh / s
   const d = W / 2 / TAN, p = s * d, R = d / Math.cos(Math.PI / N)
   G = { vw, vh, pt, s, W, H, d, p, eye: -vh * (pt ? .06 : tiny ? .07 : .045) }
-  stage.style.perspective = p + 'px'
+  lastCamera = ''
+  if (!webkit) stage.style.perspective = p + 'px'
   walls.forEach((w, i) => {
     w.style.cssText = `width:${W}px;height:${H}px;left:${-W / 2}px;top:${-H / 2}px;transform:rotateY(${-i * STEP}deg) translateZ(${-d}px);--wh:${H}px;--minp:${11 / s}px`
     const hang = $('.hang', w), units = +(pt ? w.dataset.hp : w.dataset.hl)
@@ -37,12 +43,45 @@ function layout() {
     const k = 1200, sc = 2 * R / k
     el.style.cssText = `width:${k}px;height:${k}px;left:${-k / 2}px;top:${-k / 2}px;transform:translateY(${y}px) rotateX(${y > 0 ? 90 : -90}deg) scale(${sc})`
   }
+  if (webkit) {
+    for (const plane of [floor,ceiling]) plane.removeAttribute('style')
+    world.style.setProperty('--horizon', (vh/2+G.eye*s)+'px')
+  }
   par.x = par.y = par.tx = par.ty = 0
   draw()
 }
+// Project the sides of each wall onto the screen. Limit offscreen edges
+// so a wall passing behind the camera never grows to an enormous size.
+function drawProjected(yaw) {
+  const {p, W, H, s, eye} = G
+  const rad = Math.PI / 180
+  const limit = Math.atan(W*.95/p) / rad
+  const eyeY = eye + par.y * rad * p
+  walls.forEach((wall, i) => {
+    const center = ((i*STEP - yaw) % 360 + 540) % 360 - 180
+    const a = Math.max(-limit, center - STEP/2), b = Math.min(limit, center + STEP/2)
+    if (b <= a) { wall.style.visibility='hidden'; return }
+    const l = p*Math.tan(a*rad), r = p*Math.tan(b*rad)
+    const depth = x => s*(Math.cos(center*rad) + Math.sin(center*rad)*x/p)
+    const dl=depth(l), dr=depth(r), scale=Math.max(dl,dr)
+    const upper = z => (1-z/scale)*(H/2-eyeY)
+    const lower = z => H-(1-z/scale)*(H/2+eyeY)
+    wall.style.visibility=''
+    wall.style.transform = `translate(${(l+r)/2}px,${eyeY*scale}px) scale(${(r-l)/W},${scale})`
+    wall.style.clipPath = `polygon(0 ${upper(dl)}px,100% ${upper(dr)}px,100% ${lower(dr)}px,0 ${lower(dl)}px)`
+  })
+  floor.style.backgroundPositionX=ceiling.style.backgroundPositionX=(-yaw*p*rad)+'px'
+}
 function draw() {
-  world.style.transform = `translate3d(0,${G.eye}px,${G.p}px) rotateX(${par.y}deg) rotateY(${ang + par.x}deg)`
-  walls.forEach((w, i) => { const r = ((i * STEP - ang) % 360 + 540) % 360 - 180; w.style.visibility = Math.abs(r) < 95 ? '' : 'hidden' })
+  const yaw = ang + par.x
+  const camera = `translate3d(0,${G.eye}px,${G.p}px) rotateX(${par.y}deg) rotateY(${yaw}deg)`
+  if (camera === lastCamera) return
+  lastCamera = camera
+  if (webkit) drawProjected(yaw)
+  else {
+    world.style.transform = camera
+    walls.forEach((w, i) => { const r = ((i * STEP - ang) % 360 + 540) % 360 - 180; w.style.visibility = Math.abs(r) < 95 ? '' : 'hidden' })
+  }
   // on a phone the turning mark is out of sight from the next room, and its layers would slice that room's picture
   const l = Math.abs((ang % 360 + 540) % 360 - 180); $('.sculpt').style.display = G.pt && l > STEP - 1 ? 'none' : ''
 }
@@ -64,11 +103,100 @@ function hydrate(i) { for (const k of [i - 1, i, i + 1]) { const w = walls[(k + 
   $$('img[data-src]', w).forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src') })
   $$('video[data-poster]', w).forEach(v => { v.poster = v.dataset.poster; v.removeAttribute('data-poster') }) } }
 const label = i => walls[i].getAttribute('aria-label')
+// The ticket shows one stamp per room. The map also provides large targets
+// for opening the smaller pictures on a phone.
+const atlas = $('#atlas'), mapKey = $('#mapKey'), night = $('#night')
+const stampKey = 'museum-ticket-v1'
+let progress = {}
+try { progress = JSON.parse(localStorage.getItem(stampKey)) || {} } catch {}
+const stamps = new Set(walls.map(w => w.id).filter(id => progress.rooms?.includes?.(id)))
+const unlocked = () => stamps.size === N
+let dark = unlocked() && !!progress.dark
+const saveTicket = () => {
+  try { localStorage.setItem(stampKey, JSON.stringify({rooms:[...stamps],dark})) } catch {}
+}
+const roomThumbnails = walls.map(w=>{
+  const m = $('.frame video,.frame img',w)
+  return m.dataset.poster || m.dataset.src || m.poster || m.src
+})
+const ticketSlots = walls.map((w,i)=>{
+  const slot = document.createElement('i')
+  $('#seals').append(slot)
+  const button = document.createElement('button')
+  button.className = 'destination'
+  const img = new Image()
+  img.loading='lazy'; img.alt=''; img.dataset.thumb=roomThumbnails[i]
+  const title = document.createElement('span')
+  title.textContent = label(i)
+  button.append(img,title)
+  button.onclick = () => {
+    close(true)
+    go(i)
+    mapKey.focus({preventScroll:true})
+  }
+  $('#rooms').append(button)
+  return {slot, button}
+})
+function ticket() {
+  root.classList.toggle('afterDark',dark)
+  ticketSlots.forEach(({button,slot},i)=>{
+    const done = stamps.has(walls[i].id)
+    for (const x of [button, slot]) {
+      x.classList.toggle('stamped',done)
+      x.setAttribute('aria-current', i === cur ? 'true' : 'false')
+    }
+    button.setAttribute('aria-label', label(i)+(done ? t(', razítko získáno',', stamped') : ''))
+  })
+  night.hidden=!unlocked()
+  night.textContent=dark?t('Rozsvítit','Lights on'):t('Zhasnout','Lights off')
+  $('#goal').textContent=unlocked()?t('Máte všechna razítka. Vyzkoušejte noční prohlídku!','All stamps collected. Try the night tour!'):t('Otevřete v každé místnosti jedno dílo. Za šest razítek získáte noční prohlídku.','Open one work in each room. Six stamps unlock the night tour.')
+}
+night.onclick=()=>{dark=!dark;saveTicket();ticket();close(true)}
+let stampTimer
+function earnStamp(ex) {
+  clearTimeout(stampTimer)
+  const id = ex.closest('.wall').id, notice = $('.award')
+  notice.textContent=''
+  if(stamps.has(id)) return
+  stamps.add(id)
+  if(unlocked()) dark=true
+  ticket();saveTicket()
+  notice.textContent=unlocked()?t('Noční prohlídka odemčena!','Night tour unlocked!'):t('Razítko do sbírky!','Room stamped!')
+  stampTimer=setTimeout(()=>{notice.textContent=''},3000)
+}
+function map() {
+  if(overlay===atlas) return close(true)
+  if(overlay) return
+  overlay=atlas;atlas.hidden=false
+  for(const image of $$('img[data-thumb]',atlas)){
+    image.src=image.dataset.thumb
+    delete image.dataset.thumb
+  }
+  $('#worksTitle').textContent=t('V této místnosti','In this room')+' · '+label(cur)
+  const list=$('#roomList')
+  list.replaceChildren()
+  $$('.ex',walls[cur]).forEach(ex=>{
+    const button=document.createElement('button')
+    const m=$('img,video',ex), thumb=new Image()
+    thumb.alt='';thumb.src=m.poster||m.src
+    const name=document.createElement('span')
+    name.textContent=$('b',ex).textContent
+    button.append(thumb,name)
+    button.onclick=()=>{close(true);openPiece(ex)}
+    list.append(button)
+  })
+  $('.sheet',atlas).scrollTop=0
+  settle();atlas.classList.add('open')
+  $('.dismiss',atlas).focus({preventScroll:true})
+}
+mapKey.onclick=map
+
 function settle() {
   const off = !!overlay
+  ticket()
   stage.inert = off; $('.turn').inert = off; $('.top').inert = off; talk.classList.toggle('off', off)
-  walls.forEach((w, i) => $$('video', w).forEach(v => { if (i === cur && !off) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}) } else v.pause() }))
-  $('#prev').setAttribute('aria-label', 'Previous room: ' + label((cur + N - 1) % N)); $('#next').setAttribute('aria-label', 'Next room: ' + label((cur + 1) % N))
+  walls.forEach((w, i) => $$('video', w).forEach(v => { if (i === cur && !off && !calm && !document.hidden) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}) } else v.pause() }))
+  $('#prev').setAttribute('aria-label', t('Předchozí místnost, ', 'Previous room, ') + label((cur + N - 1) % N)); $('#next').setAttribute('aria-label', t('Další místnost, ', 'Next room, ') + label((cur + 1) % N))
   spin.on = cur === 0 && !off && !calm; kick(); pin()
 }
 function go(i, quiet) {
@@ -88,7 +216,7 @@ addEventListener('pointerdown', () => { downCur = cur }, true)
 stage.addEventListener('pointerdown', e => {
   if (overlay || e.button) return
   const ex = e.target.closest('.ex'), sc = e.target.closest('.sculpt')
-  if (sc) { drag = { kind: 'spin', x: e.clientX, t: performance.now() }; spin.hold = true }
+  if (sc && e.pointerType === 'mouse') { drag = { kind: 'spin', x: e.clientX, t: performance.now() }; spin.hold = true }
   else drag = { kind: ex && e.pointerType === 'mouse' ? 'tilt' : 'turn', ex, x: e.clientX, y: e.clientY, a: ang, moved: false, tilt0: ex ? parseFloat(ex.style.getPropertyValue('--tilt')) || 0 : 0 }
   drag.id = e.pointerId
 })
@@ -125,13 +253,13 @@ spinStep()
 // ---------- the guide ----------
 const who = $('#who'), line = $('#line'), heard = $('#heard'), talk = $('#talk'); let typing = 0, full = ''
 function say(name, text, now) {
-  clearInterval(typing); who.textContent = name; full = text; heard.textContent = text
+  clearInterval(typing); who.textContent = name==='GUIDE' ? t('PRŮVODCE','GUIDE') : t('DÍLO','EXHIBIT'); full = text; heard.textContent = text
   if (now || calm) { line.textContent = text; return }
   let n = 0; line.textContent = ''
   typing = setInterval(() => { n += 2; line.textContent = full.slice(0, n); if (n >= full.length) clearInterval(typing) }, 24)
 }
 talk.onclick = () => { clearInterval(typing); line.textContent = full }
-const about = ex => { const t = $('b', ex).textContent, s = ex.dataset.say; return s ? t + (/[.?!]$/.test(t) ? ' ' : '. ') + s : t }
+const about = ex => $('b',ex).textContent+' · '+ex.dataset.meta
 stage.addEventListener('pointerover', e => { const ex = e.target.closest('.ex'); if (ex && e.pointerType === 'mouse' && !drag) say('EXHIBIT', about(ex), true) })
 stage.addEventListener('pointerout', e => { const ex = e.target.closest('.ex'); if (ex && e.pointerType === 'mouse' && !ex.contains(e.relatedTarget)) say('GUIDE', walls[cur].dataset.say, true) })
 stage.addEventListener('focusin', e => { const ex = e.target.closest('.ex,.door'); if (!ex) return; const i = walls.indexOf(ex.closest('.wall')); if (i !== cur) go(i); if (ex.matches('.ex')) say('EXHIBIT', about(ex), true); pin() })
@@ -142,10 +270,21 @@ const insert = $('#insert'), piece = $('#piece'), card = $('.card', insert), hal
 let from = null
 function place(ex) {
   const { vw, vh, pt } = G, ar = +ex.dataset.ar, side = pt ? 14 : Math.min(190, vw * .13), topPad = vh < 520 ? 12 : pt ? 64 : 56
+  if(vh < 540 && vw >= vh * 1.24){
+    const gutter = Math.max(16, vw*.055), limit=vw*.54-gutter
+    const h=Math.min(vh-54,limit/ar), w=h*ar
+    const r={x:gutter+(limit-w)/2,y:(vh-h)/2,w,h}
+    Object.assign(piece.style,{left:r.x+'px',top:r.y+'px',width:w+'px',height:h+'px'})
+    card.classList.add('col')
+    card.style.cssText='left:57%;width:'+(vw*.43-gutter)+'px;top:50px;max-height:'+(vh-68)+'px;overflow:auto'
+    return r
+  }
   const cw = Math.min(vw - (pt ? 28 : 48), Math.max(Math.min((vh - 260) * ar, vw - side * 2), 560))
   card.classList.toggle('col', cw < 700)
   card.style.cssText = `width:${cw}px;left:${(vw - cw) / 2}px;top:0;visibility:hidden`
-  const gap = pt ? 62 : 22, ch = card.offsetHeight + gap + 14
+  const gap = pt ? 20 : 22
+  const bottom=Math.max(16, vh - document.documentElement.clientHeight + 16, pt ? 38 : 16)
+  const ch = card.offsetHeight + gap + bottom
   let w = vw - side * 2, h = w / ar; const maxH = Math.max(120, vh - ch - topPad)
   if (h > maxH) { h = maxH; w = h * ar }
   const r = { x: (vw - w) / 2, y: topPad + Math.max(0, (maxH - h) / 2 * (pt ? 1 : .6)), w, h }
@@ -159,7 +298,7 @@ function place(ex) {
 function openPiece(ex, quiet) {
   if (overlay) return
   const b = $('.frame', ex).getBoundingClientRect(), title = $('b', ex).textContent, yt = ex.dataset.yt
-  from = ex; overlay = insert; insert.hidden = false
+  from = ex; overlay = insert; insert.hidden = false; card.scrollTop=0; earnStamp(ex)
   piece.innerHTML = ''
   if (yt && location.protocol !== 'file:') {
     const f = document.createElement('iframe'); f.title = title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true
@@ -170,16 +309,26 @@ function openPiece(ex, quiet) {
   else { const im = new Image(), on = $('img', ex); im.src = on.currentSrc || on.src || on.dataset.src; im.alt = title; piece.append(im); if (ex.dataset.full) { const hi = new Image(); hi.onload = () => { im.src = hi.src }; hi.src = ex.dataset.full } }
   $('#ctitle').textContent = title; $('#cmeta').textContent = ex.dataset.meta; $('#csay').textContent = ex.dataset.say
   const goA = $('#cgo'), href = yt ? `https://www.youtube.com/watch?v=${yt}` : ex.dataset.href
-  goA.textContent = href ? (yt ? 'Watch on YouTube' : ex.dataset.go) + ' ↗' : ''; href ? goA.href = href : goA.removeAttribute('href')
+  goA.textContent = href ? (yt ? t('Na YouTube','Watch on YouTube') : ex.dataset.go) + ' ↗' : ''; href ? goA.href = href : goA.removeAttribute('href')
   const r = place(ex)
   piece.style.transition = 'none'; piece.style.transform = calm ? '' : `translate(${b.left - r.x}px,${b.top - r.y}px) scale(${b.width / r.w},${b.height / r.h})`; piece.getBoundingClientRect()
   piece.style.transition = 'transform .28s var(--ease)'; piece.style.transform = ''
-  requestAnimationFrame(() => insert.classList.add('open'))
+  requestAnimationFrame(() => { if(overlay===insert) insert.classList.add('open') })
   settle(); par.tx = par.ty = 0
   if (!quiet) history.pushState({ over: 1 }, '', '#' + ex.id)
   $('[data-close]:not(.dim)', insert).focus({ preventScroll: true })
 }
-function openExits(quiet) { if (overlay) return; overlay = $('#exits'); overlay.hidden = false; requestAnimationFrame(() => overlay.classList.add('open')); settle(); if (!quiet) history.pushState({ over: 1 }, '', '#exit'); $('.sheet a', overlay).focus({ preventScroll: true }) }
+function openExits(quiet) {
+  if (overlay) return
+  const exits = $('#exits')
+  overlay = exits
+  exits.hidden = false
+  requestAnimationFrame(() => { if (overlay === exits) exits.classList.add('open') })
+  settle()
+  if (!quiet) history.pushState({ over: 1 }, '', '#exit')
+  $('.sheet', exits).scrollTop = 0
+  $('.sheet a', exits).focus({ preventScroll: true })
+}
 function close(viaHistory) {
   if (!overlay) return
   if (!viaHistory && history.state && history.state.over) return history.back() // popstate finishes the job
@@ -188,6 +337,8 @@ function close(viaHistory) {
     piece.style.transition = 'transform .15s var(--ease)'; piece.style.transform = `translate(${b.left - r.left}px,${b.top - r.top}px) scale(${b.width / r.width},${b.height / r.height})` }
   setTimeout(() => { if (overlay !== o) { o.hidden = true; if (o === insert) piece.innerHTML = '' } }, 170)
   settle(); say('GUIDE', walls[cur].dataset.say, true)
+  if(o === atlas)mapKey.focus({preventScroll:true})
+  if(o === $('#exits'))$('.top [data-exit]').focus({preventScroll:true})
   if (from) { from.focus({ preventScroll: true }); from = null }
   if (!viaHistory) history.replaceState(null, '', cur ? '#' + walls[cur].id : location.pathname + location.search)
 }
@@ -204,9 +355,12 @@ addEventListener('popstate', () => { if (overlay) close(true); route() })
 let typed = ''
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.key.toLowerCase() === 'm') return map()
   if (e.key === 'Escape') return close()
   if (overlay) { if (e.key === 'Tab') trap(e); return }
-  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1)
+  if (e.key === 'ArrowRight' || e.key==='d') step(1)
+  else if (e.key === 'ArrowLeft' || e.key==='a') step(-1)
+  else if (e.key==='e') openPiece($('.ex',walls[cur]))
   if (e.key.length === 1) { typed = (typed + e.key).slice(-4); if (typed === '9+10') { typed = ''; go(cur + near(1)); openPiece($('#turning-21')) } }
 })
 function trap(e) { const f = $$('a[href],button,iframe', overlay).filter(x => x.offsetParent), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }

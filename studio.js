@@ -145,6 +145,13 @@ function openProject([key,title,client,type,desc],view){
   const h=document.createElement('h3'),p=document.createElement('p')
   h.textContent=heading;p.textContent=body;block.append(h,p);overview.append(block)
  }
+ if(key==='winter'||key==='peak'){
+  const demo=document.createElement('a')
+  demo.className='demoLink'
+  demo.href='desistore/'+(key==='peak'?'?item=1921':'?tip=2610')
+  demo.innerHTML=t('Vyzkoušet můj návrh obchodu DESISTORE','Explore my DESISTORE shop concept')+arrow
+  overview.lastChild.append(demo)
+ }
  content.prepend(overview,$('.options'))
  const enquire=document.createElement('button')
  enquire.className='caseLink link'
@@ -551,12 +558,13 @@ archive.hidden=!extra.length
 const root=document.documentElement
 const included=key=>state.included.includes(key)
 for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[key]=value
-$('.job').textContent=state.role?t('Motion design, 3D a střih','Motion design, 3D & editing'):''
+$('.job').textContent=state.role?t('Animace, 3D a střih videa','Animation, 3D & video editing'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
-$('#alphaLink').textContent=t('Alfa verze','Alpha version')
+$('#alphaLink').textContent=t('Muzeum','Museum')
+$('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
-$('#shortTitle').textContent=t('Videa pro značky','Social edits')
+$('#shortTitle').textContent=t('Videa pro značky','Videos for brands')
 $('#videoTitle').textContent=t('Vlastní filmy','Personal films')
 const showSocial=shorts.some(s=>included(s[0])),showFilms=films.some(f=>included(f[0]))
 $('#social').hidden=!showSocial
@@ -617,7 +625,7 @@ for(const [id,title] of destinations){
  sections.append(link)
 }
 const alpha=document.createElement('a')
-alpha.href='alpha/'
+alpha.href=$('#alphaLink').href
 alpha.innerHTML=$('#alphaLink').textContent+arrow
 sections.append(alpha)
 function setMenu(open){
@@ -704,8 +712,8 @@ if(state.touch&&!quiet){
 /* Published Fabric alpha. Only link to modules in this public release. */
 $('#modText').textContent=t('Devět samostatných modů pro Minecraft Java. Vyberte mod a zjistěte, co jsem přidal a proč.','Nine standalone mods for Minecraft Java. Pick a mod to see what I added and why.')
 $('#slots').setAttribute('aria-label',t('Mody pro Minecraft','Minecraft mods'))
-$('#releases').innerHTML=t('Veřejná alfa na GitHubu','Public alpha on GitHub')+out
-$('#modSource').innerHTML=t('Zdrojový kód','Source code')+out
+$('#releases').innerHTML=t('Vyzkoušet první verzi','Try the early version')+out
+$('#modSource').innerHTML=t('Jak jsem hru upravil','How I changed the game')+out
 const modules=[
  ['combat','Combat',t("Přidal jsem útok levou rukou, aby druhá zbraň nebyla jen na okrasu. V ukázce střídám železný meč vlevo s diamantovým vpravo.","I added offhand attacks so a second weapon actually changes how you fight. Here I switch from an iron sword in my left hand to a diamond sword in my right.")],
  ['belt-slots','Belt Slots',t("Dal jsem lucerně, kompasu a dalekohledu vlastní místa na opasku, aby mi pomůcky na cestu nezabíraly lištu. Vlastní kapsu má i štít.","I gave the lantern, compass and spyglass belt slots so travel gear wouldn’t crowd the hotbar. The shield gets its own pocket too.")],
@@ -756,7 +764,7 @@ modules.forEach(([id,title],i)=>{
 selectMod(0)
 $('#appsTitle').textContent=t('Aplikace a nástroje','Apps & tools')
 $('#macText').textContent=t('Chtěl jsem zavírat okna pod kurzorem a mít po ruce historii schránky. Obě funkce jsem dal do jedné aplikace v řádku nabídek macOS.','I wanted to close the window under my pointer and bring back something I copied a few minutes ago. I put both shortcuts in one Mac menu bar app.')
-$('#macLink').innerHTML=t('Mac Tweaks na GitHubu','Mac Tweaks on GitHub')+out
+$('#macLink').innerHTML=t('Více o Mac Tweaks','Explore Mac Tweaks')+out
 const tools=[
  ['Relay for Lucid',t('Do motivu Lucid pro Spotify jsem vedle obalu alba přidal frontu skladeb a ovládání přehrávače.','I adapted the Lucid theme for Spotify to keep the queue and playback controls beside the album art.'),'https://github.com/uonknomew/relay-for-lucid','M3 4h18v16H3zM14 4v16m3-12h1m-1 4h1m-1 4h1M7 9v6l4-3z'],
  ['Relay Mix',t('Rozšíření pro Spotify, které ztiší poslední takt skladby před přechodem na další.','A Spotify extension that eases down the volume over the last bar of a track before the next one starts.'),'https://github.com/uonknomew/relay-mix','M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4'],

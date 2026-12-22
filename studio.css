@@ -470,7 +470,7 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
 }
 @media(max-width:700px){
  #toolsLink,#videoLink{display:none}
- #sectionsButton{display:flex;flex-direction:column;gap:6px;width:44px;min-height:44px;margin-right:-10px}
+ #sectionsButton{display:flex;flex-direction:column;gap:6px;width:44px;min-height:44px;margin-right:0}
  #sectionsButton::before,#sectionsButton::after{content:"";width:20px;height:1.6px;background:currentColor;border-radius:4px;transition:transform .22s}
  #sectionsButton[aria-expanded=true]::before{transform:translateY(3.8px) rotate(45deg)}
  #sectionsButton[aria-expanded=true]::after{transform:translateY(-3.8px) rotate(-45deg)}
@@ -527,3 +527,7 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
 #alphaLink{color:#ff2e88}
 header nav #alphaLink:hover{color:#ff6cab;opacity:1}
 @media(max-width:700px){#alphaLink{display:none}}
+.overview .demoLink{display:inline-flex;align-items:center;gap:.45em;font-size:15px;min-height:44px;color:#0071e3;font-weight:550;line-height:1.28}
+.demoLink svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8}
+.demoLink:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){.overview .demoLink{color:#5bb3ff}}

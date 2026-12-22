@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DESISTORE · Návrh obchodu od Bárta Brabce</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Prohlédněte si tašky, termohrnky a krabičky na jídlo. Návrh výlohy pro DESISTORE od Bárta Brabce.">
+<meta property="og:title" content="DESISTORE · Návrh obchodu od Bárta Brabce">
+<meta property="og:image" content="https://uonknomew.github.io/assets/bartolomej-vertical.png">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6.8 5 .3 10.1 4.7L12 6.6l1.9-1.9C19 .3 26 6.8 20.2 13Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M6 5 12 2l6 3v7l-6 3-6-3zM6 5l6 3 6-3M12 8v7M3 13q-4 6 9 6h4m-3-3 3 3-3 3m7-9q4 3-1 5"/></symbol>
+</svg>
+<div class="topline"><div class="wrap"><a href="../"><svg class="back"><use href="#arrow"/></svg>Bárt Brabec</a><span>Návrh obchodu</span></div></div>
+<header><div class="wrap">
+<a href="./" class="brand"><img src="brand.svg" alt="DESISTORE" width="118" height="64"></a>
+<nav aria-label="Kategorie"><a href="#vyber">Na cesty</a><a href="#vyber">Do práce</a><a href="#vyber">Na oběd</a></nav>
+<form role="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Hledat výrobek" placeholder="Hledat" autocomplete="off"></form>
+<button id="saved" aria-label="Oblíbené" aria-pressed="false"><svg><use href="#heart"/></svg><span>Oblíbené</span><b hidden></b></button>
+</div></header>
+<main>
+<section class="hero" aria-label="Naše tipy">
+<div class="wrap feature">
+<div class="copy" aria-live="polite">
+<p id="maker"></p>
+<h1></h1>
+<p id="intro"></p>
+<button class="pill" id="openHero">Prohlédnout <svg><use href="#arrow"/></svg></button>
+</div>
+<button class="art"><span class="orbit"></span><img alt="" fetchpriority="high"><span class="badge"></span></button>
+<div class="switcher"><button class="prev" aria-label="Předchozí tip"><svg class="back"><use href="#arrow"/></svg></button><div class="dots"></div><button class="next" aria-label="Další tip"><svg><use href="#arrow"/></svg></button></div>
+</div>
+</section>
+<section class="wrap browse" id="vyber" aria-labelledby="heading">
+<div class="line"><h2 id="heading">Výběr na každý den</h2><div class="filters" role="group" aria-label="Zobrazit výrobky"></div></div>
+<p class="sr" role="status" id="count"></p>
+<div id="items"></div>
+<div class="empty" hidden><p></p><button class="pill" id="reset">Ukázat vše <svg><use href="#arrow"/></svg></button></div>
+</section>
+</main>
+<footer><div class="wrap"><div><strong>DESISTORE</strong><p>Ceny, dostupnost a objednávky najdete přímo v obchodě.</p></div><a class="pill" href="https://www.desistore.cz/">Celá nabídka <svg><use href="#out"/></svg></a></div></footer>
+<dialog id="detail" aria-labelledby="name">
+<button id="close" class="round" aria-label="Zavřít"><svg><use href="#x"/></svg></button>
+<div class="inside">
+<div class="visual"><button id="picture" aria-label="Zvětšit obrázek"><img alt=""></button><div id="rotation" hidden></div><button id="view"></button></div>
+<div class="details"><p id="label"></p><h2 id="name"></h2><p id="desc"></p>
+<div class="actions"><a class="pill" id="shop">Cena a dostupnost <svg><use href="#out"/></svg></a><button class="save round"><svg><use href="#heart"/></svg></button></div>
+<p id="notice" role="status"></p><button id="also"></button></div>
+</div>
+</dialog>
+<noscript><a href="https://www.desistore.cz/">Přejít na DESISTORE</a></noscript>
+<script src="../rotate.js?v=spin2"></script><script src="catalog.js"></script><script src="store.js"></script>
+</body></html>
