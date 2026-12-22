@@ -140,17 +140,21 @@ function photoView(){
  view.innerHTML=selected.alt?(alt?'První fotka':'Další fotka'):svg('turn')+'Otočit o 360°'
  $('#notice').textContent='Cenu i možnost nákupu najdete na DESISTORE.'
 }
-view.onclick=()=>{
- if(selected.alt){alt=!alt;photoView();return}
- if(dispose){stop();photoView();return}
+function showRotation(){
+ view.hidden=false
  const cup=selected.shape==='cup'
  rotation.className=cup?'cup':'bag'
  picture.hidden=true;rotation.hidden=false
  dispose=rotateProduct(rotation,cs=>cs,path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>',{
    name:fullName(selected),folder:cup?'views/stream/':'../media/peak-spin/',aspect:cup?.75:4/3,limit:cup?1.8:2
  })
- view.textContent='Zpět na fotku'
+ view.textContent='Fotografie'
  $('#notice').textContent='Ukázka ve 3D. Pro jemnější detaily zvolte HD.'
+}
+view.onclick=()=>{
+ if(selected.alt){alt=!alt;photoView();return}
+ if(dispose){stop();photoView();return}
+ showRotation()
  rotation.querySelector('.surface').focus({preventScroll:true})
 }
 picture.onclick=()=>picture.setAttribute('aria-label',picture.classList.toggle('zoomed')?'Zmenšit fotografii':'Zvětšit fotografii')
@@ -161,7 +165,9 @@ function open(p,historyMode='push'){
  $('#name').textContent=fullName(p)
  $('#desc').textContent=descriptions[p.id][1]
  $('#shop').href=p.href;img.alt=fullName(p)
- photoView();mark($('#detail .save'),p)
+ if(p.shape)showRotation()
+ else photoView()
+ mark($('#detail .save'),p)
  const related=byId(p.next)
  $('#also').innerHTML='<img alt="" src="'+photo(related)+'"><span><small>Mohlo by se vám líbit</small>'+fullName(related)+'</span>'+svg('arrow')
  $('#also').onclick=()=>open(related,'replace')

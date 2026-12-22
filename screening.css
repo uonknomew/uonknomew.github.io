@@ -9,9 +9,8 @@
 .video h1{font:645 clamp(42px,min(5.5vw,8.7vh),108px)/1.01 Geist,Arial,sans-serif;letter-spacing:-.052em;margin:.19em 0 .24em}
 .video.pulse h1{font-size:min(11vw,16vh);font-style:italic;letter-spacing:-.09em}
 .pulse #cinema video{object-fit:contain;object-position:88% 50%;background:black}
-#cinema.jumped~#entrance{display:none}
-:is(.video,.hall) #actions{flex-wrap:wrap;row-gap:12px}
-:is(.video,.hall) #actions button:nth-child(2){display:flex;align-items:center;gap:7px;text-shadow:0 2px 6px black}
+.video #actions{flex-wrap:wrap;row-gap:12px}
+.video #actions button:nth-child(2){display:flex;align-items:center;gap:7px;text-shadow:0 2px 6px black}
 #actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:rotate .4s}
 #actions button:hover svg{rotate:180deg}
 #from{font:12px Geist,Arial,sans-serif;color:var(--acid);padding:10px;border:1px solid #fff5;border-radius:20px;background:#0006}
@@ -57,7 +56,7 @@ dialog.showing{width:100%;height:100%;max-width:none;max-height:none;background:
  .video #backdrop{background-position:center 25%;background-size:auto 62svh;background-repeat:no-repeat;background-color:#08070b}
  .video h1{font-size:clamp(35px,10.4vw,62px)}
  .video.pulse h1{font-size:17vw}
- :is(.video,.hall) #actions{column-gap:14px}
+ .video #actions{column-gap:14px}
  .keys time{font-size:11px}
  .keys .upNext{font-size:0;gap:0}
  .keys svg{width:22px}
@@ -99,82 +98,21 @@ body.video[data-format=banner] #cinema{width:63vw;height:auto;aspect-ratio:2064/
 #strip img[src$="/adele.webp"]{object-position:center 32%}
 #strip img[src$="/lemon.webp"]{object-position:center 36%}
 
-/* Coordinates in the original 1280 × 720 poster. */
-.hall{--poster-h:max(56.25vw,100svh);--mouth-x:calc(50vw + var(--poster-h)*.15833);--mouth-y:calc(30svh + var(--poster-h)*.30833)}
-@media(max-width:850px){.hall{--poster-h:min(69svh,148vw);--mouth-y:calc(var(--poster-h)*.60833)}}
-#threshold{display:none}
-.hall #threshold{
- display:block;position:absolute;left:var(--mouth-x);top:var(--mouth-y);
- width:calc(var(--poster-h)*.084);height:calc(var(--poster-h)*.164);
- transform:translate(-50%,-50%) skewY(-6deg) rotate(-1deg);
- background:radial-gradient(ellipse at 42% 60%,#141816,#020303 60%);
- perspective:calc(var(--poster-h)*.25);overflow:hidden;box-shadow:0 0 5px 3px #090706;
-}
-#leaf{
- position:absolute;inset:0;transform-origin:100% 50%;
- background:linear-gradient(100deg,#191412bd,#614c3926 50%,#080709ad),repeating-linear-gradient(90deg,#312822 0 14%,#1d1714 15%,#45392c 16%,#362c23 17%);
- border:2px solid #211b17;box-shadow:inset 0 0 9px 3px #000b;
- transition:transform .4s .16s ease-in-out,filter .35s .16s
-}
-#leaf::before,#leaf::after{content:"";position:absolute;inset:9% 12% 54%;box-shadow:inset 2px 3px 4px #090605,1px 1px 1px #685a48}
-#leaf::after{inset:56% 12% 8%}
-#leaf i{position:absolute;left:9%;top:48%;width:11%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 35% 20%,#f1dfac,#7d5c31 40%,#24170c 70%);box-shadow:0 2px 3px black}
-.hall #backdrop{
- transform-origin:var(--mouth-x) var(--mouth-y);
- transition:transform .54s cubic-bezier(.22,.62,.32,1),filter .36s ease;
-}
-.hall.entering #leaf{
- transform:rotateY(-92deg);filter:brightness(.32);
- transition:transform .52s cubic-bezier(.34,0,.2,1),filter .42s
-}
-.hall.entering #backdrop{
- transform:translate(calc(50vw - var(--mouth-x)),calc(50svh - var(--mouth-y))) scale(1.65);
- filter:brightness(.38);
- transition:transform .86s .04s cubic-bezier(.42,0,.2,1),filter .5s .31s ease-in
-}
-.hall #cinema:not(.jumped) video{display:none}
-.hall #entrance::before{content:"";position:absolute;inset:74% auto auto 9%;width:calc(var(--poster-h)*.093);height:calc(var(--poster-h)*.17);transform:translate(-50%,-50%)}
-.hall #entrance{transform:translate(-9%,-74%)}
-@media(max-width:850px){.hall #entrance{width:min(27vw,160px)}}
-.hall :is(header,main,footer,#shade,#entrance,#mini){transition:opacity .25s .28s}
-.hall.entering :is(header,main,footer,#shade,#entrance,#mini){opacity:0;transition-delay:0s}
-dialog.through::backdrop{background:transparent}
-dialog.through{animation:walk-in .85s both!important;animation-play-state:running!important}
-@keyframes walk-in{
- 0%,42%{opacity:0}
- 100%{opacity:1}
-}
-dialog.through.leaving{animation:walk-out .26s ease both!important;animation-play-state:running!important}
-@keyframes walk-out{to{opacity:0}}
-#threshold::before{
- content:"";position:absolute;inset:0;background:center/cover url(media/collection/lobby.webp);
- box-shadow:inset 0 0 13px 4px #000;filter:brightness(.42);transform:scale(1.09);
- transition:filter .6s,transform .74s
-}
-.entering #threshold::before{filter:brightness(.92);transform:scale(1);transition-delay:.1s}
 @media(min-width:851px){.still #mini{left:var(--pad);right:auto}}
 #preview .screen[data-format=portrait] video{background:transparent}
 #preview .screen[data-format=portrait]:not(:has(video)) img{filter:none;scale:1;object-fit:contain}
 
-/* Keep the doorway and the titles inside the visible stage on wide screens. */
 @media(min-width:851px){
- .hall h1{font-size:clamp(74px,min(11.5vw,19svh),240px);line-height:1.08;white-space:nowrap}
- .hall #copy{max-width:49vw}
  #copy h1{overflow:visible}
  #copy p{font-size:clamp(16px,min(1.32vw,2.4svh),24px)}
  #actions{flex-wrap:wrap;row-gap:12px}
  .still h1{font-size:clamp(46px,min(6vw,10svh),122px)}
- .hall #client{color:#f3e7d8;font-size:clamp(16px,1.22vw,23px)}
-}
-@media(min-aspect-ratio:2/1) and (min-width:851px){
- .hall{--mouth-y:calc(50svh + var(--poster-h)*.10833)}
- .hall #backdrop{background-position:center}
 }
 @media(min-width:851px) and (max-height:740px){
  header{padding-block:2svh}
  main{padding-block:1.5svh}
  #copy p{margin-bottom:1em}
- .hall #copy,.video #copy{padding-bottom:0}
+ .video #copy{padding-bottom:0}
  #actions{gap:10px 18px;font-size:14px}
  #actions>:first-child{padding:12px 19px}
  footer{padding-bottom:2svh}
@@ -195,8 +133,6 @@ dialog.through.leaving{animation:walk-out .26s ease both!important;animation-pla
 #strip .peakCard:hover img{transform:translateX(1%)}
 #strip .peakCard{opacity:.9}
 .screen.renderPeek img{object-fit:contain;background:#babbbb}
-dialog.through #theater{animation:projector .86s both!important;animation-play-state:running!important}
-@keyframes projector{0%,76%{opacity:0}100%{opacity:1}}
 @media(min-width:851px){
  #art:has(#compare){width:min(47vw,76svh);margin-inline:auto}
 }

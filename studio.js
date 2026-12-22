@@ -101,18 +101,22 @@ function animation(display,path,preview){
 }
 const sizes=[['desktop',t('Počítač','Desktop')],['mobile',t('Mobil','Mobile')]]
 const views={
- peak:[['hero','Studio'],['spin','360°'],['swiss',t('Kampaň','Campaign')],['front',t('Zepředu','Front')],['back',t('Zezadu','Back')],['detail','Detail']],
+ peak:[['spin','360°'],['hero','Studio'],['swiss',t('Kampaň','Campaign')],['front',t('Zepředu','Front')],['back',t('Zezadu','Back')],['detail','Detail']],
  winter:[['winter','Evergreen'],['cranberry','Cranberry'],['stream','Stream'],['snowlight',t('Snowlight · studie','Snowlight · Studio version')]],
  aqua:[...sizes,...['Blanca','Chichita','Pachamama','Purifica','Rosita','Viva'].map(name=>[name.toLowerCase(),name])]
 }
 function openProject([key,title,client,type,desc],view){
  const preview=document.querySelector('[data-key="'+key+'"] video')
+ let angle=Number(document.querySelector('.spinHero')?.getAttribute('aria-valuenow'))||0
  const initial=view||(hasPortrait(key)&&mobile.matches?'mobile':null)
  gallery(title+' · '+client,views[key]||sizes,initial,(value,display,note)=>{
   note.textContent=desc
   if(value==='spin'){
-   dispose=rotateProduct(display,t,icon)
-   note.textContent=t('HD načte jemnější detaily právě zvoleného úhlu. Přibližujte dvěma prsty, kolečkem nebo tlačítky.','HD loads a sharper image of the angle you choose. Pinch, scroll or use the controls to zoom.')
+   const stop=rotateProduct(display,t,icon,{frame:angle})
+   dispose=()=>{
+    angle=Number(display.querySelector('.surface').getAttribute('aria-valuenow'))
+    stop()
+   }
   }else if(value==='stream'){
    display.innerHTML='<div class="streamStage"><ds-gift lang="cs"></ds-gift></div>'
    note.textContent=t('Interaktivní vánoční banner pro termohrnek Stream. Pohybem kurzoru rozhýbete jednotlivé vrstvy.','I built this interactive holiday banner for the Stream tumbler. Move the pointer across the scene to shift the layers.')
@@ -152,7 +156,8 @@ function openProject([key,title,client,type,desc],view){
   demo.innerHTML=t('Vyzkoušet můj návrh obchodu DESISTORE','Explore my DESISTORE shop concept')+arrow
   overview.lastChild.append(demo)
  }
- content.prepend(overview,$('.options'))
+ if(key==='peak')content.append(overview)
+ else content.prepend(overview,$('.options'))
  const enquire=document.createElement('button')
  enquire.className='caseLink link'
  enquire.innerHTML=t('Mám zájem o podobný projekt','Start a similar project')+arrow
@@ -168,7 +173,6 @@ function openProject([key,title,client,type,desc],view){
 }
 
 const films=[
- ['puJIysBw4Qs','The Hall','8:14',t('Krátký film v Blenderu','Blender short film')],
  ['fr_r7QmG8Eo','STUTTER','1:30',t('Hudební vizualizace','Music visualizer')],
  ['Wduf4I4ZcaQ','Your Music Taste Is Objectively Wrong','2:34',t('Videoesej','Video essay')],
  ['AaTNxyxXPhg','How Gaming Ruined My Life','5:32',t('Videoesej','Video essay')],
@@ -561,7 +565,7 @@ for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[
 $('.job').textContent=state.role?t('Animace, 3D a střih videa','Animation, 3D & video editing'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
-$('#alphaLink').textContent=t('Muzeum','Museum')
+$('#alphaLink').textContent=t('Prozkoumat','Explore')
 $('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
 $('#shortTitle').textContent=t('Videa pro značky','Videos for brands')
@@ -877,7 +881,8 @@ function prepareVideo(host,key){
 addEventListener('scroll',()=>scrollHandlers.forEach(f=>f()),{passive:true})
 function turn(h){
  const surface=h.querySelector('.spinHero'),img=surface.querySelector('img')
- let origin,initial=0,frame=0,last=0
+ const expand=()=>openProject(projects.find(p=>p[0]==='peak'))
+ let origin,initial=0,frame=0,last=0,dragged=false
  function set(n){
   frame=(n%48+48)%48
   const next=new Image(),req=++last
@@ -886,17 +891,31 @@ function turn(h){
   surface.setAttribute('aria-valuenow',frame)
   surface.setAttribute('aria-valuetext',frame*7.5+'°')
  }
- surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);origin=e.clientX;initial=frame}
- surface.onpointermove=e=>{if(origin==null)return
-  const n=initial+Math.round((e.clientX-origin)*48/surface.clientWidth)
+ surface.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  surface.setPointerCapture(e.pointerId)
+  origin=e
+  initial=frame
+  dragged=false
+ }
+ surface.onpointermove=e=>{
+  if(e.pointerId!==origin?.pointerId)return
+  const dx=e.clientX-origin.clientX
+  if(!dragged&&Math.abs(dx)<5)return
+  dragged=true
+  const n=initial+Math.round(dx*48/surface.clientWidth)
   if((n%48+48)%48!==frame)set(n)
  }
- surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=()=>origin=null
+ surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=e=>{
+  if(e.pointerId===origin?.pointerId)origin=null
+ }
+ surface.onclick=e=>{if(!dragged||!e.detail)expand()}
  surface.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();expand();return}
   const position={ArrowRight:frame+1,ArrowLeft:frame-1,Home:0,End:47}[e.key]
   if(typeof position==='number'){e.preventDefault();set(position)}
  }
- h.querySelector('.spinHint').onclick=()=>openProject(projects.find(p=>p[0]==='peak'),'spin')
+ h.querySelector('.spinHint').onclick=expand
 }
 function garden(parent,project){
  const scents=['blanca','pachamama','chichita']
@@ -930,7 +949,7 @@ for(const [i,project] of list.entries()){
  host.setAttribute('aria-label',title)
  if(!hasMotion)host.classList.add('present')
  const heading='h2'
- const labelText=state.primary==='contact'?ask:state.primary==='detail'?t('Prozkoumat','Explore details'):t('Zobrazit projekt','View project')
+ const labelText=key==='peak'?t('Prohlédnout ve 3D','View in 3D'):state.primary==='contact'?ask:state.primary==='detail'?t('Prozkoumat','Explore details'):t('Zobrazit projekt','View project')
  let art
  if(key==='aqua')art='<div class="bouquet"></div>'
  else if(key==='peak')art='<div class="spinHero" tabindex="0" role="slider" aria-label="Swiss Peak 360°" aria-valuenow="0" aria-valuetext="0°" aria-valuemin="0" aria-valuemax="47"><img loading="'+(i?'lazy':'eager')+'" decoding="async" draggable="false" src="media/peak-spin/'+(navigator.connection?.saveData||mobile.matches?'s':'hd')+'/00.webp" alt="Swiss Peak"></div><button class="spinHint">'+icon('M4 10c-5 8 21 8 16 0M5 6l-2 4 5 1M9 15l4 2-4 2')+t('Otáčejte tažením','Drag to rotate')+'</button>'
@@ -938,7 +957,7 @@ for(const [i,project] of list.entries()){
  host.innerHTML='<div class="headline"><'+heading+'>'+title+'</'+heading+'><p>'+copy[key]+'</p><div class="heroActions"><button class="action">'+labelText+'</button></div>'+(state.notes?'<p class="story">'+desc+'</p>':'')+'</div><div class="stageArt">'+art+'</div>'
  const action=host.querySelector('.action')
  action.onclick=()=>{
-  if(state.primary==='contact')return $('#contact').scrollIntoView()
+  if(key!=='peak'&&state.primary==='contact')return $('#contact').scrollIntoView()
   const detail={peak:'spin',aqua:'pachamama',winter:'winter',solstice:'mobile',aguaje:'mobile'}
   openProject(project,state.primary==='detail'?detail[key]:undefined)
  }

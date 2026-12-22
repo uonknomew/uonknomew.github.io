@@ -235,6 +235,11 @@ dialog{padding:0 clamp(16px,2.2vw,32px) 26px;border-radius:var(--radius);width:m
 #content .overview p{font-size:clamp(15px,1.3vw,18px);line-height:1.4;margin-top:6px;max-width:50ch}
 #content>p:empty{display:none}
 .overview+.options{margin:18px 0}
+.display~.overview{margin-top:20px}
+@media(max-height:500px){
+ #content .turntable .surface{height:min(50svh,calc(92svh - 140px))}
+ #content .turntable .tools{padding-block:4px 8px}
+}
 #content .display{border-radius:min(16px,var(--radius))}
 #content .display video{max-height:52svh}
 @media(min-width:1500px){.show{--artSize:min(65svh,44vw,850px)}}

@@ -5,7 +5,6 @@ try {motionOff ||= localStorage.getItem('folio-still')==='1'} catch {}
 const root=document.documentElement
 const cinema=document.getElementById('cinema')
 const toggle=document.getElementById('motion')
-const entry=document.getElementById('entrance')
 function syncMotion(){
  const paused=motionOff||document.hidden||document.querySelector('dialog').open
  root.classList.toggle('paused',paused)
@@ -41,7 +40,6 @@ function loopAt(parent,name){
 function projectMotion(item,group,strip){
  const art=document.getElementById('art')
  const active=strip.querySelector('[aria-pressed=true]')
- const film=item===hall
  document.body.classList.toggle('pulse',item===stutter)
  cinema.classList.remove('jumped')
  for(const v of cinema.querySelectorAll('video')){
@@ -51,9 +49,8 @@ function projectMotion(item,group,strip){
  cinema.style.backgroundImage=""
  if(item.clip){
    cinema.style.backgroundImage=item.format?"url(media/"+item.pic+".webp)":""
-   const loop=loopAt(cinema,film?'work/entrance':item.clip)
-   if(film)loop.classList.remove('loop')
-   else loop.dataset.src+='#t='+(item.start??0)
+   const loop=loopAt(cinema,item.clip)
+   loop.dataset.src+='#t='+(item.start??0)
    loop.ontimeupdate=()=>{
     if(loop.isConnected&&loop.duration)active.style.setProperty('--elapsed',loop.currentTime/loop.duration)
    }
@@ -71,7 +68,6 @@ function projectMotion(item,group,strip){
  }
  syncMotion()
 }
-entry.onclick=()=>document.querySelector('#actions button').click()
 let pointerFrame=0
 document.addEventListener('pointermove',e=>{
  if(motionOff||e.pointerType!=='mouse'||pointerFrame)return

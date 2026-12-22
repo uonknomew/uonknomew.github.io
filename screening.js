@@ -58,8 +58,8 @@ function playFilm(start=0){
  const get=s=>box.querySelector(s)
  const v=get('video'),range=get('input'),play=get('.toggleVideo'),sound=get('.volume'),offer=get('.nextFilm')
  sound.hidden=!!film.format
- get('b').textContent=film===hall?'The Hall · Printed · Work in progress':film.title
- offer.querySelector('strong').textContent=next===hall?'The Hall · Work in progress':next.title
+ get('b').textContent=film.title
+ offer.querySelector('strong').textContent=next.title
  offer.querySelector('img').src='media/'+next.pic+'.webp'
  get('.upNext').title='Next · '+next.title
  v.setAttribute('aria-label',film.title)
@@ -140,18 +140,12 @@ function playFilm(start=0){
  dialog.setAttribute('aria-label',film.title)
  endScreening=()=>{
   dialog.removeEventListener('keydown',keys)
-  document.body.classList.remove('entering')
-  dialog.classList.remove('showing','through','leaving')
+  dialog.classList.remove('showing')
   dialog.removeAttribute('aria-label')
   v.onpause=null
   v.pause();v.removeAttribute('src');v.load()
   clearTimeout(timer)
   endScreening=()=>{}
- }
- const doorway=film===hall&&!motionOff&&!cinema.classList.contains('jumped')
- if(doorway){
-   document.body.classList.add('entering')
-   dialog.classList.add('through')
  }
  openViewer(box)
  box.tabIndex=-1

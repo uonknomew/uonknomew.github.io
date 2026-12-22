@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s)
 function thumb(pic){
  return 'media/'+pic.replace('collection/','collection/thumb/')+'.webp'
 }
-const hall=null,stutter=null,couch=null,album="",voidStages=[],music=[]
+const stutter=null,couch=null,album="",voidStages=[],music=[]
 const channel = [
  ['Wduf4I4ZcaQ','Your Music Taste Is Objectively Wrong','Video essay · 2:34'],
  ['AaTNxyxXPhg','How Gaming Ruined My Life','Video essay · 5:32'],
@@ -12,11 +12,10 @@ channel[0].desc='Music is subjective. Unless we disagree.'
 channel[1].desc='I used to cut together my best matches. This one’s about the hours between the highlights.'
 channel[2].desc='One life. A very short list of good decisions.'
 channel.unshift(
- {url:'puJIysBw4Qs',title:'The Hall',meta:'Blender film',clip:'yt-puJIysBw4Qs',pic:'yt-puJIysBw4Qs',desc:'A visitor finds their way through a horror museum built in Blender.'},
  {url:'fr_r7QmG8Eo',title:'STUTTER',meta:'Visualizer',clip:'yt-fr_r7QmG8Eo',pic:'yt-fr_r7QmG8Eo',desc:'The beat bends the image itself.'}
 )
 const clients=[
- ['swiss','Swiss Peak','DESISTORE','The bag in motion for the DESISTORE holiday campaign.'],
+ ['swiss','Swiss Peak in motion','DESISTORE','The bag in motion for the DESISTORE holiday campaign.'],
  ['cranberry','Quokka Cranberry','DESISTORE','A pair of food flasks in the red holiday display.'],
  ['solstice','Christmas in the tropics','Inca Botanica','The Inca Botanica holiday campaign in motion.'],
  ['aguaje','Aguaje','Inca Botanica','I animated the leaves around the Aguaje range to frame the products without covering the labels.'],
@@ -24,9 +23,9 @@ const clients=[
 ].filter(([key])=>isBanner(key)).map(([key,title,client,desc])=>({title,client,desc,pic:'work/'+key,clip:'work/'+key,format:'banner',meta:client+' · Motion design'}))
 const films=[...clients,...channel]
 const renders=[
- ['peak-hero','Swiss Peak','DESISTORE','I modeled this laptop bag down to the seams. Come closer for the weave of the fabric and the zipper teeth.',[['Studio','peak-hero'],['Front','peak-front'],['Back','peak-back'],['Detail','peak-detail']]],
+ ['peak-hero','Swiss Peak','DESISTORE','I modeled this laptop bag in Blender, down to the seams and zipper teeth.',[['Studio','peak-hero'],['Front','peak-front'],['Back','peak-back'],['Detail','peak-detail']]],
 ].filter(([key])=>Object.values(publicWork).includes('media/collection/'+key)).map(([key,title,client,desc,views])=>({title,client,desc,views,pic:'collection/'+key,meta:client+' · Blender'}))
-const commercial=[...clients,...renders]
+const commercial=[...renders,...clients]
 const groups=[[...commercial,...channel],channel,[],renders,commercial]
 function watch(item){
  if(item.url)location.assign('index.html?lang=en&film='+item.url)
@@ -40,7 +39,7 @@ function activate(i){
 const nav = [...document.querySelectorAll('nav button')]
 const audio = $('audio'), dialog = $('dialog'), strip = $('#strip')
 const reduced=motionPreference
-let group=0, pos=0, current, resumeMusic=false
+let group=0, pos=0, current, resumeMusic=false, stopRotation
 function openViewer(node){
  window.dismissPreview?.()
  if(node.id==='theater'&&!audio.paused){resumeMusic=true;audio.pause()}
@@ -48,15 +47,8 @@ function openViewer(node){
  dialog.showModal(); syncMotion()
 }
 $('#info').onclick=()=>openViewer($('#about').content.cloneNode(true))
-function closeViewer(){
- if(!dialog.classList.contains('through'))return dialog.close()
- if(dialog.classList.contains('leaving'))return
- dialog.classList.add('leaving')
- $('#theater video')?.pause()
- setTimeout(()=>{if(dialog.classList.contains('leaving'))dialog.close()},260)
-}
+function closeViewer(){dialog.close()}
 $('#close').onclick=closeViewer
-dialog.oncancel=e=>{if(dialog.classList.contains('through')){e.preventDefault();closeViewer()}}
 dialog.onclick=e=>{if(e.target===dialog)closeViewer()}
 dialog.onclose=()=>{
  if(dialog.open)return
@@ -88,12 +80,13 @@ function choose(index,auto=false,song){
  current=list[pos]
  const item=current
  if(!item.stage)exitAlbum()
- document.body.className=item.stage?'music':item===hall?'hall':item.clip?'video':'still'
+ document.body.className=item.stage?'music':item.clip?'video':'still'
  document.body.dataset.format=item.format||''
  $('#client').textContent=item.client||(item.stage?item.title===album?item.stage:item.meta:'')
  const src='media/'+item.pic+'.webp'
  $('#backdrop').style.backgroundImage='url('+src+')'
- $('#art .orbit')?.dispose?.()
+ stopRotation?.()
+ stopRotation=null
  $('#art').replaceChildren()
  document.body.dataset.work=item.pic
  $('h1').textContent=item.title
@@ -108,11 +101,10 @@ function choose(index,auto=false,song){
    showStage(item,song,auto)
  }else{
    if(item.views){
-     $('#art').innerHTML='<button aria-label="View render"><img alt=""></button>'
-     $('#art img').src=src
-     $('#art button').onclick=zoom
      const key=Object.keys(publicWork).find(k=>publicWork[k]==='media/'+item.pic)
-     action('Rotate 360°',()=>location.assign('index.html?lang=en&project='+key+'&view=spin'))
+     const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+     stopRotation=rotateProduct($('#art'),(cs,en)=>en,icon)
+     action('View project',()=>location.assign('index.html?lang=en&project='+key))
    }
    if(item===couch){
      $('#art').innerHTML='<div id="compare"><img src="media/couch.webp" alt="Blender render"><img id="photo" src="media/reference.webp" alt="Reference photo with both faces blurred"><div id="divider"></div><input type="range" min="0" max="100" value="50" aria-label="Reveal original photo"><small>Photo</small><small>Blender</small></div>'
@@ -128,17 +120,7 @@ function choose(index,auto=false,song){
      action(item.url?'Watch film':'▶  Play banner',()=>watch(item))
      action('Contact ↗',()=>$('#info').click())
    }
-   if(item===hall){
-     const room=$('#actions button:nth-child(3)')
-     room.title=room.textContent
-     room.setAttribute('aria-label',room.title)
-     room.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7Z M2 7L12 12L22 7 M12 12V22 M7 4.5L17 9.5"/></svg><span>Listening Room in </span>3D'
-     const jump=$('#actions button:nth-child(2)')
-     jump.title='Jump cut'
-     jump.setAttribute('aria-label',jump.title)
-     jump.lastChild.replaceWith(Object.assign(document.createElement('span'),{textContent:jump.title}))
-   }
-   if(!item.clip)action('Full render  ⤢',zoom)
+   if(!item.clip&&!item.views)action('Full render  ⤢',zoom)
  }
  if($('#actions').children.length>1){
    const more=document.createElement('button')
@@ -205,11 +187,11 @@ nav.forEach((b,i)=>b.onclick=()=>switchGroup([4,1,0,3][i]))
 $('#prev').onclick=()=>step(-1)
 $('#next').onclick=()=>step(1)
 document.onkeydown=e=>{
- if(dialog.open||e.target.closest('input,.orbit'))return
+ if(dialog.open||e.target.closest('input,.orbit,.turntable'))return
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 }
 let startX
-$('main').ontouchstart=e=>{startX=e.target.closest('input,button,a,.orbit')?null:e.touches[0].clientX}
+$('main').ontouchstart=e=>{startX=e.target.closest('input,button,a,.orbit,.turntable')?null:e.touches[0].clientX}
 $('main').ontouchend=e=>{
  if(startX==null)return
  const d=startX-e.changedTouches[0].clientX

@@ -8,7 +8,6 @@ button:hover,a:hover{color:var(--acid)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
 #backdrop,#shade{position:fixed;inset:0;z-index:-2;pointer-events:none}
 #backdrop{background:center/cover;filter:blur(55px) brightness(.42);transform:scale(1.13)}
-.hall #backdrop{filter:none;transform:none;background-position:center 30%}
 #shade{z-index:-1;background:linear-gradient(180deg,#09070a8a,transparent 25%,#07070933 56%,#070708fa 100%),linear-gradient(90deg,#09070888,transparent 75%)}
 header,nav,#brand,#controls,#controls>div,#actions,#player,.track{display:flex;align-items:center}
 header,#controls,.track{justify-content:space-between}
@@ -22,13 +21,9 @@ nav button[aria-pressed=true]{color:white}
 nav button[aria-pressed=true]:before{content:'';display:inline-block;width:7px;height:7px;background:var(--acid);border-radius:50%;margin:0 8px 2px 0}
 main{display:flex;align-items:center;justify-content:space-between;padding:3vh var(--pad);gap:4vw;touch-action:pan-y}
 #art{order:2;position:relative;flex:none;width:47vw}
-.hall #art{display:none}
-.hall main{align-items:flex-end}
-.hall #copy{padding-bottom:2vh}
 #copy{max-width:43vw}
 small,time{font:500 13px Geist,Arial,sans-serif;letter-spacing:-.01em}
 h1,h2{font:640 clamp(58px,6.6vw,130px)/1 Geist,Arial,sans-serif;letter-spacing:-.055em;margin:.22em 0}
-.hall h1{font-family:Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(92px,12vw,250px);margin:.07em 0 .11em}
 .video h1,.music h1{font-size:clamp(46px,min(5.5vw,9vh),108px);text-wrap:balance}
 p{font-size:clamp(16px,1.27vw,24px);letter-spacing:-.016em;line-height:1.44;max-width:29em;font-weight:440;margin:0 0 1.4em}
 p:empty,#actions:empty{display:none}
@@ -90,15 +85,12 @@ header{flex-wrap:wrap;gap:14px;padding-block:18px 0}
 nav{position:static;transform:none;width:100%;order:3;justify-content:space-between}
 nav button,#info{font-size:14px}
 main{flex-direction:column;justify-content:center;align-items:start;gap:20px;padding:20px var(--pad)}
-.hall main{justify-content:end;align-items:start;min-height:435px}
-.hall #backdrop{background-position:center 0;background-size:auto 69svh;background-repeat:no-repeat;background-color:#100e10}
 #shade{background:linear-gradient(#0009,transparent 27%,#06060990 48%,#0d0b0fff 69%)}
 #art{order:0;width:min(90vw,48vh);align-self:center}
 .music #art{width:min(53vw,26vh);margin-right:15vw}
 #art img{max-height:30vh}
 #copy{max-width:100%;width:100%}
 h1,.video h1,.music h1{font-size:clamp(36px,9vw,60px)}
-.hall h1{font-size:clamp(78px,18vw,108px)}
 p{font-size:15px;margin-bottom:16px}
 #actions{font-size:14px;gap:18px}
 #actions>:first-child{padding:12px 18px}
@@ -116,7 +108,6 @@ footer{padding-bottom:18px}
 body{grid-template-columns:minmax(0,1fr);overflow-x:clip}
 header,footer,main,#copy,.transport{min-width:0}
 #backdrop{transform:none;inset:-4%}
-.hall #backdrop{inset:0}
 #strip button{transition:opacity .24s}
 #strip button:focus-visible{outline:2px solid white}
 #wave:focus-within,#compare:focus-within{outline:none}
@@ -124,11 +115,10 @@ header,footer,main,#copy,.transport{min-width:0}
 #compare input{touch-action:none}
 #compare:has(input[value="0"]) small:first-of-type,#compare:has(input[value="100"]) small:last-child{display:none}
 #copy{overflow-wrap:anywhere}
-@media(max-width:850px){.hall #backdrop{background-size:auto min(69svh,148vw)}.hall #shade{background:linear-gradient(#000a,transparent 28%,#09070abd 51%,#0d0b0fff 68%)}}
 main{overflow:visible}
 
 /* The museum entrance follows the door in the original 16:9 cover. */
-:root{--dx:0;--dy:0;--mouth-x:calc(50vw + max(9.5vw,16.9svh));--mouth-y:calc(30svh + max(17vw,30.2svh))}
+:root{--dx:0;--dy:0}
 #tools{display:flex;align-items:center;gap:20px}
 #motion{border:1px solid #fff7;border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
 #motion span{width:9px;height:12px;border-inline:3px solid}
@@ -140,12 +130,6 @@ main{overflow:visible}
 #cinema{position:fixed;inset:0;pointer-events:none;z-index:-2}
 .loop{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .32s}
 .loop.running{opacity:1}
-#entrance{display:none;position:fixed;left:var(--mouth-x);top:var(--mouth-y);transform:translate(-9%,-74%);width:min(23vw,355px);z-index:1}
-.hall #entrance{display:block}
-#entrance img{display:block;width:100%;filter:drop-shadow(0 1px 5px #0006);transition:transform .3s}
-#entrance:hover img{transform:rotate(-6deg) scale(1.08)}
-.hall #shade{background:linear-gradient(180deg,#0e0a0c9c,transparent 33%,#08060922 52%,#090709fa 100%),linear-gradient(55deg,#0d0a0ed9 12%,transparent 66%)}
-.hall #copy{position:relative}
 #copy{text-shadow:0 2px 9px #0004}
 #art:not(:has(#compare,.orbit)){transform:perspective(1200px) rotateY(calc(var(--dx) * -11deg)) rotateX(calc(var(--dy) * 9deg));transition:transform .65s ease-out}
 #art button{position:relative}
@@ -162,15 +146,11 @@ main{overflow:visible}
 #wave{cursor:crosshair}
 #wave input{cursor:crosshair}
 @media(max-width:850px){
- :root{--mouth-x:calc(50vw + min(11.65svh,25vw));--mouth-y:min(41.55svh,89vw)}
- .hall #shade{background:linear-gradient(#000a,transparent 27%,#09070abd 51%,#0d0b0fff 68%)}
  #cinema{height:min(75svh,155vw);mask-image:linear-gradient(black 68%,transparent)}
  #cinema video{object-position:58% center}
- #entrance{width:min(28vw,170px);transform:translate(-11%,-98%) rotate(-18deg);transform-origin:10% 85%}
  #tools{gap:16px}
  #motion{width:32px;height:32px}
 }
-@media(max-width:550px){#entrance{width:26vw}}
 .paused *,.paused *:before{animation-play-state:paused!important}
 .still-mode #art{transform:none!important}
 .still-mode #cinema video:not(.running){display:none}
@@ -178,7 +158,6 @@ main{overflow:visible}
 #strip button:active{transform:scale(.92)}
 #strip button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--acid);transform-origin:left;transform:scaleX(var(--elapsed,0))}
 #strip button[aria-pressed=true]{--elapsed:0}
-@media(prefers-reduced-motion:reduce){.hall #entrance{opacity:1}.hall #cinema{display:none}}
 #angles{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
 #art #angles button{width:auto;padding:8px 13px;border-radius:20px;font-size:14px;background:#0004;filter:none}
 #art #angles [aria-pressed=true]{background:#fffaf0;color:#171514}

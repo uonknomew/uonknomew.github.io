@@ -147,7 +147,7 @@ function show(tile,silent=false){
   v.src='media/'+item.clip+'.mp4'
   let start=0,end=0
   v.onloadedmetadata=()=>{
-   start=Math.min(item===hall?19:item.start||0,Math.max(0,v.duration-7))
+   start=Math.min(item.start||0,Math.max(0,v.duration-7))
    end=Math.min(start+8,v.duration)
    if(start)v.currentTime=start
   }
@@ -186,10 +186,10 @@ function show(tile,silent=false){
   }
   v.play().catch(()=>{if(v.isConnected){v.muted=true;mix();v.play().catch(()=>{})}})
  }
- const play=tool(item.stage?'sound':item===couch||item.views?'eye':'play',item.stage?'Play track':item===couch?'Compare photo':item.views?'View render':'Play '+name,()=>{
+ const play=tool(item.stage?'sound':item===couch||item.views?'eye':'play',item.stage?'Play track':item===couch?'Compare photo':item.views?'Rotate in 3D':'Play '+name,()=>{
   choose(i,!!item.stage)
   if(item.clip)watch(item)
-  if(item.views)zoom()
+  if(item.views)$('#art .surface')?.focus({preventScroll:true})
 
  })
  bar.prepend(play)

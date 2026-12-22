@@ -3,12 +3,15 @@ function rotateProduct(host,t,icon,options={}){
  const {folder='media/peak-spin/',name='Swiss Peak'}=options
  const count=48,wrap=n=>(n%count+count)%count
  const path=(n,hd=false)=>folder+(hd?'hd':'s')+'/'+String(wrap(n)).padStart(2,'0')+'.webp'
- const hint=t('Tažením nebo šipkami otáčíte.','Drag or use the arrow keys to rotate.')
+ const hint=matchMedia('(pointer:coarse)').matches
+  ?t('Otáčejte tažením. Přiblížíte dvěma prsty.','Drag to rotate. Pinch to zoom.')
+  :t('Tažením otáčíte, kolečkem přiblížíte.','Drag to rotate. Scroll to zoom.')
  host.innerHTML='<div class="turntable"><div class="surface" tabindex="0" role="slider" aria-label="360°" aria-valuemin="0" aria-valuemax="47"><img alt="" draggable="false"></div><div class="tools"><div class="quality"></div><span role="status">'+hint+'</span><div class="adjust"></div></div></div>'
  const table=host.firstChild, surface=table.firstChild, img=surface.firstChild, status=table.querySelector('span')
  surface.setAttribute('aria-label',name+' 360°')
  const quality=table.querySelector('.quality'),adjust=table.querySelector('.adjust')
- let frame=0,zoom=1,x=0,y=0,hd=false,timeout,request=0,disposed=false
+ const first=wrap(options.frame||0)
+ let frame=first,zoom=1,x=0,y=0,hd=false,timeout,request=0,disposed=false
  const pointers=new Map()
  const button=(container,text,name,fn)=>{
    const b=document.createElement('button')
@@ -109,7 +112,7 @@ function rotateProduct(host,t,icon,options={}){
   while(!disposed&&next<count){
    const n=next++,image=new Image()
    image.fetchPriority='low'
-   image.src=path(n%2?-(n+1)/2:n/2)
+   image.src=path(first+(n%2?-(n+1)/2:n/2))
    try{await image.decode()}catch{}
   }
  }

@@ -1,6 +1,6 @@
 /* One frame for the films, sleeves and interactive scenes. */
 :root{--ink:#0b0a0e;--secondary:rgb(255 250 240 / .81)}
-body:not(.entering) #shade::after{
+body #shade::after{
  content:"";position:absolute;inset:0;
  background:linear-gradient(to bottom,rgba(8,7,10,.53),transparent 21%,transparent 65%,rgba(9,8,11,.74) 88%,var(--ink))
 }
@@ -25,12 +25,10 @@ nav button .glyph{width:1.2em;height:1.2em}
  #tools{gap:12px}
  #copy #client{font-size:clamp(14px,1vw,18px);color:var(--secondary);letter-spacing:-.015em;font-weight:520;margin:0 0 10px}
  #copy #client:empty{display:none}
- body:not(.hall,.pulse) #copy h1{font-size:clamp(40px,min(5vw,8.2svh),98px);font-weight:620;letter-spacing:-.055em;line-height:1.04;margin:0 0 .28em;text-wrap:balance}
+ body:not(.pulse) #copy h1{font-size:clamp(40px,min(5vw,8.2svh),98px);font-weight:620;letter-spacing:-.055em;line-height:1.04;margin:0 0 .28em;text-wrap:balance}
  #copy #intro{font-size:clamp(16px,min(1.2vw,2.25svh),22px);max-width:32em;text-wrap:pretty;line-height:1.45}
- .hall #copy #intro{max-width:26em}
- body:is(.video,.hall) main{align-items:center}
- body:is(.video,.hall) #copy{padding-bottom:0}
- .hall #copy h1{font-size:clamp(74px,min(10vw,16svh),215px);margin:0 0 .12em}
+ body.video main{align-items:center}
+ body.video #copy{padding-bottom:0}
  #actions{column-gap:20px}
 }
 #intro{color:rgb(255 250 240 / .86);font-weight:430}
@@ -62,7 +60,7 @@ body[data-collection=selected] #strip .coverTile img{background:none}
  #controls :is(#next,#prev){height:28px;width:28px}
 }
 @media(min-width:851px) and (min-height:506px){
- body:not(.entering) #shade::before{
+ body #shade::before{
   content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,rgba(8,7,11,.36),rgba(8,7,11,.19) 36%,transparent 57%)
  }
@@ -71,17 +69,6 @@ body[data-collection=selected] #strip .coverTile img{background:none}
  }
  body.video[data-format=portrait] #cinema{width:min(35svh,36vw);top:12svh;right:calc(25vw - min(17.5svh,18vw))}
  body.video[data-format=banner] #cinema{top:43svh;transform:translateY(-50%)}
-}
-.hall #actions button:nth-child(3){display:inline-flex;align-items:center;min-height:36px;white-space:pre}
-.hall #actions button:nth-child(3) svg{margin-right:6px}
-@media(max-width:1150px),(max-height:600px){
- .hall #actions button:nth-child(3) span{display:none}
- .hall #actions{column-gap:14px}
-}
-@media(max-width:395px),(max-height:505px){
- .hall #actions button:nth-child(2) span{display:none}
- .hall #actions button:nth-child(2){min-width:34px;min-height:36px;justify-content:center}
- .hall #actions{column-gap:10px}
 }
 @media(max-width:850px) and (min-height:506px){
  body>header nav{border-radius:24px;background:#100e1447;box-shadow:inset 0 0 0 1px #fff2;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:3px}
