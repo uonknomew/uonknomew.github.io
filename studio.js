@@ -605,18 +605,18 @@ const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
 $('#heroWork').href='#'+first
 $('#bio').innerHTML=t(
  'Videa stříhám od dvanácti let.<br>Dnes propojuji '+jump(workTarget,'design a 3D')+', '+jump(clipSection,'střih a motion')+' i '+jump(hasApps?'apps':null,'vývoj aplikací')+'.',
- 'I’ve edited videos since I was twelve.<br>Today I combine '+jump(workTarget,'design and 3D')+', '+jump(clipSection,'editing and motion')+' and '+jump(hasApps?'apps':null,'software development')+'.'
+ 'I’ve edited videos since I was twelve.<br>Today I combine '+jump(workTarget,'design and 3D')+', '+jump(clipSection,'editing and motion')+', and '+jump(hasApps?'apps':null,'software development')+'.'
 )
 const proofCopy={
  proofKicker:['Od prvního videa až po reálné projekty','From my first video to real-world projects'],
- processTitle:['Od nápadu k věci, kterou si můžete vyzkoušet.','From an idea to something you can actually try.'],
- processText:['Za více než osm let vlastní tvorby jsem se od střihu dostal ke grafice, 3D animaci, webu a vývoji nástrojů. Baví mě hledat i možnosti, které v původním zadání ještě nebyly.','Over eight years of hands-on creative work have taken me from editing to graphic design, 3D animation, websites and building tools. I enjoy finding possibilities that weren’t in the original brief.'],
+ processTitle:['Od nápadu k věci, kterou si můžete vyzkoušet.','From an idea to something you can actually try.'],
+ processText:['Za více než osm let vlastní tvorby jsem se od střihu dostal ke grafice, 3D animaci, webu a vývoji nástrojů. Baví mě hledat i možnosti, které v původním zadání ještě nebyly.','Over eight years of hands-on creative work have taken me from editing to graphic design, 3D animation, websites and building tools. I enjoy finding possibilities that weren’t in the original brief.'],
  proofClientLabel:['Komerční práce','Commercial work'],
  proofClientTitle:['Inca Botanica a DESISTORE','Inca Botanica and DESISTORE'],
  proofClientText:['Produktové vizuály, kampaně, 3D modelování a interaktivní web. Projekty, které můžete prozkoumat i na skutečných e-shopech.','Product visuals, campaigns, 3D modelling and interactive web experiences. Work you can explore on the actual storefronts.'],
  proofEditLabel:['Střih a zkušenosti s klienty','Editing and client work'],
  proofEditTitle:['Video, které má vlastní rytmus','Video with its own rhythm'],
- proofEditText:['Pracoval jsem i s mezinárodními klienty. Od podkladů přes výběr záběrů a animaci až po finální střih a export.','I’ve also worked with international clients, from raw materials and shot selection to animation, the final edit and export.'],
+ proofEditText:['Pracoval jsem i s mezinárodními klienty. Od podkladů přes výběr záběrů a animaci až po finální střih a export.','I’ve also worked with international clients, from raw materials and shot selection to animation, the final edit and export.'],
  proofToolLabel:['Jak pracuji','How I work'],
  proofToolTitle:['Kreativita i technické řešení','Creative and technical problem-solving'],
  proofToolText:['Adobe, Blender a DaVinci Resolve kombinuji s vlastním kódem a AI asistencí. Automatizuji rutinu a víc času věnuji nápadu, detailu a kontrole výsledku.','I combine Adobe tools, Blender and DaVinci Resolve with custom code and AI assistance. I automate repetitive work so I can spend more time on ideas, details and reviewing the result.']
