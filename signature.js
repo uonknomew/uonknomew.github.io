@@ -3,6 +3,9 @@
   const title = $('#signature'), given = $('#given'), family = $('#family'), mark = $('#mark')
   const intro = $('#intro'), toggle = $('#motionToggle')
   const short = 'Bárt', full = t('Bartoloměj', 'Bartholomew')
+  const brand = $('.brand'), wordmark = brand.querySelector('.brandName'), small = wordmark.firstElementChild
+  const surname = family.textContent
+  wordmark.dataset.long = full+' '+surname
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
@@ -88,8 +91,14 @@
     })
     given.replaceChildren(...glyphs)
     if(ruins)for(const edge of ['Left','Right'])given.insertAdjacentHTML('beforeend',web.replace('<svg ','<svg class="web web'+edge+'" '))
+    wordmark.dataset.secret=intro.dataset.secret
+    small.textContent=alias?next:next+' '+surname
+    if(ruins){
+      small.replaceChildren(...glyphs.map(g=>g.cloneNode(true)))
+      small.insertAdjacentHTML('beforeend',web)
+    }
     const moving=animate&&!reduced.matches
-    fit(moving)
+    fit(moving && visible)
     if(moving){
       const effects=[
         'translateY(.32em) rotate(5deg)',
@@ -98,6 +107,13 @@
         'translateY(-.22em) scale(1.05)'
       ]
       const variant=style++%effects.length
+      // The compact wordmark stays within its slot, even in a two-line phone header.
+      const compact=['translateY(.26em)','rotateX(-72deg)','scale(.92)','translateY(-.22em)']
+      airborne.push(small.animate([
+        {opacity:.15,transform:compact[variant]},
+        {opacity:1,transform:'none'}
+      ],{duration:ruins?800:430,easing:'cubic-bezier(.16,.76,.19,1)'}))
+      if(!visible){schedule();return}
       glyphs.forEach((g,i)=>{
         const offset=variant===1?Math.abs(glyphs.length/2-i):variant===2?glyphs.length-i:i
         airborne.push(g.animate([
@@ -118,7 +134,7 @@
   }
   function schedule(){
     clearTimeout(timer)
-    if(!visible || document.hidden || paused || $('dialog[open]'))return
+    if(document.hidden || paused || $('dialog[open]'))return
     timer=setTimeout(advance,title.classList.contains('alias')?7900:active===short?4800:3900)
   }
   function controls(){
@@ -147,7 +163,7 @@
     reset=setTimeout(()=>{taps=0},2700)
   }
   // The small header mark is also reachable while the big one moves.
-  $('.brand').addEventListener('click',e=>{
+  brand.addEventListener('click',e=>{
     if(!visible || scrollY>4 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return
     e.preventDefault()
     mark.onclick()

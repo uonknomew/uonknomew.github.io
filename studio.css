@@ -141,7 +141,18 @@ header{border:0;background:color-mix(in srgb,var(--ink) 82%,transparent);box-sha
 [data-pin=false] header{position:relative}
 nav{height:var(--nav);font-size:14px;gap:clamp(16px,2.4vw,36px);font-weight:500;white-space:nowrap}
 .brand{font-size:clamp(16px,1.42vw,21px);font-weight:620;letter-spacing:-.04em;gap:8px;margin:0}
-.brand img{width:29px;height:29px;transition:transform .65s cubic-bezier(.15,.83,.3,1)}
+.brand img{width:29px;height:29px;flex:none;transition:transform .65s cubic-bezier(.15,.83,.3,1)}
+/* Reserve space for the full name so the links and the tap target stay put. */
+.brandName{display:grid;align-items:center;line-height:1.1;white-space:normal}
+.brandName::before,.brandName>span{grid-area:1/1}
+.brandName::before{content:attr(data-long);visibility:hidden}
+.brandName>span{position:relative;justify-self:start;transform-origin:left center}
+.brandName[data-secret=uonknomew]{color:#006d68}
+header.atIntro .brandName[data-secret=uonknomew],[data-theme=dark] .brandName[data-secret=uonknomew]{color:#a7fff5;text-shadow:0 0 .55em #55eee54d}
+.brandName[data-secret=extermit]{color:#774625}
+header.atIntro .brandName[data-secret=extermit],[data-theme=dark] .brandName[data-secret=extermit]{color:#e6c6a0}
+.brandName i{display:inline-block;font:800 1.05em Georgia,serif;letter-spacing:.015em;transform:translateY(var(--fall)) rotate(var(--angle))}
+.brandName svg{position:absolute;width:1.4em;height:auto;left:100%;top:-.28em;stroke-width:1.65;opacity:.85}
 :root:not([data-theme=dark]) .brand img{filter:brightness(.7)}
 .job{font-size:13px;font-weight:440;margin-right:auto;color:var(--grey)}
 #language{font-size:12px;border:0;padding:8px 0;color:var(--grey)}
