@@ -3,7 +3,7 @@ import * as T from 'three'
 // Travel is measured in screen heights relative to the selected clip. Rebase
 // when we commit, so the very same pixels stay under a finger across a flick.
 export function display(reduced, changed, repaint, clips, upload) {
-  const uniforms = { currentFrame:{value:null}, above:{value:null}, below:{value:null}, travel:{value:0} }
+  const uniforms = { currentFrame:{value:null}, above:{value:null}, below:{value:null}, travel:{value:0}, trail:{value:0} }
   const material = new T.ShaderMaterial({
     uniforms, toneMapped:false,
     vertexShader: `
@@ -15,24 +15,34 @@ export function display(reduced, changed, repaint, clips, upload) {
     fragmentShader: `
       varying vec2 coord;
       uniform sampler2D currentFrame, above, below;
-      uniform float travel;
+      uniform float travel,trail;
+      vec4 frameAt(vec2 p) {
+        if(p.y<0.) return texture2D(below,p+vec2(0.,1.));
+        if(p.y>1.) return texture2D(above,p-vec2(0.,1.));
+        return texture2D(currentFrame,p);
+      }
       void main() {
         vec2 p=coord-vec2(0.,travel);
-        if(p.y<0.) gl_FragColor=texture2D(below,p+vec2(0.,1.));
-        else if(p.y>1.) gl_FragColor=texture2D(above,p-vec2(0.,1.));
-        else gl_FragColor=texture2D(currentFrame,p);
+        gl_FragColor=frameAt(p);
+        if(trail>0.0001) {
+          vec2 d=vec2(0.,trail);
+          gl_FragColor=.5*gl_FragColor+.25*(frameAt(p+d)+frameAt(p-d));
+        }
       }`
   })
   const posters=new Map(), loader=new T.TextureLoader()
   const base=it=>it.yt ? '../media/yt-'+it.yt : 'media/'+it.src
   const cover=it=>base(it)+(it.kind==='phone'?'-start.webp':'.webp')
   let current,previous,slide,ended=false
+  let reveal
+  const visible=new Promise(done=>{reveal=done})
   function poster(it) {
     if(!posters.has(it)){
       const map=loader.load(cover(it),texture=>{
         if(ended) return
         texture.anisotropy=4
         upload(texture)
+        if(it===current?.it) reveal()
         repaint()
       })
       posters.set(it,map)
@@ -62,6 +72,7 @@ export function display(reduced, changed, repaint, clips, upload) {
   }
   function finish() {
     slide=null
+    uniforms.trail.value=0
     uniforms.travel.value=0
     if(previous){
       discard(previous)
@@ -82,6 +93,7 @@ export function display(reduced, changed, repaint, clips, upload) {
   }
   function scrub(fraction){
     slide=null
+    uniforms.trail.value=0
     uniforms.travel.value=reduced()?0:Math.max(-1,Math.min(1,fraction))
     repaint()
   }
@@ -116,6 +128,7 @@ export function display(reduced, changed, repaint, clips, upload) {
     entry.movie=new T.VideoTexture(v)
     const decoded=()=>{
       if(entry!==current || ended) return
+      reveal()
       entry.frame=entry.movie
       uniforms.currentFrame.value=entry.movie
       repaint()
@@ -140,9 +153,11 @@ export function display(reduced, changed, repaint, clips, upload) {
   }
   return {
     material,select,scrub,settle,
+    get ready(){return Promise.race([visible,new Promise(done=>setTimeout(done,900))])},
     hold(){
       if(!slide)return false
       slide=null
+      uniforms.trail.value=0
       return true
     },
     get offset(){return uniforms.travel.value},
@@ -150,6 +165,7 @@ export function display(reduced, changed, repaint, clips, upload) {
     update(now) {
       if (!slide) return !!(current?.video && !current.video.requestVideoFrameCallback && !current.video.paused)
       const u=Math.max(0, Math.min(1,(now-slide.start)/slide.ms))
+      uniforms.trail.value=Math.min(.006,Math.abs(slide.from)*.008*(1-u))
       uniforms.travel.value=slide.from*(1-u)**2*(1+(2-slide.slope)*u)
       if(u===1 || reduced()) finish()
       return true

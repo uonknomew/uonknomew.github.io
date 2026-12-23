@@ -1,0 +1,41 @@
+/* Each nest moves with its own letter, including the individual tilt and drop. */
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child){
+  position:relative;
+  --anchor:29%;
+  --drop:16%;
+}
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::before,
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+  content:"";position:absolute;pointer-events:none;z-index:1;left:var(--anchor);top:var(--drop);
+  width:64%;height:44%;background:url("silk.svg") 0 0/100% 100% no-repeat
+}
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+  width:43%;height:35%;margin-left:9%;background-image:url("spider.svg");transform-origin:50% 0;
+}
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:last-child::before{
+  width:44%;height:55%
+}
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:last-child::after{margin-left:1%;height:54%}
+.brandName[data-secret=extermit] span>i:first-child::before,
+.brandName[data-secret=extermit] span>i:first-child::after{display:none}
+.brandName[data-secret=extermit] span>i:last-child::after{width:72%;margin-left:-15%;height:76%}
+@media (prefers-reduced-motion:no-preference){
+  :is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+    animation:threadFall 1.05s .36s cubic-bezier(.15,.83,.3,1.14) backwards,silkDrift 3.3s 1.41s ease-in-out infinite alternate
+  }
+  #signature.ghost #given>i:first-child::after{animation-delay:.15s,1.2s;animation-duration:1.05s,2.4s}
+  @keyframes threadFall{from{transform:translateY(-13%) scaleY(.1) rotate(15deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes silkDrift{0%,100%{rotate:-5deg}57%{rotate:9deg}}
+}
+#signature.frozen #given>i::after,.brandName.frozen span>i::after{animation-play-state:paused!important}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes sceneIn{from{opacity:0;filter:blur(5px);transform:scale(1.025)}}
+  @keyframes sceneOut{to{opacity:0;transform:scale(.982)}}
+  ::view-transition-new(root){animation:sceneIn .38s cubic-bezier(.19,.75,.21,1) both}
+  ::view-transition-old(root){animation:sceneOut .24s ease-in both}
+  dialog[open]{animation:sceneIn .32s cubic-bezier(.14,.72,.24,1) backwards}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+}

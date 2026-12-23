@@ -32,7 +32,7 @@ scene.environment = studio([.3, .305, .32], [[-7, 5, 5, 6, 8, 3.4, 0xfff6ea], [8
 const key = new T.DirectionalLight(0xfff8ee, 2.1); key.position.set(-3.2, 5.6, 4.2); scene.add(key)
 const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, '#000b'); r.addColorStop(.5, '#0005'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const m = new T.Mesh(new T.PlaneGeometry(4.5, 4.5), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = -.091; return m })(); world.add(blob)
 
-// Only the holiday still life uses a rendered turntable.
+// Studio views use the original turntables. Free rotation stays on the 3D models.
 const TAU = Math.PI * 2, wrap = (i, n) => ((i % n) + n) % n, shelves = {}
 function shelf(src) { return shelves[src] ||= (() => { const m = SPINS[src], small = [], sharp = new Map(), url = (d, i) => `spin/${src}/${d}/${i}.webp`
   const load = i => small[i] ||= fetch(url('s', i)).then(r => { if (!r.ok) throw Error(url('s', i)); return r.blob() }).then(b => (small[i].blob = b), e => { small[i] = null; throw e })
@@ -83,7 +83,7 @@ async function build(it, pause){
     group.userData.app=true
     return group
   }
-  if(it.src==='inca') return spinner(it).then(o=>{o.position.y=-o.userData.h/2;return o})
+  if(it.src==='inca' || it.studio) return spinner(it).then(o=>{o.position.y=-o.userData.h/2;return o})
   if(it.kind==='model') return it.src==='peak'?peak():drinkware(it.src,pause)
   const feed=display(()=>calm,paintControls,kick,clips,map=>R.initTexture(map))
   const o=it.kind==='phone'||it.kind==='card' ? await phone(feed.material,it.ar || 9/16,pause,kick) : await laptop(feed.material,it.ar,it.go || it.client,pause,kick)
@@ -210,7 +210,7 @@ document.addEventListener('focusin', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#acts, #hello, #roster')) stopTour()
 }, true)
-matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', e => { calm = e.matches; if (calm) stopTour() })
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', e => { calm = e.matches; if (calm) {stopTour();moving?.cancel();inn=null;kick()} })
 function hint() {
   clearTimeout(hintTimer)
   $('#hint').classList.add('on')
@@ -222,15 +222,41 @@ for (const [g, label] of GROUPS) { const d = document.createElement('div'), s = 
   ITEMS.forEach((it, i) => { if (it.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.name[L] + ', ' + it.client); b.dataset.name = it.name[L]; if (it.kind === 'model') b.className = 'cut'
     b.style.backgroundImage = `url(tiles/${it.id}.webp)`; b.onclick = () => pick(i); tiles[i] = b; d.append(b) }); $('#roster').append(d) }
 function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .93 : .9) / w, innerHeight * (pt ? .27 : .5)) + 'px' }
-function pick(i, quiet, velocity=0) {
+// Keep the last rendered frame on screen while the next exhibit loads.
+// The compositor carries the outgoing pose, so we never need a GPU readback.
+let arrival=1, moving
+const demoPanel=$('#demo')
+function transition(node,incoming,direction){
+  moving?.cancel()
+  if(calm)return
+  const rest={translate:'0px 0px',opacity:1,filter:'blur(0px)'}
+  const edge={translate:(direction*(incoming?5:-6))+'vw 0px',opacity:incoming ? .08 : .30,filter:'blur(6px)'}
+  moving=node.animate(incoming?[edge,rest]:[rest,edge],{
+    duration:incoming?425:175,
+    easing:incoming?'cubic-bezier(.14,.78,.2,1)':'cubic-bezier(.48,0,.7,.52)',
+    fill:incoming?'none':'forwards'
+  })
+}
+function introduce(node,dir,delay=0){
+  if(calm) return
+  node.getAnimations().forEach(a=>a.cancel())
+  node.animate([
+    {translate:(dir*20)+'px 8px',filter:'blur(5px)',opacity:0},
+    {translate:'0px 0px',filter:'blur(0px)',opacity:1}
+  ],{duration:420,delay,fill:'backwards',easing:'cubic-bezier(.18,.75,.19,1)'})
+}
+let studioView=false
+function pick(i, quiet, velocity=0, studio=false) {
 
   if(!quiet) stopTour()
   i=wrap(i,ITEMS.length)
-  if(i===cur) return
-  const it=ITEMS[i], my=++job, old=ITEMS[cur]
+  if(i===cur && studio===studioView) return
+  studioView=studio
+  const it=studio ? {...ITEMS[i],studio:true,turn:0} : ITEMS[i]
+  const my=++job, old=ITEMS[cur]
   const reuse=it.kind==='phone' && old?.kind==='phone' && obj?.userData.feed
   let direction=i>cur?1:-1
-  if(reuse && Math.abs(i-cur)===clips.length-1) direction*=-1
+  if(Math.abs(i-cur)===(reuse?clips.length:ITEMS.length)-1) direction*=-1
   if(wheel && !wheel.done){clearTimeout(wheel.timer);wheel=null}
   if($('#film').open) $('#film').close()
   cur=i
@@ -239,12 +265,10 @@ function pick(i, quiet, velocity=0) {
   root.classList.toggle('space',!!it.me)
   root.classList.toggle('demoing',it.kind==='app')
   root.classList.toggle('shorts',it.kind==='phone')
-  $('#demo').hidden=it.kind!=='app'
-  if($('#demo').hidden) $('#demo').replaceChildren()
   $('#hint').classList.remove('on')
   const touch=matchMedia('(pointer:coarse)').matches
   $('#hint span').textContent=it.kind==='phone'?touch?t('Další video tahem nahoru','Swipe up for the next video'):t('Další video kolečkem','Scroll on the phone for more'):
-    it.src==='inca'?t('Tažením do stran otočíte','Drag sideways to turn'):
+    it.src==='inca' || studio ? t('Tažením do stran otočíte','Drag sideways to turn'):
     touch?t('Tažením otočíte, dvěma prsty přiblížíte','Drag to rotate, pinch to zoom'):t('Tažením otočíte, kolečkem přiblížíte','Drag to rotate, scroll to zoom')
   if(!reuse && !it.me && it.kind!=='app' && !hinted.has(it.kind)){
     hinted.add(it.kind)
@@ -256,9 +280,22 @@ function pick(i, quiet, velocity=0) {
   root.classList.remove('midnight')
   meter.style.transform = 'scaleX(0)'
   $('#lang').href = '?lang=' + t('en','cs') + '#' + it.id
-  tiles.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); layer ^= 1; layers[layer].style.backgroundImage = ''; layers[layer].style.setProperty('--a', it.bg[0]); layers[layer].style.setProperty('--b', it.bg[1]); layers[layer].classList.add('on'); layers[layer ^ 1].classList.remove('on')
+  tiles.forEach((b, k) => b.setAttribute('aria-pressed', k === i))
+  if(!old && !calm) tiles.forEach((b,k)=>introduce(b,0,Math.min(k,20)*14))
+  layer ^= 1
+  const bg=layers[layer]
+  bg.style.backgroundImage=''
+  bg.style.setProperty('--a',it.bg[0])
+  bg.style.setProperty('--b',it.bg[1])
+  bg.classList.toggle('bannerLight',closeUp)
+  bg.classList.toggle('nightSky',!!it.me)
+  bg.classList.add('on')
+  layers[layer ^ 1].classList.remove('on')
   root.style.setProperty('--ink', it.ink); document.querySelector('meta[name=theme-color]').content = it.bg[1]
-  const s = document.createElement('span'); s.textContent = it.name[L]; $('#name').replaceChildren(s); fit(); if (!calm) s.animate([{ transform: 'translateY(26%) scaleY(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.16,0,0,1)' })
+  const s = document.createElement('span'); s.textContent = it.name[L]; $('#name').replaceChildren(s); fit()
+  introduce(s,direction)
+  introduce($('#info>div'),direction,45)
+  introduce($('#acts'),direction,70)
   root.classList.toggle('lite', !!it.lite); $('#client').textContent = it.me ? 'Bárt Brabec' : it.name[L] + ' · ' + it.client; $('#line').textContent = it.line[L]
   const a = $('#acts'); a.replaceChildren(); const add = (tag, text, cls, on) => { const b = document.createElement(tag); b.textContent = text; if (cls) b.className = cls; on(b); a.append(b); return b }
 
@@ -272,10 +309,15 @@ function pick(i, quiet, velocity=0) {
       paintControls()
     })
   }
+  if(it.src==='peak'){
+    $('#line').textContent=studio ? t('Tažením do stran si prohlédněte švy a látku.','Drag sideways to see the stitching and fabric.') :
+      t('Otočte si tašku nebo se podívejte na původní snímky z Blenderu.','Rotate the bag or see my original Blender renders.')
+    add('button',studio ? t('Zpět do 3D','Free rotation') : 'Studio 360°','studioView',b=>b.onclick=()=>pick(i,false,0,!studio))
+  }
   if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{obj?.userData.replay?.(); kick()})
   if (it.kind==='wide') add('button',t('Zvětšit','Expand'),'expand',b=>b.onclick=expandBanner)
   if (it.yt) add('button', t('Pustit celé video', 'Watch the whole video'), '', b => b.onclick = () => film(it))
-  if (it.href) add('a', it.go + ' ↗', it.sound || it.kind==='wide' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
+  if (it.href) add('a', it.go + ' ↗', it.sound || it.kind==='wide' || it.src==='peak' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
   if (it.me) add('button', t('Napište mi', 'Say hello'), '', b => b.onclick = e => { e.stopPropagation(); card(true) })
   if (!quiet) history.replaceState(null, '', '#' + it.id)
   if(reuse) {
@@ -284,8 +326,10 @@ function pick(i, quiet, velocity=0) {
     kick()
     return
   }
+  const leaving=!!obj && !calm
+  if(leaving) transition(demoPanel.hidden?canvas:demoPanel,false,direction)
+  const exit=leaving ? new Promise(done=>setTimeout(done,175)) : null
   dispose(obj)
-  if(it.kind==='app') R.clear()
   inn=obj=null
   blob.visible=false
   zoom=zt=1
@@ -298,11 +342,20 @@ function pick(i, quiet, velocity=0) {
     const warmed=plan && await plan.ready
     if(my!==job) return dispose(warmed)
     const o=warmed || await build(it)
+    if(my!==job) return dispose(o)
     if(warmed) o.userData.feed?.select(it)
     if(o.userData.ready) {
       try { await o.userData.ready } catch (e) { dispose(o); throw e }
     }
+    if(o.userData.feed) await o.userData.feed.ready
+    if(exit) await exit
     if(my!==job) return dispose(o)
+    demoPanel.hidden=it.kind!=='app'
+    if(demoPanel.hidden)demoPanel.replaceChildren()
+    else R.clear()
+    canvas.classList.toggle('framed',it.kind==='wide')
+    arrival=direction
+    transition(demoPanel.hidden?canvas:demoPanel,true,direction)
     obj=o
     turn.add(o)
     frame()
@@ -314,6 +367,7 @@ function pick(i, quiet, velocity=0) {
   kick()
 }
 function fallback(it) {
+  moving?.cancel();R.clear();demoPanel.hidden=true;demoPanel.replaceChildren()
   layers[layer].style.backgroundImage='url(tiles/'+it.id+'.webp),linear-gradient(103deg,var(--a) 57%,var(--b) 57.1%)'
   layers[layer].style.backgroundSize='auto 40%,cover'
   layers[layer].style.backgroundPosition='center'
@@ -405,13 +459,17 @@ function loop(now){
     sp.turn(ry,!drag&&!inn)
   }
   turn.scale.setScalar(1-.12*entry)
-  turn.rotation.set(sp?0:rx,sp?0:ry-entry*.34,0,'XYZ')
+  turn.rotation.set(sp?0:rx,sp?0:ry-entry*.28*arrival,0,'XYZ')
   zoom+=(zt-zoom)*(calm?1:1-Math.exp(-13*dt))
   if(Math.abs(zoom-zt)<.0001)zoom=zt
-  if(cam.zoom!==zoom){
+  // A tilted keyboard comes toward the viewer. Lift the frame slightly
+  // so its lower edge clears the controls, without shrinking the banners.
+  const lift=data.device==='mac' && !closeUp ? .056*innerHeight*T.MathUtils.smoothstep(rx,.35,1.3) : 0
+  const offsetY=baseY-focusShift*Math.max(0,zoom-1)+lift
+  if(cam.zoom!==zoom || cam.view.offsetY!==offsetY){
     dirty=true
     cam.zoom=zoom
-    cam.view.offsetY=baseY-focusShift*Math.max(0,zoom-1)
+    cam.view.offsetY=offsetY
     cam.updateProjectionMatrix()
   }
   blob.visible=!sp&&!ITEMS[cur].me && Math.abs(rx)<.38
@@ -460,13 +518,16 @@ function leaveCloseUp(pullBack=false){
   if(!closeUp)return
   closeUp=false
   if(pullBack)zt=1
+  layers[layer].classList.remove('bannerLight')
   root.classList.remove('bannerView')
+  canvas.classList.remove('framed')
 }
 const pts=new Map()
 let pinch=0
 const clampZ=z=>Math.max(.7,Math.min(3.4,z))
 canvas.addEventListener('pointerdown', e=>{
   if(e.button || !obj || ITEMS[cur].me || obj.userData.app)return
+  if(inn){ry=turn.rotation.y;inn=null;moving?.cancel();kick()}
   canvas.setPointerCapture(e.pointerId)
   pts.set(e.pointerId,e)
   if(wheel){clearTimeout(wheel.timer);wheel=null;obj.userData.feed?.settle()}

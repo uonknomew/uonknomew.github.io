@@ -6,7 +6,7 @@ body{transition:color .3s var(--ease)}.lite body{color:#111}.lite .version{backg
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}#stage:focus-visible{outline:none}
 #bg,#bg i{position:absolute;inset:0}#bg i{opacity:0;transition:opacity .45s var(--ease);background:linear-gradient(103deg,var(--a) 0 57%,var(--b) 57.1%)}#bg i.on{opacity:1}
-#name{position:absolute;margin:0;left:0;right:0;top:calc(66px + env(safe-area-inset-top));text-align:center;white-space:nowrap;font-weight:900;font-size:20vw;line-height:.86;letter-spacing:-.055em;color:var(--ink);pointer-events:none;transition:color .3s var(--ease)}
+#name{position:absolute;margin:0;left:0;right:0;top:calc(66px + env(safe-area-inset-top));text-align:center;white-space:nowrap;font-weight:900;font-size:20vw;line-height:.86;letter-spacing:-.055em;color:var(--ink);pointer-events:none;transition:color .3s var(--ease),opacity .25s var(--ease)}
 #name span{display:inline-block;transform-origin:50% 100%}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stage.drag{cursor:grabbing}
 header{position:absolute;left:var(--pad);right:var(--pad);top:max(16px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;pointer-events:none}header>*{pointer-events:auto}
@@ -116,7 +116,7 @@ nav{display:flex;align-items:center;gap:16px}
 
 /* Device screens and the interactive Mac Tweaks example */
 .space #name,.demoing #name{opacity:0}
-.space #bg i.on{background:radial-gradient(ellipse at 49% 44%,#182337 0%,#070d1a 48%,#010206 93%)}
+#bg i.nightSky{background:radial-gradient(ellipse at 49% 44%,#182337 0%,#070d1a 48%,#010206 93%)}
 #demo{position:absolute;left:50%;transform:translateX(-50%);border:clamp(5px,.75vw,10px) solid #101116;outline:1px solid #dfe1ea;border-radius:clamp(12px,1.3vw,20px) clamp(12px,1.3vw,20px) 5px 5px;background:linear-gradient(145deg,#86a0ff,#4454dc 57%,#32349b);box-shadow:0 28px 44px -22px #09091f99}
 #demo::after{content:'';position:absolute;inset:auto -5% -19px;height:12px;border-radius:1px 1px 12px 12px;background:linear-gradient(0deg,#56565a,#c1c3c4 46%,#f0f0f5 90%);box-shadow:0 3px 4px #1115}
 #demo::before{content:'';position:absolute;top:-2px;left:45%;height:6px;width:10%;border-radius:0 0 5px 5px;background:#101116}
@@ -169,8 +169,8 @@ nav{display:flex;align-items:center;gap:16px}
 .expand::before{content:'';width:14px;height:14px;background:linear-gradient(currentColor,currentColor) left bottom/6px 2px,linear-gradient(currentColor,currentColor) left bottom/2px 6px,linear-gradient(currentColor,currentColor) right top/6px 2px,linear-gradient(currentColor,currentColor) right top/2px 6px;background-repeat:no-repeat}
 @media(min-aspect-ratio:1/1){
   .bannerView #name{opacity:0}
-  .bannerView #bg i{background:radial-gradient(ellipse at 50% 30%,var(--a),var(--b))}
-  .bannerView #stage{mask-image:linear-gradient(#000 calc(var(--bottom) - 48px),transparent calc(var(--bottom) + 44px))}
+  #bg i.bannerLight{background:radial-gradient(ellipse at 50% 30%,var(--a),var(--b))}
+  #stage.framed{mask-image:linear-gradient(#000 calc(var(--bottom) - 48px),transparent calc(var(--bottom) + 44px))}
   .bannerView #bg::after{background:linear-gradient(to top,#09090b 0%,#09090beb calc(var(--tile) + 100px),transparent calc(var(--tile) + 220px)),linear-gradient(to bottom,#04151955,transparent 16%)!important}
 }
 @media(max-width:1020px) and (min-aspect-ratio:4/5),(orientation:landscape) and (max-height:520px){

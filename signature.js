@@ -12,7 +12,6 @@
   let airborne = [], drift = 0
   try { paused ||= localStorage.getItem(key) === 'still' } catch {}
   label(mark, t('Změnit jméno', 'Change name'))
-  const web = '<svg aria-hidden="true" viewBox="0 0 100 94"><path d="M3 79Q10 37 2 3Q40 13 96 4M2 3L77 50M2 3L39 75M2 3L22 78M2 3L87 29M9 29Q15 25 19 34Q18 19 27 19Q22 12 32 9M9 48Q15 42 21 51Q20 36 29 47Q28 29 44 29Q40 17 53 18Q51 11 67 8M6 67Q14 61 19 69Q20 51 35 65Q37 43 62 41Q57 28 74 25Q73 9 94 5"/><g><path d="M74 25v45M68 69l4 4-5 2m4 0-3 5m12-11-4 4 5 2m-4 0 3 5"/><ellipse cx="74" cy="74" rx="2.7" ry="3.7" fill="currentColor"/></g></svg>'
   // Measure the actual typeface. Czech and English have different widths, as do the two handles.
   const ruler = document.createElement('span')
   ruler.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1;letter-spacing:-.043em;pointer-events:none'
@@ -67,7 +66,7 @@
         if(!end.width||!start.width||alias&&i)continue
         const dx=start.left-end.left+(start.width-end.width)/2
         const dy=start.top-end.top+(start.height-end.height)/2
-        airborne.push(el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'}, {transform:'none'}],{duration:680,easing:'cubic-bezier(.18,.8,.21,1)'}))
+        airborne.push(el.animate([{filter:'blur(5px)',transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'}, {filter:'blur(0px)',transform:'none'}],{duration:680,easing:'cubic-bezier(.18,.8,.21,1)'}))
       }
     }
   }
@@ -80,7 +79,7 @@
     title.classList.toggle('ghost',ruins)
     title.classList.toggle('frozen',paused)
     intro.dataset.secret=alias?next:secret
-    const glyphs=Array.from(next,(letter,i)=>{
+    const glyphs=Array.from(ruins?"ExtermiT":next,(letter,i)=>{
       const el=document.createElement('i')
       el.textContent=letter
       if(ruins){
@@ -90,12 +89,10 @@
       return el
     })
     given.replaceChildren(...glyphs)
-    if(ruins)for(const edge of ['Left','Right'])given.insertAdjacentHTML('beforeend',web.replace('<svg ','<svg class="web web'+edge+'" '))
     wordmark.dataset.secret=intro.dataset.secret
     small.textContent=alias?next:next+' '+surname
     if(ruins){
       small.replaceChildren(...glyphs.map(g=>g.cloneNode(true)))
-      small.insertAdjacentHTML('beforeend',web)
     }
     const moving=animate&&!reduced.matches
     fit(moving && visible)
@@ -110,15 +107,15 @@
       // The compact wordmark stays within its slot, even in a two-line phone header.
       const compact=['translateY(.26em)','rotateX(-72deg)','scale(.92)','translateY(-.22em)']
       airborne.push(small.animate([
-        {opacity:.15,transform:compact[variant]},
-        {opacity:1,transform:'none'}
+        {opacity:.15,filter:"blur(.12em)",transform:compact[variant]},
+        {opacity:1,filter:"blur(0px)",transform:'none'}
       ],{duration:ruins?800:430,easing:'cubic-bezier(.16,.76,.19,1)'}))
       if(!visible){schedule();return}
       glyphs.forEach((g,i)=>{
         const offset=variant===1?Math.abs(glyphs.length/2-i):variant===2?glyphs.length-i:i
         airborne.push(g.animate([
-          {opacity:0,transform:ruins?'translateY(-.4em) rotate(-17deg)':effects[variant]},
-          {opacity:1,transform:getComputedStyle(g).transform}
+          {opacity:0,filter:"blur(.085em)",transform:ruins?'translateY(-.4em) rotate(-17deg)':effects[variant]},
+          {opacity:1,filter:"blur(0px)",transform:getComputedStyle(g).transform}
         ],{delay:offset*32,duration:ruins?980:555,fill:'backwards',easing:ruins?'cubic-bezier(.13,.96,.32,1.24)':'cubic-bezier(.16,.76,.19,1)'}))
       })
       if(alias)airborne.push(mark.animate([{rotate:'0deg'},{rotate:ruins?'-24deg':'360deg'}],{duration:1100,easing:'cubic-bezier(.2,.8,.18,1)'}))
@@ -141,10 +138,7 @@
     title.classList.toggle('frozen',paused)
     toggle.innerHTML=paused?play:pause
     label(toggle,paused?t('Rozpohybovat jméno','Animate name'):t('Pozastavit jméno','Pause name'))
-    for(const a of title.getAnimations({subtree:true})){
-      if(paused && a.effect.target.closest('.web'))a.pause()
-      else if(!paused && a.playState==='paused')a.play()
-    }
+    wordmark.classList.toggle('frozen',paused)
     schedule()
   }
   toggle.onclick=()=>{

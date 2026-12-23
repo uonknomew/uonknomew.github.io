@@ -152,7 +152,6 @@ header.atIntro .brandName[data-secret=uonknomew],[data-theme=dark] .brandName[da
 .brandName[data-secret=extermit]{color:#774625}
 header.atIntro .brandName[data-secret=extermit],[data-theme=dark] .brandName[data-secret=extermit]{color:#e6c6a0}
 .brandName i{display:inline-block;font:800 1.05em Georgia,serif;letter-spacing:.015em;transform:translateY(var(--fall)) rotate(var(--angle))}
-.brandName svg{position:absolute;width:1.4em;height:auto;left:100%;top:-.28em;stroke-width:1.65;opacity:.85}
 :root:not([data-theme=dark]) .brand img{filter:brightness(.7)}
 .job{font-size:13px;font-weight:440;margin-right:auto;color:var(--grey)}
 #language{font-size:12px;border:0;padding:8px 0;color:var(--grey)}
@@ -214,9 +213,9 @@ header.atIntro .brandName[data-secret=extermit],[data-theme=dark] .brandName[dat
 .slideControl{display:flex;gap:9px;justify-content:center;padding:18px}
 .slideControl button{background:var(--paper);color:var(--ink)}
 .slideControl button:hover{background:var(--paper);opacity:.8}
-@keyframes gather{from{opacity:0;transform:translate(var(--from,0),12%) scale(.91)}to{opacity:1;transform:none}}
+@keyframes gather{from{filter:blur(4px);opacity:0;transform:translate(var(--from,0),12%) scale(.91)}to{opacity:1;transform:none}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes rise{from{filter:blur(4px);opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
 [data-reveal=rise] .present .headline{animation:rise .75s cubic-bezier(.18,.79,.22,1) both}
 .bouquet button:first-child img{--from:-37%}
 .bouquet button:last-child img{--from:37%}
@@ -370,8 +369,8 @@ header.atIntro nav a:hover:not(#contactLink){opacity:.75}
  [data-reveal=rise] .emblem>img:first-child{animation:markIn 1s cubic-bezier(.19,.85,.25,1)}
  [data-reveal=rise] .introRow{animation:nameIn .8s .08s cubic-bezier(.19,.85,.25,1) both}
 }
-@keyframes nameIn{from{transform:translateY(26px);opacity:.28}to{transform:none;opacity:1}}
-@keyframes markIn{from{transform:perspective(640px) rotateY(-46deg) rotate(-10deg) scale(.8);opacity:.35}to{transform:none;opacity:1}}
+@keyframes nameIn{from{filter:blur(4px);transform:translateY(26px);opacity:.28}to{transform:none;opacity:1}}
+@keyframes markIn{from{filter:blur(4px);transform:perspective(640px) rotateY(-46deg) rotate(-10deg) scale(.8);opacity:.35}to{transform:none;opacity:1}}
 /* Public software */
 #matcha{color:#172b1d;background:radial-gradient(ellipse at 70% 58%,#b4d578,#d7efab 60%,#dff1bd);overflow:clip}
 .modsLayout{display:grid;grid-template-columns:47% 53%;align-items:center;padding-block:clamp(72px,9vw,162px)}
@@ -627,8 +626,8 @@ header.atIntro #alphaLink{color:#7de9d9}
  .skills article:nth-child(3) h2{animation-delay:130ms!important}
  .skills article:nth-child(4) h2{animation-delay:195ms!important}
 }
-@keyframes compose{from{clip-path:inset(5% 8% round 36px);transform:translateY(12px)}to{clip-path:inset(0 round 0);transform:none}}
-@keyframes unfold{from{transform:translateY(12px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes compose{from{filter:blur(4px);clip-path:inset(5% 8% round 36px);transform:translateY(12px)}to{clip-path:inset(0 round 0);transform:none}}
+@keyframes unfold{from{filter:blur(4px);transform:translateY(12px);opacity:.2}to{transform:none;opacity:1}}
 @media(max-width:850px){
  .workProof{grid-template-columns:1fr;gap:20px;padding-block:40px;max-width:620px}
  .skillStage{aspect-ratio:1.42}
@@ -645,12 +644,9 @@ header.atIntro #alphaLink{color:#7de9d9}
 #given>i{display:inline-block;font-style:normal;transform-origin:center 85%}
 #signature.live #family{transition:opacity .28s}
 #signature.live.alias #family{opacity:0;pointer-events:none;transition:none}
-#signature.live.ghost #given>i{font-family:Georgia,serif;font-weight:800;color:transparent;background:linear-gradient(170deg,#ffecd0,#a18265 69%,#443025);background-clip:text;-webkit-background-clip:text;text-shadow:0 .018em .02em #c1985d33;transform:translateY(var(--fall)) rotate(var(--angle));clip-path:polygon(0 0,100% 0,100% 42%,66% 49%,82% 55%,56% 73%,88% 55%,75% 49%,100% 44%,100% 100%,0 100%)}
+#signature.live.ghost #given>i{font-family:Georgia,serif;font-weight:800;color:transparent;background:linear-gradient(170deg,#ffecd0,#a18265 69%,#443025);background-clip:text;-webkit-background-clip:text;text-shadow:0 .018em .02em #c1985d33;transform:translateY(var(--fall)) rotate(var(--angle))}
+#signature.live.ghost #given>i:not(:first-child,:last-child){clip-path:polygon(0 0,100% 0,100% 42%,66% 49%,82% 55%,56% 73%,88% 55%,75% 49%,100% 44%,100% 100%,0 100%)}
 #signature.live.ghost #given{letter-spacing:.022em;filter:drop-shadow(0 .012em .06em #ffae5230)}
-#signature .web{position:absolute;height:auto;pointer-events:none;width:1em;stroke:#e5ded4;stroke-width:.73;opacity:.72}
-.webLeft{left:.05em;top:.15em}
-.webRight{right:-.02em;top:.08em;transform:scaleX(-1) rotate(12deg)}
-.web g{transform-origin:74px 30px}
 #intro{position:relative;isolation:isolate}
 #intro:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 34% 50%,#162b41,transparent 73%)}
 #intro[data-secret=uonknomew]:before,#intro[data-secret=extermit]:before{opacity:1}
@@ -662,14 +658,11 @@ header.atIntro #alphaLink{color:#7de9d9}
 }
 @media(max-height:520px) and (min-width:520px) and (max-width:700px){#signature.live{height:1.04em}}
 @media(prefers-reduced-motion:no-preference){
- .ghost .web g{animation:swing 3.2s ease-in-out infinite alternate}
  #intro[data-secret=stutter] #given{animation:offset .46s steps(3) 3}
  #intro[data-secret=stutter] .emblem>img:first-child{animation:skipFrame 1.4s steps(3)}
  @keyframes skipFrame{0%,100%{transform:none}18%{transform:skewX(-11deg) translateX(.025em)}28%{transform:skewX(20deg) translateX(-.03em)}48%{transform:none}66%{transform:skewX(10deg) translateX(.025em)}80%{transform:skewX(-22deg)}}
  #intro[data-secret=stutter] #signature.frozen :is(#given,.emblem>img:first-child){animation:none}
 }
-@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
 @keyframes offset{0%,100%{text-shadow:-.025em 0 #f43c41,.025em 0 #3ae5ff}50%{text-shadow:.012em .01em #f43c41,-.012em -.01em #3ae5ff}}
-#signature.frozen .web g{animation-play-state:paused}
 .outro>a.encore svg{filter:drop-shadow(2px 0 #28dded) drop-shadow(-2px 0 #ff465b)}
 #intro[data-secret=stutter] .emblem{filter:drop-shadow(.023em 0 #3ae5ff) drop-shadow(-.023em 0 #f43c41)}

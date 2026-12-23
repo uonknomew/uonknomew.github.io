@@ -67,6 +67,13 @@ function gallery(title,choices,initial,draw){
   note.replaceChildren()
   for(const button of options.children)button.setAttribute('aria-pressed',button.value===value)
   draw(value,display,note)
+  if(display.dataset.view && !quiet){
+   display.getAnimations().forEach(a=>a.cancel())
+   display.animate([
+    {opacity:.25,filter:'blur(5px)',transform:'translateY(12px) scale(.99)'},
+    {opacity:1,filter:'blur(0px)',transform:'none'}
+   ],{duration:380,easing:'cubic-bezier(.16,.76,.19,1)'})
+  }
   display.dataset.view=value
  }
  for(const [value,text] of choices){
@@ -857,7 +864,9 @@ function selectMod(i){
  for(const b of slots.children)b.setAttribute('aria-pressed',String(b===slots.children[i]))
  $('#modLink').href='https://github.com/uonknomew/matcha-fabric/tree/main/matcha-'+id
  $('#modLink').innerHTML=title+out
+ const changed=$('#modNote').textContent
  $('#modNote').textContent=note
+ if(changed && changed!==note && !quiet && state.reveal!=='still') enterSection($('.modDetail'),0,10)
  previewMod(i)
 }
 function chooseFromSlots(i){
@@ -918,6 +927,25 @@ const copy={
  solstice:t('Vánoční kampaň Inca Botanica','A holiday campaign for Inca Botanica')
 }
 const hasMotion=!quiet&&state.reveal!=='still'
+// Reveal each group once, leaving a focused control immediately readable.
+function enterSection(node,delay=0,distance=22){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||node.matches(':focus-within'))return
+ node.animate([
+  {opacity:.18,translate:'0px '+distance+'px',filter:'blur(3px)'},
+  {opacity:1,translate:'0px 0px',filter:'blur(0px)'}
+ ],{duration:distance===22?540:300,delay,fill:'backwards',easing:'cubic-bezier(.16,.76,.19,1)'})
+}
+if(hasMotion){
+ const enter=new IntersectionObserver(entries=>{
+  let step=0
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue
+   enter.unobserve(entry.target)
+   enterSection(entry.target,Math.min(4,step++)*45)
+  }
+ })
+ document.querySelectorAll('#shortTitle,.shortGrid>button,#videoTitle,.videos>a,.modIntro,.gameStage,#appsTitle,#apps .mac,.appList>*,#contact h2,#contact .direct,#share').forEach(n=>enter.observe(n))
+}
 const players=[],stages=[]
 // Give each composition its own entrance, even if its heading appeared earlier.
 const arrival=new IntersectionObserver(entries=>{

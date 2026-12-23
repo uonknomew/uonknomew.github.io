@@ -15,7 +15,6 @@ export function wordmark(t) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'folio-signature'
   const effects = ['translateY(.26em)', 'rotateX(-72deg)', 'scale(.92)', 'translateY(-.22em)']
-  const web = '<svg aria-hidden="true" viewBox="0 0 100 94"><path d="M3 79Q10 37 2 3Q40 13 96 4M2 3L77 50M2 3L39 75M2 3L22 78M2 3L87 29M9 29Q15 25 19 34Q18 19 27 19Q22 12 32 9M9 48Q15 42 21 51Q20 36 29 47Q28 29 44 29Q40 17 53 18Q51 11 67 8M6 67Q14 61 19 69Q20 51 35 65Q37 43 62 41Q57 28 74 25Q73 9 94 5"/><g><path d="M74 25v45M68 69l4 4-5 2m4 0-3 5m12-11-4 4 5 2m-4 0 3 5"/><ellipse cx="74" cy="74" rx="2.7" ry="3.7" fill="currentColor"/></g></svg>'
   let active = short, visits = 0, style = 0, paused = false, timer, animation
   function schedule() {
     clearTimeout(timer)
@@ -28,20 +27,19 @@ export function wordmark(t) {
     slot.dataset.secret = alias ? next : secret
     name.textContent = alias ? next : next + ' Brabec'
     if (next === 'extermit') {
-      name.replaceChildren(...Array.from(next, (letter, i) => {
+      name.replaceChildren(...Array.from('ExtermiT', (letter, i) => {
         const el = document.createElement('i')
         el.textContent = letter
         el.style.setProperty('--angle', [-7,6,-3,10,-8,5,-12,8][i] + 'deg')
         el.style.setProperty('--fall', [.04,-.01,.07,-.04,.025,.08,-.02,.12][i] + 'em')
         return el
       }))
-      name.insertAdjacentHTML('beforeend', web)
     }
     animation?.cancel()
     if (!paused && name.animate) {
       animation = name.animate([
-        { opacity: .15, transform: effects[style++ % effects.length] },
-        { opacity: 1, transform: 'none' }
+        { opacity: .15, filter:"blur(.12em)", transform: effects[style++ % effects.length] },
+        { opacity: 1, filter:"blur(0px)", transform: 'none' }
       ], { duration: next === 'extermit' ? 800 : 430, easing: 'cubic-bezier(.16,.76,.19,1)' })
     }
     schedule()
