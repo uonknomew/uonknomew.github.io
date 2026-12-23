@@ -502,7 +502,7 @@ const state={
  "credit": true,
  "notes": true,
  "words": "hello",
- "included": ["peak", "winter", "aqua", "solstice", "langos", "adele", "soup", "Wduf4I4ZcaQ", "AaTNxyxXPhg", "rtrBymCGBMI", "mikulas", "aguaje", "jungle", "sale", "smile", "des06", "des05", "mac"]
+ "included": ["peak", "winter", "aqua", "solstice", "langos", "adele", "soup", "Wduf4I4ZcaQ", "AaTNxyxXPhg", "rtrBymCGBMI", "aguaje", "jungle", "sale", "smile", "des06", "des05", "mac"]
 }
 const chosen=new Set(state.included)
 const enabled=id=>!chosen||chosen.has(id)

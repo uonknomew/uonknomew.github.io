@@ -129,7 +129,7 @@ function grain(bamboo) {
 
 function shell(group, map, jar, H, mask) {
   const enamel = new T.MeshPhysicalMaterial({
-    map, roughness: .31, clearcoat: jar ? .72 : 1, clearcoatRoughness: jar ? .11 : .04
+    map, roughness: jar ? .42 : .31, clearcoat: jar ? .34 : 1, clearcoatRoughness: jar ? .23 : .04
   })
   const base = finish(jar ? 0xd4d3d0 : 0xbfc4c9, .37, jar ? .14 : .89)
   const foot = jar
@@ -138,11 +138,26 @@ function shell(group, map, jar, H, mask) {
   turn(group,'Recessed base',base,foot)
   const wrap = jar
     ? [[49,.35],[50.2,.75],[51.4,1.5],[53.2,3.4],[54.8,6],[55.95,9.2],[56.6,12.8],[56.8,17],
-       [56.8,19.7],[56.79,20.23],[56.67,20.45],[56.58,20.6],[56.69,20.74],[56.89,20.97],
-       [56.86,21.13],[56.8,21.49],[56.8,24],[56.8,80.8],[56.73,81.1],[56.6,81.25]]
+       [56.8,24],[56.8,53],[56.8,71],[56.8,76.4],[56.8,79.8],[56.8,80.8],[56.73,81.1],[56.6,81.25]]
     : [[28.3,.45],[28.9,1.1],[29.6,2.3],[31,4.4],[32.6,6.7],[34,8.9],[34.95,11.2],[35.4,13.8],
        [35.5,16.5],[35.5,H-49.4],[35.42,H-49.24],[35.2,H-49.06]]
-  turn(group,'Glazed print',enamel,wrap,192)
+  const print=turn(group,'Glazed print',enamel,wrap,192)
+  if(jar) {
+    // Occlusion under the rolled lip and between the two jars is fixed
+    // relative to the print. It should not follow the camera highlights.
+    const pos=print.geometry.attributes.position
+    const colors=new Float32Array(pos.count*3)
+    const side=map.name==='autumn'?1:-1
+    for(let i=0;i<pos.count;i++) {
+      const x=pos.getX(i)*side, y=pos.getY(i)
+      const lip=.43*Math.exp(-Math.max(0,81-y)/2.45)
+      const foot=.34*Math.exp(-y/6)
+      const inward=.23*smooth((x-29)/28)
+      colors.fill((1-lip-foot)*(1-inward),i*3,i*3+3)
+    }
+    print.geometry.setAttribute('color',new T.BufferAttribute(colors,3))
+    enamel.vertexColors=true
+  }
   turn(group,'Edge under seal',base,jar
     ? [[56.6,81.25],[56.1,81.4],[54,81.4]]
     : [[35.2,H-49.06],[34.8,H-48.98],[33,H-48.98]])
@@ -155,7 +170,7 @@ async function whim(group, map, mask, brush, color, pause) {
   turn(group,'Seal',finish(0x161617,.71),[[54,80.8],[56.15,80.9],[56.3,81.3],[56.3,82.6],[54,82.8]])
   if(pause) await pause()
   const top = new T.MeshPhysicalMaterial({
-    color, roughness: .47, metalness: .98, anisotropy: .84, anisotropyRotation: Math.PI/2,
+    color, roughness: .55, metalness: .83, anisotropy: .62, anisotropyRotation: Math.PI/2,
     roughnessMap: brush, bumpMap: brush, bumpScale: .00006
   })
   turn(group,'Radially brushed lid',top,[
@@ -263,11 +278,27 @@ export async function drinkware(src,pause) {
   const bottles = src === 'steel', scale = bottles ? .00905 : .0106
   const h = (bottles ? 231.5 : 106.82)*scale
   const mask = load('brand'), surface = grain(bottles)
+  // Contact follows the actual foot of each vessel, not the group centre.
+  // Single-sided so the bases stay clean when inspected from underneath.
+  const pad=document.createElement('canvas')
+  pad.width=pad.height=256
+  const ctx=pad.getContext('2d'), falloff=ctx.createRadialGradient(128,128,0,128,128,128)
+  for(const [k,v] of [[0,.76],[.46,.65],[.54,.4],[.64,.15],[.8,.048],[1,0]])
+    falloff.addColorStop(k,'rgba(0,0,0,'+v+')')
+  ctx.fillStyle=falloff
+  ctx.fillRect(0,0,256,256)
+  const contact=new T.MeshBasicMaterial({map:new T.CanvasTexture(pad),transparent:true,depthWrite:false})
+  const size=bottles?107:183
+  const plane=new T.PlaneGeometry(size,size)
   for (const side of [-1,1]) {
     if(pause) await pause()
     const one = new T.Group(), left = side < 0
     if (bottles) steel(one,load(left ? 'geo' : 'season'),mask,surface,left ? 231 : 192,left ? 0x22708f : 0x97393b)
-    else await whim(one,load(left ? 'autumn' : 'tropical'),mask,surface,left ? 0xbf7f42 : 0x51775a,pause)
+    else await whim(one,load(left ? 'autumn' : 'tropical'),mask,surface,left ? 0xbf8656 : 0x668867,pause)
+    const shadow=new T.Mesh(plane,contact)
+    shadow.rotation.x=-Math.PI/2
+    shadow.position.y=-.12
+    one.add(shadow)
     one.scale.setScalar(scale)
     one.position.set(side*(bottles ? .43 : .68),-h/2,side*.073)
     one.rotation.y = bottles ? -.61 : side*.04

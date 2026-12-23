@@ -85,14 +85,15 @@ async function build(it, pause){
   }
   if(it.src==='inca') return spinner(it).then(o=>{o.position.y=-o.userData.h/2;return o})
   if(it.kind==='model') return it.src==='peak'?peak():drinkware(it.src,pause)
-  const feed=display(()=>calm,paintControls,kick)
-  const o=it.kind==='phone'||it.kind==='card' ? await phone(feed.material,it.ar || 9/16,pause) : await laptop(feed.material,it.ar,it.go || it.client,pause)
+  const feed=display(()=>calm,paintControls,kick,clips,map=>R.initTexture(map))
+  const o=it.kind==='phone'||it.kind==='card' ? await phone(feed.material,it.ar || 9/16,pause,kick) : await laptop(feed.material,it.ar,it.go || it.client,pause,kick)
   o.userData.feed=feed
   Object.defineProperty(o.userData,'video',{get:()=>feed.video})
   if(!pause) feed.select(it)
   return o
 }
 
+let closeUp=false, baseY=0, focusShift=0
 let cur=-1, obj=null, job=0, rx=0, ry=0, zoom=1, zt=1, drag=null, inn=null
 const layers = document.querySelectorAll('#bg i'); let layer = 0
 // The tour visits the highlights once. Arrows always step through the full collection.
@@ -221,7 +222,7 @@ for (const [g, label] of GROUPS) { const d = document.createElement('div'), s = 
   ITEMS.forEach((it, i) => { if (it.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.name[L] + ', ' + it.client); b.dataset.name = it.name[L]; if (it.kind === 'model') b.className = 'cut'
     b.style.backgroundImage = `url(tiles/${it.id}.webp)`; b.onclick = () => pick(i); tiles[i] = b; d.append(b) }); $('#roster').append(d) }
 function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .93 : .9) / w, innerHeight * (pt ? .27 : .5)) + 'px' }
-function pick(i, quiet) {
+function pick(i, quiet, velocity=0) {
 
   if(!quiet) stopTour()
   i=wrap(i,ITEMS.length)
@@ -230,8 +231,11 @@ function pick(i, quiet) {
   const reuse=it.kind==='phone' && old?.kind==='phone' && obj?.userData.feed
   let direction=i>cur?1:-1
   if(reuse && Math.abs(i-cur)===clips.length-1) direction*=-1
+  if(wheel && !wheel.done){clearTimeout(wheel.timer);wheel=null}
   if($('#film').open) $('#film').close()
   cur=i
+  closeUp=it.kind==='wide'
+  root.classList.toggle('bannerView',closeUp)
   root.classList.toggle('space',!!it.me)
   root.classList.toggle('demoing',it.kind==='app')
   root.classList.toggle('shorts',it.kind==='phone')
@@ -269,12 +273,13 @@ function pick(i, quiet) {
     })
   }
   if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{obj?.userData.replay?.(); kick()})
+  if (it.kind==='wide') add('button',t('Zvětšit','Expand'),'expand',b=>b.onclick=expandBanner)
   if (it.yt) add('button', t('Pustit celé video', 'Watch the whole video'), '', b => b.onclick = () => film(it))
-  if (it.href) add('a', it.go + ' ↗', it.sound ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
+  if (it.href) add('a', it.go + ' ↗', it.sound || it.kind==='wide' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
   if (it.me) add('button', t('Napište mi', 'Say hello'), '', b => b.onclick = e => { e.stopPropagation(); card(true) })
   if (!quiet) history.replaceState(null, '', '#' + it.id)
   if(reuse) {
-    reuse.select(it,direction)
+    reuse.select(it,direction,velocity)
     paintControls()
     kick()
     return
@@ -344,7 +349,8 @@ function frame(){
   const data=obj?.userData
   if(!data) return
   const {h:height=2,w:width=2,device}=data
-  const top=$('#name').offsetTop + (data.app || ITEMS[cur].me ? 10 : Math.min(.105*h,.11*w))
+  const top=$('#name').offsetTop + (data.app || ITEMS[cur].me ? 10 :
+    device==='phone' ? Math.min(h*.047,w*.084) : Math.min(.105*h,.11*w))
   const bottom=Math.min(transport.getBoundingClientRect().top,compact() || data.app ? $('#info').getBoundingClientRect().top : h)-10
   const available=Math.max(110,bottom-top), mid=(top+bottom)/2
   if(data.app){
@@ -355,14 +361,27 @@ function frame(){
     demo.style.top=(mid-dh/2-7)+'px'
     return
   }
-  const px=Math.min(available/(height+(device==='mac'?.73:ITEMS[cur].src==='whim'?.51:ITEMS[cur].src==='steel'?.32:.19)), w*(portrait()?.92:.69)/(width+.16))
+  const px=Math.min(available/(height+(device==='phone'?.035:device==='mac'?.73:ITEMS[cur].src==='whim'?.51:ITEMS[cur].src==='steel'?.32:.19)), w*(portrait()?.92:.69)/(width+.16))
   cam.position.set(0,0,h/(2*px*Math.tan(cam.fov*Math.PI/360)))
+  baseY=h/2-mid
+  focusShift=0
+  if(closeUp){
+    // Size the actual print plane, allowing for the position of the hinge.
+    // Head-on the lid sits .57 behind the origin and its centre .19 above.
+    const screenWidth=px*3.05*cam.position.z/(cam.position.z+.57)
+    const span=Math.min(w*(compact()?.889:.80),available*(ITEMS[cur].ar<3 ? 1.74 : 1.92))
+    zt=Math.max(1,span/screenWidth)
+    // Keep the entire top bezel just under the header. Blend back to
+    // the centre of the model when the visitor pulls out to rotate.
+    if(zt>1)focusShift=Math.max(0,.419*span+$('#name').offsetTop+7-mid)/(zt-1)
+    canvas.style.setProperty('--bottom',bottom+'px')
+  }
   // Reserve the depth buffer for the model. At distant portrait framing the
   // laptop UI and glass are separated by just hundredths of a millimetre.
   cam.near=ITEMS[cur].me ? .1 : Math.max(.1,cam.position.z-3)
   cam.far=ITEMS[cur].me ? 60 : cam.position.z+4
   cam.lookAt(0,0,0)
-  cam.setViewOffset(w,h,0,h/2-mid,w,h)
+  cam.setViewOffset(w,h,0,baseY-focusShift*Math.max(0,zoom-1),w,h)
   cam.updateMatrixWorld()
   blob.position.y=-height*.5-.025
   blob.scale.set(width*.32, width*.18,1)
@@ -389,9 +408,15 @@ function loop(now){
   turn.rotation.set(sp?0:rx,sp?0:ry-entry*.34,0,'XYZ')
   zoom+=(zt-zoom)*(calm?1:1-Math.exp(-13*dt))
   if(Math.abs(zoom-zt)<.0001)zoom=zt
-  if(cam.zoom!==zoom){dirty=true;cam.zoom=zoom;cam.updateProjectionMatrix()}
+  if(cam.zoom!==zoom){
+    dirty=true
+    cam.zoom=zoom
+    cam.view.offsetY=baseY-focusShift*Math.max(0,zoom-1)
+    cam.updateProjectionMatrix()
+  }
   blob.visible=!sp&&!ITEMS[cur].me && Math.abs(rx)<.38
   blob.material.opacity=Math.max(0,.5-Math.abs(rx)*1.3)*(1-entry)
+  data.pose?.(rx,turn.rotation.y)
   data.update?.(now,calm)
   const sliding=data.feed?.update(now)
   // Browser movies run at their own cadence. Only redraw when there is a
@@ -404,9 +429,23 @@ function loop(now){
 // A vertical gesture on the screen changes clips. The bezel, stand and space
 // around them are always available for tilting the entire device.
 const clips=ITEMS.filter(it=>it.kind==='phone'), hinted=new Set()
-function stepClip(dir){
+function stepClip(dir,velocity=0){
   const n=clips.indexOf(ITEMS[cur])
-  if(n>=0) pick(ITEMS.indexOf(clips[wrap(n+dir,clips.length)]))
+  if(n>=0) pick(ITEMS.indexOf(clips[wrap(n+dir,clips.length)]),false,velocity)
+}
+// Project both ends of the screen through the live camera. A 40 px drag
+// moves the picture 40 px even when the phone is tilted or zoomed.
+function screenHeight(){
+  const mesh=obj.userData.face
+  const y=k=>new T.Vector3(0,k*mesh.geometry.parameters.height,0)
+    .applyMatrix4(mesh.matrixWorld).project(cam).y
+  return Math.max(50,Math.abs(y(.5)-y(-.5))*innerHeight/2)
+}
+function releaseClip(amount,speed){
+  const destination=amount+speed*140
+  if(Math.abs(amount)>.51 || (Math.abs(destination)>.28 && destination*amount>0))
+    stepClip(Math.sign(amount),speed)
+  else obj.userData.feed.settle(speed)
 }
 const ray=new T.Raycaster()
 function onScreen(e) {
@@ -415,6 +454,14 @@ function onScreen(e) {
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
   return ray.intersectObject(mesh,false).length>0
 }
+// On rotation, pull back to show the keyboard and lid. Keep manual zoom
+// independent so a pinch or a resize doesn't undo the visitor's choice.
+function leaveCloseUp(pullBack=false){
+  if(!closeUp)return
+  closeUp=false
+  if(pullBack)zt=1
+  root.classList.remove('bannerView')
+}
 const pts=new Map()
 let pinch=0
 const clampZ=z=>Math.max(.7,Math.min(3.4,z))
@@ -422,11 +469,15 @@ canvas.addEventListener('pointerdown', e=>{
   if(e.button || !obj || ITEMS[cur].me || obj.userData.app)return
   canvas.setPointerCapture(e.pointerId)
   pts.set(e.pointerId,e)
-  drag={x:e.clientX,y:e.clientY,a:rx,b:ry,screen:onScreen(e),mode:'tap',id:cur}
+  if(wheel){clearTimeout(wheel.timer);wheel=null;obj.userData.feed?.settle()}
+  if(drag?.mode==='swipe' || drag?.held) obj.userData.feed.settle()
+  drag={x:e.clientX,y:e.clientY,a:rx,b:ry,screen:onScreen(e),last:e.clientY,time:e.timeStamp,speed:0,mode:'tap',id:cur}
+  if(pts.size===1 && drag.screen && ITEMS[cur].kind==='phone') drag.held=obj.userData.feed.hold()
   $('#hint').classList.remove('on')
   card(false)
   if(pts.size>1) {
     const [a,b]=pts.values()
+    leaveCloseUp()
     pinch=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))/zt
     drag.mode='pinch'
   }
@@ -444,11 +495,25 @@ canvas.addEventListener('pointermove',e=>{
     return
   }
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-  if(drag.mode==='tap' && Math.hypot(dx,dy)>6){
+  if(drag.mode==='tap' && Math.hypot(dx,dy)>3){
     drag.mode=drag.screen && ITEMS[cur].kind==='phone' && Math.abs(dy)>Math.abs(dx)*1.25?'swipe':'rotate'
+    if(drag.mode==='swipe'){
+      drag.height=screenHeight()
+      drag.start=obj.userData.feed.offset
+    }else if(drag.held) obj.userData.feed.settle()
     canvas.classList.add('drag')
   }
+  if(drag.mode==='swipe'){
+    const dt=Math.max(1,e.timeStamp-drag.time)
+    const v=(drag.last-e.clientY)/drag.height/dt
+    drag.speed+=(v-drag.speed)*(1-Math.exp(-dt/24))
+    drag.last=e.clientY
+    drag.time=e.timeStamp
+    drag.amount=drag.start-dy/drag.height
+    obj.userData.feed.scrub(drag.amount)
+  }
   if(drag.mode==='rotate'){
+    leaveCloseUp(true)
     const k=4.2/Math.min(innerWidth,innerHeight,900)/Math.sqrt(zoom)
     ry=drag.b+dx*k
     rx=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.a+dy*k))
@@ -462,34 +527,64 @@ function release(e) {
   drag=null
   canvas.classList.remove('drag')
   kick()
-  if(e.type!=='pointerup'||d.id!==cur)return
-  const dy=e.clientY-d.y
-  if(d.mode==='swipe'&&Math.abs(dy)>32)stepClip(dy<0?1:-1)
+  if(d.id!==cur)return
+  if(d.held && d.mode==='tap'){obj.userData.feed.settle();return}
+  if(e.type!=='pointerup'){
+    if(d.mode==='swipe') obj.userData.feed.settle()
+    return
+  }
+  if(d.mode==='swipe'){
+    const speed=Math.abs(e.clientY-d.y)<10 ? 0 : d.speed*Math.exp(-Math.max(0,e.timeStamp-d.time-14)/42)
+    releaseClip(d.amount,speed)
+  }
   if(d.mode==='tap'&&d.screen) {
-    if(ITEMS[cur].yt) film(ITEMS[cur])
+    if(ITEMS[cur].kind==='wide')expandBanner()
+    else if(ITEMS[cur].yt) film(ITEMS[cur])
     else if(obj?.userData.device==='phone')watch()
   }
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release)
-let wheelEnd=0,wheelTravel=0,scrolled=false
+let wheel=null
 canvas.addEventListener('wheel',e=>{
   if(!obj||ITEMS[cur].me||obj.userData.app)return
   e.preventDefault()
   stopTour()
-  const now=performance.now()
+  if(drag || !e.deltaY)return
   if(!e.ctrlKey && ITEMS[cur].kind==='phone' && onScreen(e)){
-    if(now-wheelEnd>180){wheelTravel=0;scrolled=false}
-    wheelEnd=now
-    wheelTravel+=e.deltaY*(e.deltaMode===1?16:1)
-    if(!scrolled && Math.abs(wheelTravel)>28){scrolled=true;stepClip(Math.sign(wheelTravel))}
+    const now=e.timeStamp, feed=obj.userData.feed
+    const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+    // Keep a trackpad's momentum tail on the same page. Reversals and
+    // fresh impulses can grab the screen again before settling completes.
+    if(!wheel || wheel.feed!==feed || now-wheel.time>105 ||
+       (wheel.done && (px*wheel.last<0 || (Math.abs(px)>24 && Math.abs(px)>Math.abs(wheel.last)*2)))){
+      clearTimeout(wheel?.timer)
+      wheel={feed,time:now,offset:feed.offset,height:screenHeight(),speed:0}
+    }
+    const w=wheel, dt=Math.max(8,now-w.time || 16)
+    w.time=now
+    w.last=px
+    if(w.done)return
+    w.offset+=px/w.height
+    w.speed=.5*w.speed+.5*px/w.height/dt
+    feed.scrub(w.offset)
+    clearTimeout(w.timer)
+    const commit=()=>{
+      if(w!==wheel || feed!==obj?.userData.feed)return
+      w.done=true
+      releaseClip(w.offset,w.speed)
+    }
+    if(Math.abs(w.offset)>.48 || Math.abs(px)>=90)commit()
+    else w.timer=setTimeout(commit,64)
   } else {
+    leaveCloseUp()
     zt=clampZ(zt*Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)))
     kick()
   }
 },{passive:false})
 canvas.addEventListener('dblclick',e=>{
   if(ITEMS[cur].me||obj?.userData.app)return
-  if(onScreen(e) && (ITEMS[cur].yt||obj?.userData.device==='phone'))return
+  if(onScreen(e) && (ITEMS[cur].kind==='wide'||ITEMS[cur].yt||obj?.userData.device==='phone'))return
+  leaveCloseUp()
   zt=zt>1.2?1:2.2
   kick()
 })
@@ -499,6 +594,7 @@ addEventListener('keydown',e=>{
   if(e.target===canvas&&!ITEMS[cur].me&&['ArrowDown','ArrowUp','+','=','-','Home'].includes(e.key)) {
     e.preventDefault()
     stopTour()
+    leaveCloseUp(e.key.startsWith('Arrow'))
     const step=e.key==='ArrowDown'?1:-1
     if(e.key==='Home'){zt=1;rx=ry=0}
     else if(e.key.startsWith('Arrow')){
@@ -521,6 +617,39 @@ document.addEventListener('click',e=>{if(!e.target.closest('#card'))card(false)}
 
 const dialog=$('#film')
 let watching=null
+const layout=$('#layout')
+function expandBanner(){
+  const item=ITEMS[cur]
+  if(dialog.open || item.kind!=='wide')return
+  stopTour()
+  obj?.userData.video?.pause()
+  dialog.classList.remove('vertical')
+  dialog.classList.add('banner')
+  dialog.setAttribute('aria-label',item.name[L])
+  const alternate=!!(item.tall || item.tallStill)
+  layout.hidden=!alternate
+  function show(mobile){
+    const src='media/'+item.src+(mobile?'-m':'')
+    const aspect=mobile ? item.tall || 2 : item.ar
+    dialog.style.setProperty('--video-aspect',aspect)
+    layout.textContent=mobile ? t('Na počítači','Desktop view') : t('Na telefonu','Phone view')
+    layout.onclick=()=>show(!mobile)
+    const media=document.createElement(item.still?'img':'video')
+    if(item.still){
+      media.alt=item.line[L]
+      media.src=src+'.webp'
+    }else{
+      media.muted=media.defaultMuted=media.playsInline=media.loop=media.controls=true
+      media.poster=src+'.webp'
+      media.src=src+'.mp4?v=full2'
+    }
+    $('#film video')?.pause()
+    $('#film div').replaceChildren(media)
+    if(!item.still)media.play().catch(()=>{})
+  }
+  show(alternate && portrait())
+  dialog.showModal()
+}
 function watch(){
   const v=obj?.userData.video
   if(!v || dialog.open)return
@@ -556,6 +685,12 @@ function film(it){
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 dialog.onclose=()=>{
+  if(dialog.classList.contains('banner')){
+    $('#film video')?.pause()
+    dialog.classList.remove('banner')
+    layout.hidden=true
+    layout.onclick=null
+  }
   $('#film div').replaceChildren()
   if(watching) {
     const {v,muted}=watching

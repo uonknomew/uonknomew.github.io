@@ -24,7 +24,7 @@
   addEventListener('storage', e => { if (e.key === key) restore() })
   function play(name) {
     if (!on || document.hidden) return
-    const sample = sounds[name] ||= new Audio(new URL(name + '.wav', base).href)
+    const sample = sounds[name] ||= new Audio(new URL('chrome-' + name + '.wav', base).href)
     sample.currentTime = 0
     sample.play().catch(() => {})
   }

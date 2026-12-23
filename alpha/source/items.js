@@ -8,8 +8,6 @@ export const ITEMS = [
     line: ['Termonádoby na jídlo s opravdovým potiskem.', 'Food jars with their real printed patterns.'], href: ds, go: 'desistore.cz' },
   { id: 'mineral-steel', g: '3d', kind: 'model', src: 'steel', turn: .0, name: ['Steel', 'Steel'], client: 'DESISTORE', bg: ['#3d8fd1', '#153f78'], ink: '#dcf0ff',
     line: ['Termolahve Mineral Steel pro zimní příspěvky.', 'Mineral Steel bottles, made for the winter posts.'], href: ds, go: 'desistore.cz' },
-  { id: 'mikulas', g: '3d', kind: 'model', src: 'inca', turn: .0, name: ['Mikuláš', 'Mikuláš'], client: 'Inca Botanica', bg: ['#c4552b', '#7c2a12'], ink: '#ffd9b0',
-    line: ['Studie vánoční sady. Ve 3D jsem vytvořil i obaly jednotlivých produktů.', 'A concept for a holiday gift set. I modelled each pack in 3D.'], href: inca, go: 'incabotanica.com' },
   { id: 'vanoce', g: 'banner', kind: 'wide', src: 'solstice', ar: 3840 / 1100, tall: 720 / 934, name: ['Vánoce', 'Christmas'], client: 'Inca Botanica', bg: ['#0e6a5f', '#04302f'], ink: '#ffcf9a',
     line: ['Animovaný vánoční banner. Na mobilu má vlastní rozložení.', 'An animated Christmas banner with its own layout for phones.'], href: inca, go: 'incabotanica.com' },
   { id: 'aguaje', g: 'banner', kind: 'wide', src: 'aguaje', ar: 3840 / 1100, tall: 720 / 956, name: ['Aguaje', 'Aguaje'], client: 'Inca Botanica', bg: ['#f0952e', '#a84a08'], ink: '#fff0d0',
