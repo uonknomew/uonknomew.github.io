@@ -1,0 +1,4 @@
+Interface Sounds 1.0 by Kenney (www.kenney.nl), CC0
+https://creativecommons.org/publicdomain/zero/1.0/
+tap.wav — click_001, quieter mono mix
+pick.wav — select_001, quieter mono mix

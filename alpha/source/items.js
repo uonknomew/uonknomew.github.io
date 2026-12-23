@@ -2,14 +2,14 @@
 const inca = 'https://incabotanica.com', ds = 'https://desistore.cz'
 export const GROUPS = [['3d', ['3D', '3D']], ['banner', ['Bannery', 'Banners']], ['phone', ['Videa', 'Videos']], ['post', ['Příspěvky', 'Posts']], ['film', ['YouTube', 'YouTube']], ['app', ['Aplikace', 'App']], ['me', ['Já', 'Me']]]
 export const ITEMS = [
-  { id: 'mikulas', g: '3d', kind: 'model', src: 'inca', turn: .0, name: ['Mikuláš', 'Mikuláš'], client: 'Inca Botanica', bg: ['#c4552b', '#7c2a12'], ink: '#ffd9b0',
-    line: ['Celou vánoční sadu jsem vymodeloval ve 3D. Otočte si ji.', 'I built the whole holiday set in 3D. Give it a spin.'], href: inca, go: 'incabotanica.com' },
   { id: 'swiss-peak', g: '3d', kind: 'model', src: 'peak', turn: -.42, name: ['Swiss Peak', 'Swiss Peak'], client: 'DESISTORE', bg: ['#17b3a1', '#0a5f58'], ink: '#d4fff6',
     line: ['Taška na notebook, vymodelovaná až po stehy a zuby zipu. Přibližte si ji.', 'A laptop bag, modelled down to the stitches and zipper teeth. Zoom in.'], href: ds, go: 'desistore.cz' },
   { id: 'quokka', g: '3d', kind: 'model', src: 'whim', turn: .0, name: ['Quokka', 'Quokka'], client: 'DESISTORE', bg: ['#e9a23b', '#9a5410'], ink: '#fff1cf',
     line: ['Termonádoby na jídlo s opravdovým potiskem.', 'Food jars with their real printed patterns.'], href: ds, go: 'desistore.cz' },
   { id: 'mineral-steel', g: '3d', kind: 'model', src: 'steel', turn: .0, name: ['Steel', 'Steel'], client: 'DESISTORE', bg: ['#3d8fd1', '#153f78'], ink: '#dcf0ff',
     line: ['Termolahve Mineral Steel pro zimní příspěvky.', 'Mineral Steel bottles, made for the winter posts.'], href: ds, go: 'desistore.cz' },
+  { id: 'mikulas', g: '3d', kind: 'model', src: 'inca', turn: .0, name: ['Mikuláš', 'Mikuláš'], client: 'Inca Botanica', bg: ['#c4552b', '#7c2a12'], ink: '#ffd9b0',
+    line: ['Studie vánoční sady. Ve 3D jsem vytvořil i obaly jednotlivých produktů.', 'A concept for a holiday gift set. I modelled each pack in 3D.'], href: inca, go: 'incabotanica.com' },
   { id: 'vanoce', g: 'banner', kind: 'wide', src: 'solstice', ar: 3840 / 1100, tall: 720 / 934, name: ['Vánoce', 'Christmas'], client: 'Inca Botanica', bg: ['#0e6a5f', '#04302f'], ink: '#ffcf9a',
     line: ['Animovaný vánoční banner. Na mobilu má vlastní rozložení.', 'An animated Christmas banner with its own layout for phones.'], href: inca, go: 'incabotanica.com' },
   { id: 'aguaje', g: 'banner', kind: 'wide', src: 'aguaje', ar: 3840 / 1100, tall: 720 / 956, name: ['Aguaje', 'Aguaje'], client: 'Inca Botanica', bg: ['#f0952e', '#a84a08'], ink: '#fff0d0',

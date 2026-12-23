@@ -565,7 +565,6 @@ for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[
 $('.job').textContent=state.role?t('Animace, 3D a střih videa','Animation, 3D & video editing'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
-$('#alphaLink').textContent='3D'
 $('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
 $('#shortTitle').textContent=t('Videa pro značky','Videos for brands')
@@ -596,42 +595,144 @@ $('#workLink').hidden=!hasWork
 $('#workLink').href='#'+(workTarget||'contact')
 if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):t('Mody','Mods')
 const clipSection=showSocial?'social':showFilms?'video':null
-const workPhrase=t('3D animace','animate products in 3D')
-const filmPhrase=t('stříhám videa','edit videos')
-const gamesPhrase=t('mody do Minecraftu','Minecraft mods')
-const appsPhrase=t('aplikace pro Mac','Mac apps')
 const jump=(id,text)=>id?'<a href="#'+id+'">'+text+'</a>':text
 const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
-$('#heroWork').href='#'+first
 $('#bio').innerHTML=t(
- 'Videa stříhám od dvanácti let.<br>Dnes propojuji '+jump(workTarget,'design a 3D')+', '+jump(clipSection,'střih a motion')+' i '+jump(hasApps?'apps':null,'vývoj aplikací')+'.',
- 'I’ve edited videos since I was twelve.<br>Today I combine '+jump(workTarget,'design and 3D')+', '+jump(clipSection,'editing and motion')+', and '+jump(hasApps?'apps':null,'software development')+'.'
+ 'Od dvanácti '+jump(clipSection,'stříhám videa')+'.<br>Dnes taky '+jump(workTarget,'animuji produkty ve 3D')+' a píšu '+jump(hasApps?'apps':null,'aplikace')+'.',
+ 'I’ve been '+jump(clipSection,'editing videos')+' since I was twelve.<br>Now I also '+jump(workTarget,'animate products in 3D')+' and build '+jump(hasApps?'apps':null,'apps')+'.'
 )
-const proofCopy={
- proofKicker:['Od prvního videa až po reálné projekty','From my first video to real-world projects'],
- processTitle:['Od nápadu k věci, kterou si můžete vyzkoušet.','From an idea to something you can actually try.'],
- processText:['Za více než osm let vlastní tvorby jsem se od střihu dostal ke grafice, 3D animaci, webu a vývoji nástrojů. Baví mě hledat i možnosti, které v původním zadání ještě nebyly.','Over eight years of hands-on creative work have taken me from editing to graphic design, 3D animation, websites and building tools. I enjoy finding possibilities that weren’t in the original brief.'],
- proofClientLabel:['Komerční práce','Commercial work'],
- proofClientTitle:['Inca Botanica a DESISTORE','Inca Botanica and DESISTORE'],
- proofClientText:['Produktové vizuály, kampaně, 3D modelování a interaktivní web. Projekty, které můžete prozkoumat i na skutečných e-shopech.','Product visuals, campaigns, 3D modelling and interactive web experiences. Work you can explore on the actual storefronts.'],
- proofEditLabel:['Střih a zkušenosti s klienty','Editing and client work'],
- proofEditTitle:['Video, které má vlastní rytmus','Video with its own rhythm'],
- proofEditText:['Pracoval jsem i s mezinárodními klienty. Od podkladů přes výběr záběrů a animaci až po finální střih a export.','I’ve also worked with international clients, from raw materials and shot selection to animation, the final edit and export.'],
- proofToolLabel:['Jak pracuji','How I work'],
- proofToolTitle:['Kreativita i technické řešení','Creative and technical problem-solving'],
- proofToolText:['Adobe, Blender a DaVinci Resolve kombinuji s vlastním kódem a AI asistencí. Automatizuji rutinu a víc času věnuji nápadu, detailu a kontrole výsledku.','I combine Adobe tools, Blender and DaVinci Resolve with custom code and AI assistance. I automate repetitive work so I can spend more time on ideas, details and reviewing the result.']
+const enter3D = t('Vstoupit do 3D','Explore in 3D')
+$('#hero3D').href = $('#alphaLink').href
+$('#hero3D span').textContent = enter3D
+label($('#alphaLink'),enter3D)
+$('#process').setAttribute('aria-label',t('Co dělám','What I do'))
+const skills = [
+ {
+  key:'aguaje', title:t('Animace','Motion design'), name:'Aguaje', project:'aguaje',
+  text:t('Pro Inca Botanica jsem rozhýbal listy i kolibříka. Na mobilu jsem celou scénu poskládal znovu.',
+         'I animated the leaves and hummingbird for Inca Botanica, then rebuilt the scene for a phone screen.'),
+  art:'media/work/aguaje', movie:true, pos:'33%',
+  links:[['Inca Botanica','https://incabotanica.com/']]
+ },
+ {
+  key:'peak', title:t('3D modelování','3D modelling'), name:'Swiss Peak', project:'peak',
+  text:t('Tašku pro DESISTORE jsem v Blenderu vymodeloval až po jednotlivé stehy. Otočte si ji a přibližte zip.',
+         'I modelled this bag for DESISTORE in Blender, down to the stitches. Turn it around and zoom in on the zip.'),
+  art:'media/collection/peak-hero',
+  links:[[enter3D,$('#alphaLink').href+'#swiss-peak'],['DESISTORE','https://www.desistore.cz/#ds-vyloha']]
+ },
+ {
+  key:'soup', title:t('Střih videa','Video editing'), name:t('Polévka s sebou','Soup to go'),
+  text:t('V tomhle videu pro DESISTORE provázejí animované rty termonádobu z kuchyně až do parku.',
+         'For DESISTORE I cut a trip from kitchen to park, with a pair of animated lips following the flask.'),
+  art:'media/shorts/soup', movie:true, short:true,
+  links:[[t('Videa pro značky','Brand videos'),'#social'],[t('Vlastní filmy','My films'),'#video']]
+ },
+ {
+  key:'mac', title:t('Aplikace','Apps'), name:'Mac Tweaks',
+  text:t('Když jsem na Macu zkopíroval něco nového, přišel jsem o předchozí text. Tak jsem si napsal vlastní historii schránky.',
+         'Every time I copied something on my Mac, I lost the last thing I’d copied. So I built a clipboard history.'),
+  art:'assets/mac-tweaks',
+  links:[[t('Moje nástroje','My tools'),'#apps'],[t('Napište mi','Get in touch'),'#contact']]
+ }
+].filter(skill=>included(skill.key))
+const stage = $('.skillStage'), menu = $('.skills')
+let selected, visible = false, autoMedia = !quiet
+function playSample(){
+ const video=stage.querySelector('video')
+ if(!video)return
+ if(visible && autoMedia && !modal.open && !document.hidden){
+  if(!video.src)video.src=video.dataset.src
+  video.play().catch(()=>{})
+ }else video.pause()
 }
-for(const [id,copy] of Object.entries(proofCopy))document.getElementById(id).textContent=t(...copy)
-document.querySelector('.proofSamples').setAttribute('aria-label',t('Ukázky práce','Selected work'))
-for(const [id,project] of [['proofPeak','peak'],['proofAguaje','aguaje']]){
- const el=document.getElementById(id)
- el.href='?lang='+t('cs','en')+'&project='+project
+function chooseSkill(skill){
+ if(selected===skill){
+  const open=skill.panel.hidden
+  skill.panel.hidden=!open
+  skill.button.setAttribute('aria-expanded', String(open))
+  return
+ }
+ selected=skill
+ for(const s of skills){
+  const show=s===skill
+  s.button.setAttribute('aria-expanded',String(show))
+  s.panel.hidden=!show
+ }
+ const media=document.createElement('a')
+ media.className='skillArt '+skill.key
+ const project=list.find(([id])=>id===skill.project)
+ media.href=project?'?lang='+t('cs','en')+'&project='+skill.key:skill.short?'?lang='+t('cs','en')+'&short=soup':'#apps'
+ if(project||skill.short)media.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
+  e.preventDefault()
+  if(project)openProject(project)
+  else showShort('soup')
+ }
+ const art=document.createElement(skill.movie?'video':'img')
+ if(skill.movie){
+  art.muted=art.defaultMuted=art.loop=art.playsInline=true
+  art.preload='none'
+  art.poster=skill.art+'.webp'
+  art.dataset.src=skill.art+'.mp4'
+ }else{art.src=skill.art+'.webp';art.alt=''}
+ if(skill.pos)art.style.objectPosition=skill.pos+' center'
+ const caption=document.createElement('span')
+ caption.innerHTML=skill.name+icon('M4 12h16m-7-7 7 7-7 7')
+ media.append(art,caption)
+ stage.querySelector('video')?.pause()
+ stage.replaceChildren(media)
+ if(skill.movie){
+  const toggle=document.createElement('button')
+  toggle.className='sampleToggle'
+  const draw=()=>{
+   toggle.innerHTML=art.paused?play:pause
+   label(toggle,art.paused?t('Přehrát ukázku','Play preview'):t('Pozastavit ukázku','Pause preview'))
+  }
+  toggle.onclick=()=>{autoMedia=art.paused;playSample()}
+  art.onplay=art.onpause=draw
+  draw()
+  stage.append(toggle)
+ }
+ playSample()
 }
-
-for(const [id,csText,enText] of [['proofEditLink','Videa pro značky','Videos for brands'],['proofFilmLink','Vlastní filmy','Personal films'],['proofAppsLink','Vlastní nástroje','My tools'],['proofContactLink','Probrat spolupráci','Talk about working together']]){
- const el=document.getElementById(id)
- el.firstChild.textContent=t(csText,enText)+' '
+for(const skill of skills){
+ const article=document.createElement('article')
+ const head=document.createElement('h2')
+ const b=skill.button=document.createElement('button')
+ b.innerHTML=skill.title+icon('M5 12h14M12 5v14')
+ const panel=skill.panel=document.createElement('div')
+ panel.id='about-'+skill.key
+ b.setAttribute('aria-controls',panel.id)
+ b.onclick=()=>chooseSkill(skill)
+ const text=document.createElement('p')
+ text.textContent=skill.text
+ const links=document.createElement('div')
+ links.className='proofLinks'
+ for(const [title,href] of skill.links){
+  const link=document.createElement('a')
+  link.href=href
+  link.textContent=title
+  if(href.startsWith('https:')){link.target='_blank';link.rel='noopener'}
+  link.insertAdjacentHTML('beforeend',icon(href[0]==='#'?'M12 3v17m-7-7 7 7 7-7':href.startsWith('https:')?'M5 19 19 5M6 5h13v13':'M4 12h16m-7-7 7 7-7 7'))
+  links.append(link)
+ }
+ panel.append(text,links)
+ head.append(b)
+ article.append(head,panel)
+ menu.append(article)
 }
+$('#heroWork').href=skills.length?'#process':'#'+first
+if(skills.length){
+ chooseSkill(skills[0])
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting
+  if(visible)$('#process').classList.add('present')
+  playSample()
+ },{threshold:.12}).observe(stage)
+ document.addEventListener('visibilitychange',playSample)
+ document.addEventListener('viewerchange',playSample)
+}else $('#process').hidden=true
 
 const sections=$('#sections'),menuButton=$('#sectionsButton')
 const destinations=[
@@ -650,7 +751,7 @@ for(const [id,title] of destinations){
 }
 const alpha=document.createElement('a')
 alpha.href=$('#alphaLink').href
-alpha.innerHTML=$('#alphaLink').textContent+arrow
+alpha.innerHTML=enter3D+arrow
 sections.append(alpha)
 function setMenu(open){
  sections.hidden=!open
