@@ -714,6 +714,13 @@ $('#bio').innerHTML=t(
  'Od dvanácti '+jump(clipSection,'stříhám videa')+'.<br>Dnes taky '+jump(workTarget,'animuji produkty ve 3D')+' a píšu '+jump(hasApps?'apps':null,'aplikace')+'.',
  'I’ve been '+jump(clipSection,'editing videos')+' since I was twelve.<br>Now I also '+jump(workTarget,'animate products in 3D')+' and build '+jump(hasApps?'apps':null,'apps')+'.'
 )
+$('#heroLine').textContent=t(
+ 'Střihač videa, motion designér a 3D tvůrce z Příbrami / Prahy. Produktové animace a videa pro sítě pro Inca Botanica, DESISTORE, Hitrádio a Sacred Gallery — otevřený kreativním rolím i freelance spolupráci.',
+ 'Video editor, motion designer and 3D artist based in Příbram / Prague, Czechia. Product animation and social video for Inca Botanica, DESISTORE, Hitrádio and Sacred Gallery — open to creative roles and freelance work.'
+)
+$('#proofClientsLabel').textContent=t('Klienti','Clients')
+$('#proofToolsLabel').textContent=t('Nástroje','Tools')
+$('#proofStrip').setAttribute('aria-label',t('Klienti a nástroje','Clients and tools'))
 const enter3D = t('Vstoupit do 3D','Explore in 3D')
 $('#hero3D').href = $('#alphaLink').href
 $('#hero3D span').textContent = enter3D
