@@ -9,7 +9,38 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
-  let airborne = [], drift = 0
+  let airborne = [], drift = 0, turn = 0
+  // The older nicknames are baked artwork, one slice of a sheet per letter (assets/names).
+  const relics = Object.fromEntries(Object.entries(window.RELICS || {}).map(([id, r]) => [r.name, {...r, id}]))
+  const secretName = Object.fromEntries(Object.values(relics).map(r => [r.id, r.name]))
+  const loaded = new Set()
+  // Chance of each name, every time "Bárt" changes. The rest is Bartoloměj. Older means rarer.
+  const odds = [
+    ['crafťák superyoutuber', .001], ['darkcamer', .0025], ['chickn bárt', .005], ['atrimax', .008],
+    ['extermit', .012], ['uonknomew', .093]
+  ].filter(([name]) => name === 'extermit' || name === 'uonknomew' || relics[name])
+  // Further taps on the mark walk back in time.
+  const ladder = {3: 'uonknomew', 5: 'extermit', 7: 'atrimax', 9: 'chickn bárt', 11: 'darkcamer', 13: 'crafťák superyoutuber'}
+  // Lean and drop of each old letter; blocks sit on their grid and only sink a little.
+  const lean = [-7,6,-3,10,-8,5,-12,8], drop = [.04,-.01,.07,-.04,.025,.08,-.02,.12]
+  const age = {atrimax: [.7,.6], chickn: [.8,.7], darkcamer: [.55,.9], craftak: [0,.3]}
+  function carve(relic){
+    return relic.glyphs.map(([letter, advance, x, width], i) => {
+      const el = document.createElement('i')
+      el.textContent = letter
+      el.className = letter === ' ' ? 'relicGlyph gap' : 'relicGlyph'
+      const [tilt, sink] = age[relic.id]
+      const vars = {'--w': advance+'em', '--x': x+'em', '--cell': width+'em', '--sheet': relic.sheet+'em',
+        '--art': 'url("assets/names/'+relic.id+'.webp?v=2")',
+        '--angle': lean[i%8]*tilt+'deg', '--fall': drop[i%8]*sink+'em'}
+      for (const name in vars) el.style.setProperty(name, vars[name])
+      return el
+    })
+  }
+  // Width in em. A long name may break at its space on a narrow screen.
+  const span = (relic, broken) => Math.max(...(broken ? relic.name.split(' ') : [relic.name])
+    .map((line, n) => relic.glyphs.slice(n ? relic.name.indexOf(' ')+1 : 0).slice(0, line.length)
+      .reduce((sum, g) => sum + g[1], 0)))
   try { paused ||= localStorage.getItem(key) === 'still' } catch {}
   label(mark, t('Změnit jméno', 'Change name'))
   // Measure the actual typeface. Czech and English have different widths, as do the two handles.
@@ -23,6 +54,9 @@
     el.style.setProperty('--y', y+'px')
     el.style.setProperty('--size', size+'px')
   }
+  // Blur runs as its own, shorter animation. A filtered letter is drawn soft, and
+  // dropping the filter on the last frame made it snap sharp.
+  const soften=(el,from,timing)=>airborne.push(el.animate([{filter:from},{filter:'blur(0px)'}],{...timing,duration:timing.duration*.6}))
   function units(el){
     ruler.style.letterSpacing=active==='extermit'&&el===given?'.022em':'-.043em'
     ruler.replaceChildren(...Array.from(el.children).filter(n=>n.tagName==='I').map(n=>n.cloneNode(true)))
@@ -38,14 +72,16 @@
     const W = title.clientWidth, H = title.clientHeight
     const base = parseFloat(getComputedStyle(title).fontSize)
     const stacked = H > base*1.5, alias = title.classList.contains('alias')
-    const a=units(given), b=units(family)
+    const relic = relics[active], broken = !!(relic && stacked && active.includes(' '))
+    title.classList.toggle('broken', broken)
+    const a=relic ? span(relic, broken) : units(given), b=units(family)
     const before = [mark,family].map(el=>el.getBoundingClientRect())
     if(stacked){
       const size=Math.min(H/2, W/b)
       const firstSize=Math.min(size, (W-size*1.02)/a)
       if(alias){
-        const big=Math.min(W*.95/a,size*.95)
-        place(given,(W-big*a)/2,H*.71-big/2,big)
+        const big=Math.min(W*.95/a,size*.95,broken?H*.27:Infinity)
+        place(given,(W-big*a)/2,broken?H*.72-big:H*.71-big/2,big)
         place(mark,(W-size*.74)/2,H*.024,size*.74)
       }else{
         place(given,0,H*.25-firstSize/2,firstSize)
@@ -66,20 +102,32 @@
         if(!end.width||!start.width||alias&&i)continue
         const dx=start.left-end.left+(start.width-end.width)/2
         const dy=start.top-end.top+(start.height-end.height)/2
-        airborne.push(el.animate([{filter:'blur(5px)',transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'}, {filter:'blur(0px)',transform:'none'}],{duration:680,easing:'cubic-bezier(.18,.8,.21,1)'}))
+        const flight={duration:680,easing:'cubic-bezier(.18,.8,.21,1)'}
+        airborne.push(el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+')'}, {transform:'none'}],flight))
+        soften(el,'blur(5px)',flight)
       }
     }
   }
   function show(next, secret='', animate=true){
+    const relic=relics[next], token=++turn
+    if(relic && !loaded.has(relic.id)){
+      clearTimeout(timer)
+      const art=new Image()
+      art.src='assets/names/'+relic.id+'.webp?v=2'
+      art.decode().then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
+      return
+    }
     active=next
     for(const animation of airborne)animation.cancel()
     airborne=[]
-    const alias=next==='uonknomew'||next==='extermit', ruins=next==='extermit'
+    const ruins=next==='extermit', alias=next==='uonknomew'||ruins||!!relic
     title.classList.toggle('alias',alias)
     title.classList.toggle('ghost',ruins)
+    title.classList.toggle('relic',!!relic)
+    const old=ruins||!!relic
     title.classList.toggle('frozen',paused)
-    intro.dataset.secret=alias?next:secret
-    const glyphs=Array.from(ruins?"ExtermiT":next,(letter,i)=>{
+    intro.dataset.secret=alias?(relic?relic.id:next):secret
+    const glyphs=relic?carve(relic):Array.from(ruins?"ExtermiT":next,(letter,i)=>{
       const el=document.createElement('i')
       el.textContent=letter
       if(ruins){
@@ -90,9 +138,22 @@
     })
     given.replaceChildren(...glyphs)
     wordmark.dataset.secret=intro.dataset.secret
+    // Measure the width the header reserves for the full name while the slot is empty.
+    small.textContent=''
+    small.style.fontSize=''
+    const reserved=wordmark.clientWidth
     small.textContent=alias?next:next+' '+surname
-    if(ruins){
+    wordmark.classList.remove('broken')
+    if(old){
       small.replaceChildren(...glyphs.map(g=>g.cloneNode(true)))
+    }
+    if(relic){
+      // Long ones stay inside that width, on two lines if they have a space.
+      const px=parseFloat(getComputedStyle(wordmark).fontSize)
+      const two=next.includes(' ')&&span(relic)*px>reserved
+      wordmark.classList.toggle('broken',two)
+      const room=reserved/(span(relic,two)*px)
+      if(room) small.style.fontSize=Math.min(two?.85:1.2,room)+'em'
     }
     const moving=animate&&!reduced.matches
     fit(moving && visible)
@@ -106,28 +167,30 @@
       const variant=style++%effects.length
       // The compact wordmark stays within its slot, even in a two-line phone header.
       const compact=['translateY(.26em)','rotateX(-72deg)','scale(.92)','translateY(-.22em)']
-      airborne.push(small.animate([
-        {opacity:.15,filter:"blur(.12em)",transform:compact[variant]},
-        {opacity:1,filter:"blur(0px)",transform:'none'}
-      ],{duration:ruins?800:430,easing:'cubic-bezier(.16,.76,.19,1)'}))
+      const settle={duration:old?800:430,easing:'cubic-bezier(.16,.76,.19,1)'}
+      airborne.push(small.animate([{opacity:.15,transform:compact[variant]},{opacity:1,transform:'none'}],settle))
+      soften(small,'blur(.12em)',settle)
       if(!visible){schedule();return}
       glyphs.forEach((g,i)=>{
         const offset=variant===1?Math.abs(glyphs.length/2-i):variant===2?glyphs.length-i:i
+        const entry={delay:offset*32,duration:old?980:555,fill:'backwards',easing:old?'cubic-bezier(.13,.96,.32,1.24)':'cubic-bezier(.16,.76,.19,1)'}
+        const rest=getComputedStyle(g).transform
         airborne.push(g.animate([
-          {opacity:0,filter:"blur(.085em)",transform:ruins?'translateY(-.4em) rotate(-17deg)':effects[variant]},
-          {opacity:1,filter:"blur(0px)",transform:getComputedStyle(g).transform}
-        ],{delay:offset*32,duration:ruins?980:555,fill:'backwards',easing:ruins?'cubic-bezier(.13,.96,.32,1.24)':'cubic-bezier(.16,.76,.19,1)'}))
+          {opacity:0,transform:old?'translateY(-.4em) rotate(-17deg)':effects[variant]},
+          {opacity:1,transform:rest}
+        ],entry))
+        soften(g,'blur(.085em)',{...entry,easing:'cubic-bezier(.16,.76,.19,1)'})
       })
-      if(alias)airborne.push(mark.animate([{rotate:'0deg'},{rotate:ruins?'-24deg':'360deg'}],{duration:1100,easing:'cubic-bezier(.2,.8,.18,1)'}))
+      if(alias)airborne.push(mark.animate([{rotate:'0deg'},{rotate:old?'-24deg':'360deg'}],{duration:1100,easing:'cubic-bezier(.2,.8,.18,1)'}))
     }
     schedule()
   }
   function advance(){
-    const draw=Math.random()
-    if(active!==short)show(short)
-    else if(visits++ && draw<.012)show('extermit')
-    else if(visits>1 && draw<.105)show('uonknomew')
-    else show(full)
+    if(active!==short)return show(short)
+    // The first change of a visit is always the full name.
+    let draw=Math.random()
+    const hit=visits++ && odds.find(([,chance]) => (draw-=chance) < 0)
+    show(hit ? hit[0] : full)
   }
   function schedule(){
     clearTimeout(timer)
@@ -151,9 +214,9 @@
   mark.onclick=()=>{
     clearTimeout(reset)
     taps++
-    if(taps===3)show('uonknomew')
-    else if(taps===5){show('extermit');taps=0}
-    else show(active===short?full:short)
+    const step=ladder[taps]
+    show(step && (relics[step] || taps<7) ? step : active===short?full:short)
+    if(taps===13)taps=0
     reset=setTimeout(()=>{taps=0},2700)
   }
   // The small header mark is also reachable while the big one moves.
@@ -167,8 +230,8 @@
   addEventListener('keydown',e=>{
     if(!visible||$('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.key.length!==1||e.target.closest('input,textarea,select,[contenteditable],dialog'))return
     typed=(typed+e.key.toLowerCase()).slice(-9)
-    for(const code of ['extermit','uonknomew','stutter'])if(typed.endsWith(code)){
-      show(code==='stutter'?short:code,code)
+    for(const code of ['extermit','uonknomew','stutter',...Object.keys(secretName)])if(typed.endsWith(code)){
+      show(code==='stutter'?short:secretName[code]||code,code)
       typed=''
     }
   })

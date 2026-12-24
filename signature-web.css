@@ -39,3 +39,27 @@
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
 }
+
+/* An animating letter is clipped to its own box. With the negative tracking the ink
+   stuck out to the right, so it popped into place when the animation ended. */
+#signature.live:not(.ghost,.relic) #given>i{padding:.25em .14em;margin:-.25em -.14em;transform-origin:50% 1.1em}
+#signature.live>#family{padding-right:.14em}
+
+/* Older nicknames: one slice of baked artwork per letter, the real letter stays underneath. */
+:is(#signature.live #given,.brandName span)>i.relicGlyph{display:inline-block;position:relative;width:var(--w);height:1em;vertical-align:top;
+  font:inherit;line-height:1;letter-spacing:0;color:transparent;text-shadow:none;transform:translateY(var(--fall)) rotate(var(--angle))}
+:is(#signature.live #given,.brandName span)>i.relicGlyph::before{content:"";position:absolute;pointer-events:none;
+  left:-.22em;top:-.3em;width:var(--cell);height:1.72em;background:var(--art) calc(var(--x) * -1) 0/var(--sheet) 100% no-repeat}
+#signature.live.broken #given>i.gap{display:block;width:0;height:0}
+.brandName.broken span>i.gap{display:block!important;width:0!important;height:0!important}
+.brandName i.relicGlyph::before{filter:brightness(1.45) saturate(1.1)}
+.brandName[data-secret]:is([data-secret=atrimax],[data-secret=chickn],[data-secret=darkcamer],[data-secret=craftak])>span{white-space:nowrap}
+#intro:is([data-secret=atrimax],[data-secret=chickn],[data-secret=darkcamer],[data-secret=craftak]):before{opacity:1}
+#intro[data-secret=atrimax]:before{background:radial-gradient(ellipse at 34% 50%,#40200f,transparent 72%)}
+#intro[data-secret=chickn]:before{background:radial-gradient(ellipse at 34% 50%,#2b2410,transparent 72%)}
+#intro[data-secret=darkcamer]:before{background:radial-gradient(ellipse at 34% 50%,#1c2422,transparent 72%)}
+#intro[data-secret=craftak]:before{background:radial-gradient(ellipse at 34% 50%,#15290f,transparent 72%)}
+#intro[data-secret=atrimax] .emblem{filter:sepia(1) saturate(1.7) brightness(.56)}
+#intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(.8) brightness(.46)}
+#intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.44)}
+#intro[data-secret=craftak] .emblem{filter:grayscale(1) sepia(.5) hue-rotate(55deg) brightness(.5)}
