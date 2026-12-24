@@ -80,6 +80,9 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(14px);-webkit-backdrop-fi
 #content .theater~p{font-size:14px}
 .surface{width:100%;height:min(52svh,69vw,720px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .surface:active{cursor:grabbing}
+/* Keep the product below the sticky dialog title when focus moves to its controls. */
+dialog:has(.turntable){scroll-padding-top:80px}
+dialog .turntable .tools button{scroll-margin-block-start:calc(min(52svh,69vw,720px) + 22px)}
 .surface:focus-visible{outline-offset:-4px}
 .surface img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--grey);padding:10px 16px 16px}
