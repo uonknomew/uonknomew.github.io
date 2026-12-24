@@ -713,3 +713,7 @@ header.atIntro #alphaLink{color:#7de9d9}
 #content .display.verticalCut::before{content:"";position:absolute;inset:-12%;background:var(--poster) center/cover;filter:blur(24px) brightness(.53);z-index:-1}
 #content .display.verticalCut video{max-width:100%;height:auto;width:auto;aspect-ratio:auto 9/16;max-height:clamp(240px,calc(92svh - 248px),74svh);position:relative}
 #content .display.verticalCut.squareCut video{aspect-ratio:auto 4/5}
+
+/* Role/location/client line under the hero bio. */
+#heroLine{margin-top:clamp(18px,3svh,32px);max-width:72ch;font-size:clamp(15px,1.25vw,19px);line-height:1.5;color:#d7d6d3;letter-spacing:-.02em}
+@media(max-width:700px){#heroLine{font-size:15px}}
