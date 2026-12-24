@@ -45,21 +45,36 @@
 #signature.live:not(.ghost,.relic) #given>i{padding:.25em .14em;margin:-.25em -.14em;transform-origin:50% 1.1em}
 #signature.live>#family{padding-right:.14em}
 
-/* Older nicknames: one slice of baked artwork per letter, the real letter stays underneath. */
-:is(#signature.live #given,.brandName span)>i.relicGlyph{display:inline-block;position:relative;width:var(--w);height:1em;vertical-align:top;
-  font:inherit;line-height:1;letter-spacing:0;color:transparent;text-shadow:none;transform:translateY(var(--fall)) rotate(var(--angle))}
-:is(#signature.live #given,.brandName span)>i.relicGlyph::before{content:"";position:absolute;pointer-events:none;
-  left:-.22em;top:-.3em;width:var(--cell);height:1.72em;background:var(--art) calc(var(--x) * -1) 0/var(--sheet) 100% no-repeat}
+/* Older nicknames. Each is plain text in one typeface, worn by a mask (assets/names). */
+@font-face{font-family:old-atrimax;src:url(assets/names/atrimax.ttf?v=3)}
+@font-face{font-family:old-chickn;src:url(assets/names/chickn.ttf?v=3)}
+@font-face{font-family:old-darkcamer;src:url(assets/names/darkcamer.ttf?v=3)}
+@font-face{font-family:old-craftak;src:url(assets/names/craftak.ttf?v=3)}
+[data-face]>i{display:inline-block;font-style:normal!important;font-weight:400;line-height:1}
+[data-face=atrimax]>i{font-family:old-atrimax;letter-spacing:.03em}
+[data-face=chickn]>i{font-family:old-chickn;letter-spacing:.005em}
+[data-face=darkcamer]>i{font-family:old-darkcamer;letter-spacing:.03em}
+[data-face=craftak]>i{font-family:old-craftak;letter-spacing:0}
+[data-face]>i.gap{width:.3em}
+#signature.live.relic #given>i{padding:.25em .14em;margin:-.25em -.14em;color:transparent;background:var(--tone);background-clip:text;-webkit-background-clip:text;
+  -webkit-mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;transform:translateY(var(--fall)) rotate(var(--angle))}
+#signature.live.relic #given{filter:drop-shadow(0 .012em .06em color-mix(in srgb,var(--glow) 22%,transparent))}
+#signature.live.relic #given>i.gap{padding:0;margin:0}
 #signature.live.broken #given>i.gap{display:block;width:0;height:0}
+#given[data-face=atrimax]{--glow:#8fd0a0;--wear:url(assets/names/atrimax.webp?v=3);--tone:linear-gradient(172deg,#eef0d6 18%,#94b597 62%,#446552)}
+#given[data-face=chickn]{--glow:#ffb84a;--slip:-.93em;--wear:url(assets/names/chickn.webp?v=3);--tone:linear-gradient(165deg,#fff0b8 18%,#dba53f 58%,#8a5a1c)}
+#given[data-face=chickn]>i.initial{--tone:linear-gradient(165deg,#ff9d7c 18%,#d8402f 60%,#8c1f1c)}
+#given[data-face=darkcamer]{--glow:#cfd8da;--wear:url(assets/names/darkcamer.webp?v=3);--tone:linear-gradient(172deg,#f1f0ea 18%,#a9aaa5 60%,#5f625f)}
+#given[data-face=craftak]{--glow:#ff7a3c;--wear:url(assets/names/craftak.webp?v=3);--tone:linear-gradient(172deg,#f0a066 15%,#c9542c 58%,#8a2f1b)}
 .brandName.broken span>i.gap{display:block!important;width:0!important;height:0!important}
-.brandName i.relicGlyph::before{filter:brightness(1.45) saturate(1.1)}
-.brandName[data-secret]:is([data-secret=atrimax],[data-secret=chickn],[data-secret=darkcamer],[data-secret=craftak])>span{white-space:nowrap}
+.brandName>span[data-face]{white-space:nowrap}
+.brandName>span[data-face]>i{font-size:1.05em;letter-spacing:.01em}
 #intro:is([data-secret=atrimax],[data-secret=chickn],[data-secret=darkcamer],[data-secret=craftak]):before{opacity:1}
-#intro[data-secret=atrimax]:before{background:radial-gradient(ellipse at 34% 50%,#40200f,transparent 72%)}
-#intro[data-secret=chickn]:before{background:radial-gradient(ellipse at 34% 50%,#2b2410,transparent 72%)}
-#intro[data-secret=darkcamer]:before{background:radial-gradient(ellipse at 34% 50%,#1c2422,transparent 72%)}
-#intro[data-secret=craftak]:before{background:radial-gradient(ellipse at 34% 50%,#15290f,transparent 72%)}
-#intro[data-secret=atrimax] .emblem{filter:sepia(1) saturate(1.7) brightness(.56)}
-#intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(.8) brightness(.46)}
-#intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.44)}
-#intro[data-secret=craftak] .emblem{filter:grayscale(1) sepia(.5) hue-rotate(55deg) brightness(.5)}
+#intro[data-secret=atrimax]:before{background:radial-gradient(ellipse at 34% 50%,#1c3327,transparent 72%)}
+#intro[data-secret=chickn]:before{background:radial-gradient(ellipse at 34% 50%,#17234d,transparent 72%)}
+#intro[data-secret=darkcamer]:before{background:radial-gradient(ellipse at 34% 50%,#2b2f30,transparent 72%)}
+#intro[data-secret=craftak]:before{background:radial-gradient(ellipse at 34% 60%,#4a2110,transparent 70%)}
+#intro[data-secret=atrimax] .emblem{filter:sepia(1) hue-rotate(52deg) saturate(.75) brightness(.72)}
+#intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(2) brightness(.8)}
+#intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.62)}
+#intro[data-secret=craftak] .emblem{filter:sepia(1) hue-rotate(-18deg) saturate(2.1) brightness(.55)}

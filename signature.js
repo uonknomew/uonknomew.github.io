@@ -10,37 +10,46 @@
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
   let airborne = [], drift = 0, turn = 0
-  // The older nicknames are baked artwork, one slice of a sheet per letter (assets/names).
-  const relics = Object.fromEntries(Object.entries(window.RELICS || {}).map(([id, r]) => [r.name, {...r, id}]))
-  const secretName = Object.fromEntries(Object.values(relics).map(r => [r.id, r.name]))
+  // Older nicknames are set in older lettering: wood type, a quill, cut stone, a cave wall.
+  const relics = {
+    atrimax: {id: 'atrimax', text: 'atrimax', tilt: .3, sink: .35},
+    'chickn bárt': {id: 'chickn', text: 'chickn bárt', tilt: .22, sink: .3},
+    darkcamer: {id: 'darkcamer', text: 'DARKCAMER', tilt: .34, sink: .6},
+    'crafťák superyoutuber': {id: 'craftak', text: 'crafťák superyoutuber', tilt: .55, sink: .7}
+  }
+  const secretName = Object.fromEntries(Object.entries(relics).map(([name, r]) => [r.id, name]))
   const loaded = new Set()
   // Chance of each name, every time "Bárt" changes. The rest is Bartoloměj. Older means rarer.
   const odds = [
     ['crafťák superyoutuber', .001], ['darkcamer', .0025], ['chickn bárt', .005], ['atrimax', .008],
     ['extermit', .012], ['uonknomew', .093]
-  ].filter(([name]) => name === 'extermit' || name === 'uonknomew' || relics[name])
+  ]
   // Further taps on the mark walk back in time.
   const ladder = {3: 'uonknomew', 5: 'extermit', 7: 'atrimax', 9: 'chickn bárt', 11: 'darkcamer', 13: 'crafťák superyoutuber'}
-  // Lean and drop of each old letter; blocks sit on their grid and only sink a little.
+  // Lean and drop of each old letter.
   const lean = [-7,6,-3,10,-8,5,-12,8], drop = [.04,-.01,.07,-.04,.025,.08,-.02,.12]
-  const age = {atrimax: [.7,.6], chickn: [.8,.7], darkcamer: [.55,.9], craftak: [0,.3]}
   function carve(relic){
-    return relic.glyphs.map(([letter, advance, x, width], i) => {
+    return Array.from(relic.text, (letter, i) => {
       const el = document.createElement('i')
-      el.textContent = letter
-      el.className = letter === ' ' ? 'relicGlyph gap' : 'relicGlyph'
-      const [tilt, sink] = age[relic.id]
-      const vars = {'--w': advance+'em', '--x': x+'em', '--cell': width+'em', '--sheet': relic.sheet+'em',
-        '--art': 'url("assets/names/'+relic.id+'.webp?v=2")',
-        '--angle': lean[i%8]*tilt+'deg', '--fall': drop[i%8]*sink+'em'}
-      for (const name in vars) el.style.setProperty(name, vars[name])
+      el.textContent = letter === ' ' ? '\u00a0' : letter
+      if(letter === ' ') el.className = 'gap'
+      else if(!i || relic.text[i-1] === ' ') el.className = 'initial'
+      el.style.setProperty('--n', i)
+      el.style.setProperty('--angle', lean[i%8]*relic.tilt+'deg')
+      el.style.setProperty('--fall', drop[i%8]*relic.sink+'em')
       return el
     })
   }
   // Width in em. A long name may break at its space on a narrow screen.
-  const span = (relic, broken) => Math.max(...(broken ? relic.name.split(' ') : [relic.name])
-    .map((line, n) => relic.glyphs.slice(n ? relic.name.indexOf(' ')+1 : 0).slice(0, line.length)
-      .reduce((sum, g) => sum + g[1], 0)))
+  function span(relic, broken){
+    ruler.dataset.face = relic.id
+    const widths = (broken ? relic.text.split(' ') : [relic.text]).map(text => {
+      ruler.replaceChildren(...carve({...relic, text}))
+      return ruler.getBoundingClientRect().width/100
+    })
+    delete ruler.dataset.face
+    return Math.max(...widths)
+  }
   try { paused ||= localStorage.getItem(key) === 'still' } catch {}
   label(mark, t('Změnit jméno', 'Change name'))
   // Measure the actual typeface. Czech and English have different widths, as do the two handles.
@@ -113,8 +122,8 @@
     if(relic && !loaded.has(relic.id)){
       clearTimeout(timer)
       const art=new Image()
-      art.src='assets/names/'+relic.id+'.webp?v=2'
-      art.decode().then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
+      art.src='assets/names/'+relic.id+'.webp?v=3'
+      Promise.all([art.decode(),document.fonts.load('1em old-'+relic.id,relic.text)]).then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
       return
     }
     active=next
@@ -137,6 +146,10 @@
       return el
     })
     given.replaceChildren(...glyphs)
+    for(const el of [given,small]){
+      if(relic)el.dataset.face=relic.id
+      else delete el.dataset.face
+    }
     wordmark.dataset.secret=intro.dataset.secret
     // Measure the width the header reserves for the full name while the slot is empty.
     small.textContent=''
@@ -215,7 +228,7 @@
     clearTimeout(reset)
     taps++
     const step=ladder[taps]
-    show(step && (relics[step] || taps<7) ? step : active===short?full:short)
+    show(step || (active===short?full:short))
     if(taps===13)taps=0
     reset=setTimeout(()=>{taps=0},2700)
   }

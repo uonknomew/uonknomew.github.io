@@ -11,6 +11,7 @@ $('#language').href=url.href
 $('#language').textContent=t('EN','CZ')
 $('#language').ariaLabel=t('English','Česky')
 $('#workLink').textContent=t('Projekty','Work')
+$('#bannerLink').textContent=t('Bannery','Banners')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
 const arrow=icon('M4 12h16m-7-7 7 7-7 7')
 const play=icon('M7 4v16l13-8Z')
@@ -699,6 +700,20 @@ const introObserver=new IntersectionObserver(([entry])=>{
  header.classList.toggle('atIntro',entry.isIntersecting)
 },{rootMargin:'-'+(header.offsetHeight+1)+'px 0px 0px'})
 introObserver.observe(intro)
+/* The top bar takes the colour of the section behind it. */
+function followSections(){
+ const line=Math.round(header.offsetHeight/2),under=new Set()
+ toneObserver?.disconnect()
+ toneObserver=new IntersectionObserver(entries=>{
+  for(const e of entries)e.isIntersecting?under.add(e.target):under.delete(e.target)
+  const tone=[...under].pop()?.dataset
+  header.dataset.tone=tone?.tone||tone?.key||''
+ },{rootMargin:'-'+line+'px 0px -'+Math.max(0,innerHeight-line-1)+'px 0px'})
+ for(const el of document.querySelectorAll('.show[data-key],[data-tone]:not(header)'))toneObserver.observe(el)
+}
+let toneObserver
+addEventListener('resize',followSections)
+document.addEventListener('DOMContentLoaded',followSections)
 $('#toolsLink').textContent=t('Mody a aplikace','Mods & apps')
 $('#heroWork span').textContent=t('Moje práce','See my work')
 const hasWork=list.length||extra.length
@@ -850,6 +865,7 @@ if(skills.length){
 const sections=$('#sections'),menuButton=$('#sectionsButton')
 const destinations=[
  [workTarget,$('#workLink').textContent],
+ ['banners',t('Bannery','Banners')],
  [showSocial&&'social',$('#shortTitle').textContent],
  [showFilms&&'video',$('#videoTitle').textContent],
  [hasMods&&'matcha',t('Mody do Minecraftu','Minecraft mods')],
@@ -1048,7 +1064,7 @@ if(hasMotion){
    enterSection(entry.target,Math.min(4,step++)*45)
   }
  })
- document.querySelectorAll('#shortTitle,.shortGrid>button,#videoTitle,.videos>a,.modIntro,.gameStage,#appsTitle,#apps .mac,.appList>*,#contact h2,#contact .direct,#share').forEach(n=>enter.observe(n))
+ document.querySelectorAll('#banners .head,#bannerWall figure,#shortTitle,.shortGrid>button,#videoTitle,.videos>a,.modIntro,.gameStage,#appsTitle,#apps .mac,.appList>*,#contact h2,#contact .direct,#share').forEach(n=>enter.observe(n))
 }
 const players=[],stages=[]
 // Give each composition its own entrance, even if its heading appeared earlier.

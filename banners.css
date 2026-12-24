@@ -1,0 +1,42 @@
+/* Campaign banners, running on the page itself. */
+#banners{background:#fff;color:#17171a;padding:clamp(56px,8svh,110px) 0 clamp(20px,3svh,40px)}
+#banners .head{margin-bottom:clamp(26px,3.4vw,48px)}
+#banners h2{margin:0}
+#bannersLead{margin:12px 0 0;font-size:clamp(17px,1.45vw,21px);color:#5b5b63;text-wrap:pretty}
+#banners figure{margin:0}
+#banners figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end;padding-top:18px}
+#banners figcaption small{grid-column:1/-1;font-size:14px;color:#6a6a72}
+#banners figcaption h3{grid-column:1/-1;margin:3px 0 5px;font-size:clamp(21px,1.8vw,27px);line-height:1.15;letter-spacing:-.025em;font-weight:650}
+#banners figcaption p{margin:0;max-width:62ch;font-size:16px;line-height:1.45;color:#4c4c54;text-wrap:pretty}
+#banners figcaption a{display:inline-flex;align-items:center;gap:6px;color:#0066cc;font-size:16px;white-space:nowrap;min-height:44px;margin-bottom:-10px}
+#banners figcaption a:hover{text-decoration:underline}
+#banners video,#banners .stage{display:block;width:100%;height:auto;border-radius:clamp(12px,1.4vw,22px);background:#eceded}
+#bannerWall{display:grid;gap:clamp(48px,5.4vw,84px);padding-top:clamp(48px,5.4vw,84px)}
+#banners .stage{position:relative;aspect-ratio:1660/606;overflow:hidden}
+#banners iframe{display:block;border:0;width:calc(100% + 24px);margin:-22px -12px 0;height:540px}
+#banners .shopWindow figcaption{padding-top:0}
+#banners .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.2vw,34px)}
+#banners .formats>div{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,16px)}
+#banners .formats span{flex:var(--ratio) 1 0;min-width:0}
+#banners .formats span:first-child{flex:0 0 100%}
+.depth{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:2.38;max-height:88svh;background:#35160b;touch-action:pan-y}
+.depth .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% center}
+.depth canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s linear}
+.depth canvas.ready{opacity:1}
+.depth .title{position:absolute;left:51%;top:50%;width:min(27.6%,540px);height:auto;translate:0 -50%;pointer-events:none;z-index:1}
+header[data-tone=dragon]{--ink:#35160b;--paper:#fff6ea;--grey:#dcc3ae;--blue:#fff}
+:root header[data-tone=dragon] .brand img{filter:none}
+@media(max-width:760px){
+ #banners figcaption{grid-template-columns:1fr}
+ #banners figcaption a{margin:2px 0 0;justify-self:start}
+ #banners .pair{grid-template-columns:1fr;gap:clamp(48px,5.4vw,84px)}
+ #banners .stage{border-radius:12px}
+ #banners .formats span:nth-child(2){flex:0 0 100%}
+ .depth{aspect-ratio:auto;max-height:none;padding-bottom:132px}
+ .depth:before{content:"";display:block;padding-top:69.3%}
+ .depth canvas{height:calc(100% - 132px)}
+ .depth:after{content:"";position:absolute;inset:auto 0 131px;height:44px;background:linear-gradient(#35160b00,#35160b);pointer-events:none}
+ .depth .still{width:165%;height:auto;max-width:none;bottom:auto}
+ .depth .title{left:50%;top:auto;bottom:30px;translate:-50% 0;width:min(74%,330px)}
+}
+@media(max-width:700px){#bannerLink{display:none}}

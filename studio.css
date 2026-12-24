@@ -715,3 +715,16 @@ header.atIntro #alphaLink{color:#7de9d9}
 #content .display.verticalCut.squareCut video{aspect-ratio:auto 4/5}
 
 /* Role/location/client line under the hero bio. */
+
+/* The top bar wears the colour of the section under it. */
+header[data-tone=winter]{--ink:#29493f;--paper:#fff9e4;--grey:#cfdcd0;--blue:#fff}
+header[data-tone=aguaje]{--ink:#f6b750;--paper:#361c0b;--grey:#5f3a17;--blue:#361c0b}
+header[data-tone=peak]{--ink:#eeeff3;--paper:#1d1d1f;--grey:#55555c;--blue:#1d1d1f}
+header[data-tone=aqua]{--ink:#dbe7dd;--paper:#142e23;--grey:#42594d;--blue:#142e23}
+header[data-tone=solstice]{--ink:#0a3a3a;--paper:#fff7ee;--grey:#bcd0ca;--blue:#fff}
+header[data-tone=dark]{--ink:#121213;--paper:#fafafa;--grey:#b9b9c1;--blue:#fff}
+header[data-tone]:not([data-tone=""],.atIntro){color:var(--paper);background:color-mix(in srgb,var(--ink) 95%,transparent);box-shadow:none}
+:root header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]) .brand img{filter:none}
+header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]):not(.atIntro) .brandName[data-secret=uonknomew]{color:#a7fff5}
+header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]):not(.atIntro) .brandName[data-secret=extermit]{color:#e6c6a0}
+header nav a,header .job,header #language,header #contactLink{transition:color .34s,background .34s,opacity .22s}
