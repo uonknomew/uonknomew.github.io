@@ -718,9 +718,6 @@ $('#heroLine').textContent=t(
  'Střihač videa, motion designér a 3D tvůrce z Příbrami / Prahy. Produktové animace a videa pro sítě pro Inca Botanica, DESISTORE, Hitrádio a Sacred Gallery — otevřený kreativním rolím i freelance spolupráci.',
  'Video editor, motion designer and 3D artist based in Příbram / Prague, Czechia. Product animation and social video for Inca Botanica, DESISTORE, Hitrádio and Sacred Gallery — open to creative roles and freelance work.'
 )
-$('#proofClientsLabel').textContent=t('Klienti','Clients')
-$('#proofToolsLabel').textContent=t('Nástroje','Tools')
-$('#proofStrip').setAttribute('aria-label',t('Klienti a nástroje','Clients and tools'))
 const enter3D = t('Vstoupit do 3D','Explore in 3D')
 $('#hero3D').href = $('#alphaLink').href
 $('#hero3D span').textContent = enter3D
