@@ -11,8 +11,8 @@ function weave(webbing) {
   for (let y=0;y<size;y++) for(let x=0;x<size;x++) {
     const n=4*(x+y*size), i=x>>2, j=y>>2, a=(x%4-1.5)/1.5, b=(y%4-1.5)/1.5
     const vertical = webbing ? (i + 2*j)%4 < 2 : (2*i+j)%4 === 0
-    const height=1-(vertical?a*a:b*b)*.34
-    const light=height*(210+96*(rand()-.5)+31*(vertical?yarn[i]:yarn[j])+(webbing ? 15*(i%2) : 0))
+    const height=1-(vertical?a*a:b*b)*.44
+    const light=height*(211+59*(rand()-.5)+49*(vertical?yarn[i]:yarn[j])+12*yarn[(i+j*3)%64]+(webbing ? 15*(i%2) : 0))
     data[n]=data[n+1]=data[n+2]=Math.min(255,light)
     data[n+3]=255
   }
@@ -60,11 +60,11 @@ export function peak() {
   root.userData={w:695*scale,h:464*scale,r:1.28}
   const cloth=weave(false), tape=weave(true)
   const material=(color,roughness,metalness=0,props={})=>new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,...props})
-  const fabric=material(0x616268,.81,0,{map:cloth,bumpMap:cloth,bumpScale:.0012})
-  const web=material(0x454548,.88,0,{map:tape,bumpMap:tape,bumpScale:.0016})
+  const fabric=material(0x656669,.78,0,{map:cloth,bumpMap:cloth,bumpScale:.0012})
+  const web=material(0x39393b,.83,0,{map:tape,bumpMap:tape,bumpScale:.0016})
   const binding=material(0x232225,.75), rubber=material(0x19181a,.63)
   const steel=material(0x696970,.25,.95), teeth=material(0x39393c,.4,.55)
-  const thread=material(0x464447,.91)
+  const thread=material(0x69696a,.9)
   const ink=material(0xffffff,.63,0,{map:badge(),transparent:true,alphaTest:.01,depthWrite:false})
   const buckets=new Map()
   function add(mat) {

@@ -83,6 +83,14 @@ function gallery(title,choices,initial,draw){
   button.onclick=()=>{if(button.getAttribute('aria-pressed')!=='true')show(value)}
   options.append(button)
  }
+ options.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+  const to=e.key==='ArrowRight'?e.target.nextElementSibling:e.target.previousElementSibling
+  if(!to)return
+  e.preventDefault()
+  to.focus()
+  to.click()
+ })
  modal.showModal()
  modal.scrollTop=0
  sync()
@@ -163,7 +171,14 @@ function openProject([key,title,client,type,desc],view){
   demo.innerHTML=t('Vyzkoušet můj návrh obchodu DESISTORE','Explore my DESISTORE shop concept')+arrow
   overview.lastChild.append(demo)
  }
- if(key==='peak')content.append(overview)
+ if(key==='peak'){
+  const free=document.createElement('a')
+  free.className='demoLink'
+  free.href='alpha/?lang='+t('cs','en')+'#swiss-peak'
+  free.innerHTML=t('Otočit tašku všemi směry ve 3D','Rotate the bag freely in 3D')+arrow
+  overview.firstChild.append(free)
+  content.append(overview)
+ }
  else content.prepend(overview,$('.options'))
  const enquire=document.createElement('button')
  enquire.className='caseLink link'
@@ -205,7 +220,7 @@ function openFilm([id,title]){
 }
 // Preview only after a deliberate hover. Never mix a preview with an open player.
 let activePreview
-function connectPreview(target,path){
+function connectPreview(target,path,managed=false){
  const player=target.querySelector('video')
  player.muted=true
  let timer
@@ -221,10 +236,11 @@ function connectPreview(target,path){
   activePreview=stop
   timer=setTimeout(()=>{
    if(!player.src)player.src=path+'.mp4'
-   player.play().catch(stop)
-  },210)
+   player.play().catch(()=>{if(activePreview===stop)stop()})
+  },managed?80:150)
  }
  player.onplaying=()=>{if(!player.paused)player.classList.add('running')}
+ if(managed)return {start,stop}
  target.onmouseenter=target.onfocus=start
  target.onmouseleave=target.onblur=stop
 }
@@ -252,29 +268,117 @@ const shorts=[
  ['soup','DESISTORE',t('Polévka s sebou','Soup to go'),t('Animované rty doprovázejí termonádobu z kuchyně až do parku.','A pair of animated lips follows the flask from the kitchen to a park bench.')],
  ['banana','DESISTORE',t('Banánová matcha','Banana matcha'),t('Přípravu nápoje jsem poskládal z detailů od pánve po šlehač.','I cut between close-ups of the pan, the glass and the whisk to tell the recipe.')]
 ]
-function showShort(key){
- gallery(t('Videa pro sociální sítě','Social video edits'),shorts.filter(([id])=>document.querySelector('[data-short="'+id+'"]')?.hidden===false).map(([id,,name])=>[id,name]),key,(id,display,note)=>{
-  const [,client,title,desc]=shorts.find(s=>s[0]===id)
-  const v=document.createElement('video')
-  v.controls=v.playsInline=v.muted=v.loop=true
-  v.poster='media/shorts/'+id+'.webp'
-  v.src='media/shorts/'+id+'.mp4'
-  label(v,client+' · '+title)
-  display.classList.add('verticalCut')
-  display.append(v)
-  v.play().catch(()=>{})
-  note.textContent=client+' · '+desc+t(' Ukázka bez zvuku.',' Silent preview.')
- })
+function brandReel(entries,included) {
+ const row=$('.shortGrid')
+ const available=shorts.filter(([id])=>included(id))
+ const clips=available.map(([id,client,title,desc])=>({
+  id,client,title,desc,poster:'media/shorts/'+id+'.webp',preview:'media/shorts/'+id,
+  movie:'alpha/media/'+id+'.mp4?v=full2'
+ }))
+ for(const x of entries){
+  const media=x.media[0]
+  clips.push({id:x.id,client:x.client,title:t(...x.title),desc:t(...x.note),concept:x.study,
+   poster:'alpha/media/'+x.id+'.webp',preview:'alpha/media/'+x.id,movie:media.movie})
+ }
+ const order=['soup','langos','jungle','sale','adele','smile','des05','des06']
+ clips.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+ const cards=[]
+ let selected
+ function openClip(key){
+  const choices=clips.map(c=>[c.id,c.title])
+  gallery(t('Videa pro značky','Brand videos'),choices,key,(id,display,note)=>{
+   const clip=clips.find(c=>c.id===id)
+   $('#projectTitle').textContent=clip.title
+   const v=document.createElement('video')
+   v.controls=v.playsInline=v.loop=true
+   v.muted=['jungle','des05','des06'].includes(id)
+   v.poster=clip.poster
+   v.src=clip.movie
+   label(v,clip.client+' · '+clip.title)
+   display.classList.add('verticalCut')
+   display.style.setProperty('--poster','url("'+clip.poster+'")')
+   display.classList.toggle('squareCut',!!clip.concept)
+   display.append(v)
+   v.play().catch(()=>{if(v.error)note.textContent=t('Video nelze přehrát.','Video unavailable.')})
+   note.textContent=clip.client+' · '+clip.desc
+   // Keep the selected title reachable even on the narrowest screens.
+   requestAnimationFrame(()=>{
+    const tabs=$('.options')
+    const tab=tabs?.querySelector('[aria-pressed=true]')
+    if(tab)tabs.scrollLeft=tab.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-tab.offsetWidth)/2
+   })
+  })
+ }
+ const tools=document.createElement('div')
+ tools.className='reelTools'
+ const controls=[]
+ for(const dir of [-1,1]){
+  const btn=document.createElement('button')
+  btn.innerHTML=icon(dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')
+  label(btn,dir<0?t('Předchozí videa','Previous videos'):t('Další videa','More videos'))
+  btn.onclick=()=>{
+   if(cards.length<2)return
+   const step=cards[1].offsetLeft-cards[0].offsetLeft
+   row.scrollBy({left:dir*step*Math.max(1,Math.round((row.clientWidth+4)/step)),behavior:quiet?'instant':'smooth'})
+  }
+  tools.append(btn)
+  controls.push(btn)
+ }
+ row.before(tools)
+ const visible=new Set()
+ const observer=new IntersectionObserver(changes=>{
+  for(const entry of changes){
+   if(entry.intersectionRatio>.55)visible.add(entry.target)
+   else visible.delete(entry.target)
+  }
+  refresh()
+ },{threshold:[0,.55,.95]})
+ function refresh(){
+  const next=!document.hidden&&!modal.open&&cards.find(c=>visible.has(c)&&(c.matches(':hover,:focus-visible')))||null
+  const candidate=!document.hidden&&!modal.open?(next||cards.find(c=>visible.has(c))):null
+  if(candidate===selected)return
+  selected?.preview.stop()
+  selected=candidate
+  selected?.preview.start()
+ }
+ function measure(){
+  controls[0].disabled=row.scrollLeft<2
+  controls[1].disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-2
+  tools.hidden=row.scrollWidth<=row.clientWidth+2
+ }
+ for(const clip of clips){
+  const button=document.createElement('button')
+  button.dataset.short=clip.id
+  button.innerHTML='<span class="shortFrame"><img width="900" height="1600" loading="lazy" alt=""><video muted playsinline loop preload="none"></video><span class="round">'+play+'</span></span><small></small><strong></strong>'
+  const frame=button.firstChild,image=frame.firstChild
+  image.src=clip.poster
+  if(clip.concept){
+   frame.classList.add('study')
+   frame.style.setProperty('--poster','url("'+clip.poster+'")')
+  }
+  button.querySelector('small').textContent=clip.client+(clip.concept?t(' · koncept',' · concept'):'')
+  button.lastChild.textContent=clip.title
+  label(button,t('Přehrát','Play')+' · '+clip.client+' · '+clip.title)
+  button.preview=connectPreview(button,clip.preview,true)
+  button.onclick=()=>openClip(clip.id)
+  button.onfocus=button.onmouseenter=refresh
+  button.onblur=button.onmouseleave=()=>requestAnimationFrame(refresh)
+  image.onerror=()=>{
+   image.onerror=null
+   const player=frame.querySelector('video')
+   if(!player.src){player.preload='auto';player.src=clip.movie+'#t=0.1'}
+   player.addEventListener('loadeddata',()=>{player.style.opacity=1},{once:true})
+  }
+  cards.push(button)
+  row.append(button)
+  observer.observe(button)
+ }
+ row.addEventListener('scroll',measure,{passive:true})
+ new ResizeObserver(measure).observe(row)
+ for(const event of ['visibilitychange','viewerchange'])document.addEventListener(event,refresh)
+ return openClip
 }
-for(const [id,client,title] of shorts){
- const button=document.createElement('button')
- button.dataset.short=id
- button.innerHTML='<span class="shortFrame"><img width="900" height="1600" loading="lazy" src="media/shorts/'+id+'.webp" alt=""><video muted playsinline loop preload="none"></video><span class="round">'+play+'</span></span><small>'+client+'</small><strong>'+title+'</strong>'
- label(button,t('Přehrát ukázku','Play excerpt')+' · '+client+' · '+title)
- connectPreview(button,'media/shorts/'+id)
- button.onclick=()=>showShort(id)
- $('.shortGrid').append(button)
-}
+
 
 // Matcha gameplay, in seconds from the beginning of each capture.
 function createMatchaPlayer(mods,select){
@@ -537,11 +641,12 @@ function inspectWork(x){
   $('.options').hidden=labels.length===1
  })
 }
+const reels=extra.filter(x=>['edit','motion'].includes(x.group))
 const archive=document.createElement('div')
 archive.id='archive'
 archive.className='wrap'
 $('#clientList').before(archive)
-for(const [kind,name] of [['design',t('Kampaně a web','Campaigns & web')],['edit',t('Krátká videa','Short edits')],['motion',t('Studie pohybu','Motion studies')],['archive',t('Politická videa','Political video edits')]]){
+for(const [kind,name] of [['design',t('Kampaně a web','Campaigns & web')],['archive',t('Politická videa','Political video edits')]]){
  const entries=extra.filter(x=>x.group===kind)
  if(!entries.length)continue
  const block=document.createElement('section'),heading=document.createElement('h2'),grid=document.createElement('div')
@@ -564,7 +669,7 @@ for(const [kind,name] of [['design',t('Kampaně a web','Campaigns & web')],['edi
  }
  block.append(heading,grid);archive.append(block)
 }
-archive.hidden=!extra.length
+archive.hidden=!archive.childElementCount
 
 const root=document.documentElement
 const included=key=>state.included.includes(key)
@@ -574,9 +679,10 @@ const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),bri
 $('#contactLink').textContent=ask
 $('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
-$('#shortTitle').textContent=t('Videa pro značky','Videos for brands')
+$('#shortTitle').textContent=t('Videa pro značky','Brand videos')
 $('#videoTitle').textContent=t('Vlastní filmy','Personal films')
-const showSocial=shorts.some(s=>included(s[0])),showFilms=films.some(f=>included(f[0]))
+const showShort=brandReel(reels,included)
+const showSocial=reels.length>0||shorts.some(s=>included(s[0])),showFilms=films.some(f=>included(f[0]))
 $('#social').hidden=!showSocial
 $('#video').hidden=!showFilms
 $('#videoLink').hidden=!showSocial&&!showFilms
@@ -818,7 +924,7 @@ if(state.touch&&!quiet){
  const pictures={matcha:'assets/glade.webp',apps:'assets/mac-tweaks.webp'}
  const leadPoster={winter:'work/winter',peak:'peak-spin/s/00',aqua:'aqua/pachamama',aguaje:'work/aguaje-mobile',solstice:'work/solstice-mobile'}
  pictures.work='media/'+leadPoster[list[0]?.[0]||lead]+'.webp';pictures.archive=extra[0]?.media[0].img
- if(showSocial)pictures.social='media/shorts/'+shorts.find(s=>included(s[0]))[0]+'.webp'
+ if(showSocial)pictures.social=$('.shortGrid img').getAttribute('src')
  if(showFilms)pictures.video='media/yt-'+films.find(f=>included(f[0]))[0]+'.webp'
  const sample=new Image()
  sample.alt=''
@@ -913,9 +1019,7 @@ for(const [title,desc,href,path] of tools){
 }
 
 ;[...$('.appList').children].forEach((a,i)=>a.hidden=!enabled(applications[i+1]))
-const brands=new Set([...extra.filter(x=>!x.study).map(x=>x.client),...list.map(p=>p[2]),...shorts.filter(s=>included(s[0])).map(s=>s[1])])
-$('#clientList').hidden=!state.credit
-for(const client of brands){const span=document.createElement('span');span.textContent=client;$('#clientList').append(span)}
+$('#clientList').hidden=true
 const deck=$('#work'),rail=['row','cycle'].includes(state.layout)&&list.length>1
 deck.classList.toggle('rail',rail)
 const scrub=state.layout==='scrub'&&!quiet
@@ -1031,12 +1135,11 @@ addEventListener('scroll',()=>scrollHandlers.forEach(f=>f()),{passive:true})
 function turn(h){
  const surface=h.querySelector('.spinHero'),img=surface.querySelector('img')
  const expand=()=>openProject(projects.find(p=>p[0]==='peak'))
- let origin,initial=0,frame=0,last=0,dragged=false
+ let origin,initial=0,frame=0,dragged=false
+ const player=spinFrames(img,'media/peak-spin/')
  function set(n){
   frame=(n%48+48)%48
-  const next=new Image(),req=++last
-  next.src='media/peak-spin/s/'+String(frame).padStart(2,'0')+'.webp'
-  next.decode().then(()=>{if(req===last)img.src=next.src}).catch(()=>{})
+  player.show(frame,true)
   surface.setAttribute('aria-valuenow',frame)
   surface.setAttribute('aria-valuetext',frame*7.5+'°')
  }
@@ -1150,7 +1253,7 @@ if(rail){
 }
 const project=list.find(([id])=>id===query.get('project'))
 const film=films.find(([id])=>included(id)&&id===query.get('film'))
-const short=shorts.find(([id])=>included(id)&&id===query.get('short'))
+const short=[...shorts,...reels.map(x=>[x.id])].find(([id])=>included(id)&&id===query.get('short'))
 if(extra.some(x=>x.id===query.get("project")))inspectWork(extra.find(x=>x.id===query.get("project")))
 else if(project)openProject(project,query.get('view'))
 else if(film)openFilm(film)

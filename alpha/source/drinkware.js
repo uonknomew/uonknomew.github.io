@@ -129,7 +129,7 @@ function grain(bamboo) {
 
 function shell(group, map, jar, H, mask) {
   const enamel = new T.MeshPhysicalMaterial({
-    map, roughness: jar ? .42 : .31, clearcoat: jar ? .34 : 1, clearcoatRoughness: jar ? .23 : .04
+    map, roughness: jar ? .5 : .36, clearcoat: jar ? .22 : .47, clearcoatRoughness: jar ? .31 : .2
   })
   const base = finish(jar ? 0xd4d3d0 : 0xbfc4c9, .37, jar ? .14 : .89)
   const foot = jar
@@ -170,7 +170,7 @@ async function whim(group, map, mask, brush, color, pause) {
   turn(group,'Seal',finish(0x161617,.71),[[54,80.8],[56.15,80.9],[56.3,81.3],[56.3,82.6],[54,82.8]])
   if(pause) await pause()
   const top = new T.MeshPhysicalMaterial({
-    color, roughness: .55, metalness: .83, anisotropy: .62, anisotropyRotation: Math.PI/2,
+    color, roughness: .48, metalness: .91, anisotropy: .48, anisotropyRotation: Math.PI/2,
     roughnessMap: brush, bumpMap: brush, bumpScale: .00006
   })
   turn(group,'Radially brushed lid',top,[

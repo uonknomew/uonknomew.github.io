@@ -1,3 +1,4 @@
+import {browserFeed} from './browser.js'
 import * as T from 'three'
 import {arc} from './tour.js'
 import {phone,laptop} from './devices.js'
@@ -34,22 +35,93 @@ const blob = (() => { const c = document.createElement('canvas'); c.width = c.he
 
 // Studio views use the original turntables. Free rotation stays on the 3D models.
 const TAU = Math.PI * 2, wrap = (i, n) => ((i % n) + n) % n, shelves = {}
-function shelf(src) { return shelves[src] ||= (() => { const m = SPINS[src], small = [], sharp = new Map(), url = (d, i) => `spin/${src}/${d}/${i}.webp`
-  const load = i => small[i] ||= fetch(url('s', i)).then(r => { if (!r.ok) throw Error(url('s', i)); return r.blob() }).then(b => (small[i].blob = b), e => { small[i] = null; throw e })
-  const hd = i => { if (!sharp.has(i)) { sharp.set(i, fetch(url('hd', i)).then(r => r.blob()).catch(() => null)); if (sharp.size > 14) sharp.delete(sharp.keys().next().value) } return sharp.get(i) }
-  let all; const rest = () => all ||= (async () => { const q = []; for (const s of [8, 4, 2, 1]) for (let k = 0; k <= m.n / 2; k += s) for (const i of [k, m.n - k]) { const x = wrap(i, m.n); q.includes(x) || q.push(x) } await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) await load(q.shift()).catch(() => {}) })) })()
-  return { m, load, hd, rest, near: i => { for (let d = 0; d <= m.n / 2; d++) for (const x of [i + d, i - d]) { const k = wrap(x, m.n); if (small[k]?.blob) return k } return -1 }, blob: i => small[i].blob } })() }
+// Keep compressed frames near the current view. An idle product should
+// never queue an entire turntable ahead of the next project or video.
+function shelf(src) {
+  if(shelves[src]) return shelves[src]
+  const m=SPINS[src], small=new Map(), large=new Map()
+  function load(i, hd=false) {
+    const cache=hd?large:small
+    if(!cache.has(i)){
+      const path=`spin/${src}/${hd?'hd/'+(i/2):'s/'+i}.webp`
+      const request=fetch(path).then(r=>{
+        if(!r.ok) throw Error(path)
+        return r.blob()
+      }).catch(e=>{ if(cache.get(i)===request) cache.delete(i); throw e })
+      cache.set(i,request)
+    }
+    const value=cache.get(i)
+    cache.delete(i)
+    cache.set(i,value)
+    if(cache.size>(hd?6:32)) cache.delete(cache.keys().next().value)
+    return value
+  }
+  return shelves[src]={m,load}
+}
 const bitmap = b => createImageBitmap(b, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none', imageOrientation: 'flipY' })
 function spinner(it) { const S = shelf(it.src), { m } = S, g = new T.Group(), map = new T.Texture(), mat = new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, premultipliedAlpha: true }), face = new T.Mesh(new T.PlaneGeometry(m.w, m.h), mat)
   map.colorSpace = T.SRGBColorSpace; map.premultiplyAlpha = false; map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = T.LinearFilter; face.renderOrder = 5; g.add(face)
   const up = Math.atan(.1); face.rotation.x = -up; face.position.set(m.x, m.oy + m.y * Math.cos(up), -m.y * Math.sin(up)) // same camera height as the pictures were taken from
-  let shown = '', want = '', w0 = 0, h0 = 0, dead = false
-  const put = async (key, b) => { if (key === shown || key === want) return; want = key; const bmp = b && await bitmap(b).catch(() => null); if (!bmp || dead || want !== key) return bmp?.close(); const old = map.image; if (bmp.width !== w0 || bmp.height !== h0) { map.dispose(); w0 = bmp.width; h0 = bmp.height } map.image = bmp; map.needsUpdate = true; shown = key; want = ''; mat.visible = true; kick(); setTimeout(() => old?.close?.(), 120) }
-  mat.visible = false
-  g.userData = { h: m.oh, w: m.ow, r: m.r - .1, spin: { step: TAU / (m.n / 2),
-    turn(a, still) { const i = wrap(Math.round(a / TAU * m.n), m.n), k = S.near(i); if (still && i % 2 === 0) { const j = i / 2; if (shown === 'h' + j || want === 'h' + j) return; S.hd(j).then(b => { if (b && this.last === i) put('h' + j, b) }); if (shown[0] !== 'h') k >= 0 && put('s' + k, S.blob(k)) } else if (k >= 0) put('s' + k, S.blob(k)); this.last = i } },
-    end() { dead = true; map.image?.close?.(); map.dispose(); mat.dispose(); face.geometry.dispose() } }
-  return S.load(0).then(b => put('s0', b)).then(() => { S.rest(); return g }) }
+  let shown=-1, target=0, settled=false, sharp=false, pending=false, dead=false, timer
+  function display(bmp,i,hd){
+    const old=map.image
+    if(old && (bmp.width!==old.width || bmp.height!==old.height)) map.dispose()
+    map.image=bmp
+    map.needsUpdate=true
+    shown=i
+    sharp=hd
+    kick()
+    old?.close()
+  }
+  // Coalesce pointer events while decoding. Keep the last good frame on
+  // screen if a file is missing, and let the next gesture request it again.
+  async function draw(){
+    if(pending || dead) return
+    pending=true
+    try {
+      while(!dead && (shown!==target || (settled && !sharp))){
+        const i=target, hd=settled && shown===i
+        try {
+          const bytes=await S.load(i,hd)
+          if(dead || (hd && (!settled || i!==target))) continue
+          const bmp=await bitmap(bytes)
+          if(dead || (i!==target && (settled || target===shown))) bmp.close()
+          else display(bmp,i,hd)
+        } catch {
+          if(i===target) break
+        }
+      }
+    } finally {pending=false}
+  }
+  async function neighbors(i){
+    for(const delta of [1,-1,2,-2]){
+      if(dead || !settled || target!==i) return
+      await S.load(wrap(i+delta,m.n)).catch(()=>{})
+    }
+  }
+  g.userData={h:m.oh,w:m.ow,r:m.r-.1,spin:{
+    step:TAU/(m.n/2),
+    turn(a,still){
+      const i=wrap(Math.round(a/TAU*m.n),m.n)
+      const rest=still && i%2===0
+      if(target===i && settled===rest) return
+      target=i
+      settled=rest
+      clearTimeout(timer)
+      draw()
+      if(rest) timer=setTimeout(()=>neighbors(i),180)
+    }
+  },end(){
+    dead=true
+    clearTimeout(timer)
+    map.image?.close()
+    map.dispose()
+    mat.dispose()
+    face.geometry.dispose()
+  }}
+  return S.load(0).then(bitmap).then(bmp=>{ display(bmp,0,false); return g })
+    .catch(e=>{ g.userData.end(); throw e })
+}
 const compact = () => matchMedia('(max-width:760px), (max-aspect-ratio:4/5)').matches && !matchMedia('(max-height:520px) and (orientation:landscape)').matches
 const portrait = () => innerHeight > innerWidth * 1.05
 
@@ -85,7 +157,9 @@ async function build(it, pause){
   }
   if(it.src==='inca' || it.studio) return spinner(it).then(o=>{o.position.y=-o.userData.h/2;return o})
   if(it.kind==='model') return it.src==='peak'?peak():drinkware(it.src,pause)
-  const feed=display(()=>calm,paintControls,kick,clips,map=>R.initTexture(map))
+  const feed=it.kind==='wide' ?
+    browserFeed(()=>calm,paintControls,kick,ITEMS.filter(x=>x.kind==='wide'),map=>R.initTexture(map),L) :
+    display(()=>calm,paintControls,kick,clips,map=>R.initTexture(map))
   const o=it.kind==='phone'||it.kind==='card' ? await phone(feed.material,it.ar || 9/16,pause,kick) : await laptop(feed.material,it.ar,it.go || it.client,pause,kick)
   o.userData.feed=feed
   Object.defineProperty(o.userData,'video',{get:()=>feed.video})
@@ -124,7 +198,7 @@ function updateTour(on) {
 function prepareNext(i) {
   const it=ITEMS[i]
   if(prepared || !it || it.kind==='app' || it.src==='inca' ||
-      (it.kind==='phone' && ITEMS[cur].kind==='phone')) return
+      (['wide','phone'].includes(it.kind) && ITEMS[cur].kind===it.kind)) return
   const plan=prepared={i}
   plan.ready=(async()=>{
     let o
@@ -198,6 +272,7 @@ tour.onclick = () => {
   }
   if (!elapsed && (cur === highlights[highlights.length-1] || ITEMS[cur].src==='inca')) pick(highlights[0], true)
   history.replaceState(null,'', location.pathname + location.search)
+  resetDetail()
   updateTour(true)
   kick()
 }
@@ -221,7 +296,7 @@ const tiles = []
 for (const [g, label] of GROUPS) { const d = document.createElement('div'), s = document.createElement('small'); s.textContent = label[L]; d.append(s)
   ITEMS.forEach((it, i) => { if (it.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.name[L] + ', ' + it.client); b.dataset.name = it.name[L]; if (it.kind === 'model') b.className = 'cut'
     b.style.backgroundImage = `url(tiles/${it.id}.webp)`; b.onclick = () => pick(i); tiles[i] = b; d.append(b) }); $('#roster').append(d) }
-function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .93 : .9) / w, innerHeight * (pt ? .27 : .5)) + 'px' }
+function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .86 : .74) / w, innerHeight * (pt ? .22 : .39)) + 'px' }
 // Keep the last rendered frame on screen while the next exhibit loads.
 // The compositor carries the outgoing pose, so we never need a GPU readback.
 let arrival=1, moving
@@ -229,8 +304,8 @@ const demoPanel=$('#demo')
 function transition(node,incoming,direction){
   moving?.cancel()
   if(calm)return
-  const rest={translate:'0px 0px',opacity:1,filter:'blur(0px)'}
-  const edge={translate:(direction*(incoming?5:-6))+'vw 0px',opacity:incoming ? .08 : .30,filter:'blur(6px)'}
+  const rest={translate:'0px 0px',opacity:1}
+  const edge={translate:(direction*(incoming?5:-6))+'vw 0px',opacity:incoming ? .08 : .30}
   moving=node.animate(incoming?[edge,rest]:[rest,edge],{
     duration:incoming?425:175,
     easing:incoming?'cubic-bezier(.14,.78,.2,1)':'cubic-bezier(.48,0,.7,.52)',
@@ -245,22 +320,83 @@ function introduce(node,dir,delay=0){
     {translate:'0px 0px',filter:'blur(0px)',opacity:1}
   ],{duration:420,delay,fill:'backwards',easing:'cubic-bezier(.18,.75,.19,1)'})
 }
+// Inspect a real point on the object. Use the same projection as the viewer,
+// so the detail remains under the centre of the stage in portrait too.
+const details={
+  peak:[.24,.35,2.52,-.76,.12,.19],
+  whim:[.50,-.09,2.05,.62,.22,.21],
+  steel:[.37,.19,2.54,-.43,.68,.14],
+  phone:[.17,Math.PI-.29,3.35,.19,.68,-.081]
+}
+let inspection,glide,panX=0,panY=0
+function resetDetail(restore=true){
+  if(restore && inspection)[rx,ry,zoom]=inspection
+  if(restore && (inspection||glide))zt=zoom
+  inspection=glide=null
+  panX=panY=0
+  root.classList.remove('inspecting')
+  $('#acts .inspect')?.setAttribute('aria-pressed','false')
+}
+function inspect(){
+  if(!obj || obj.userData.spin)return
+  const it=ITEMS[cur], detail=details[it.kind==='phone'?'phone':it.src]
+  if(!detail)return
+  $('#hint').classList.remove('on')
+  stopTour()
+  inn=null
+  const [x,y,z,u,v,w]=detail
+  const p=new T.Vector3(u,v,w).applyEuler(new T.Euler(x,y,0,'XYZ'))
+  const scale=innerHeight*z/(2*Math.tan(cam.fov*Math.PI/360)*(cam.position.z-p.z))
+  const [pitch,yaw,level,offX,offY]=inspection ? [...inspection,0,0] : [x,y,z,p.x*scale,-p.y*scale]
+  inspection=inspection ? null : [rx,ry,zt]
+  root.classList.toggle('inspecting',!!inspection)
+  $('#acts .inspect').setAttribute('aria-pressed',String(!!inspection))
+  const angle=ry+Math.atan2(Math.sin(yaw-ry),Math.cos(yaw-ry))
+  glide={start:performance.now(),from:[rx,ry,zoom,panX,panY],to:[pitch,angle,level,offX,offY]}
+  kick()
+}
+function moveDetail(now){
+  const u=calm?1:T.MathUtils.clamp((now-glide.start)/760,0,1)
+  const k=1-(1-u)**4*(1+4*u)
+  const {from,to}=glide
+  ;[rx,ry,zoom,panX,panY]=from.map((v,i)=>v+(to[i]-v)*k)
+  zt=zoom
+  dirty=true
+  if(u===1)glide=null
+}
+const notice=document.createElement('div')
+notice.id='sceneNotice'
+notice.setAttribute('role','status')
+notice.hidden=true
+canvas.after(notice)
+let loadingTimer, failed=false
+function busy(on){
+  clearTimeout(loadingTimer)
+  notice.hidden=true
+  canvas.setAttribute('aria-busy',String(on))
+  if(on) loadingTimer=setTimeout(()=>{
+    notice.textContent=t('Načítám náhled…','Loading preview…')
+    notice.hidden=false
+  },320)
+}
 let studioView=false
 function pick(i, quiet, velocity=0, studio=false) {
 
   if(!quiet) stopTour()
   i=wrap(i,ITEMS.length)
-  if(i===cur && studio===studioView) return
+  if(!failed && i===cur && studio===studioView) return
+  failed=false
+  resetDetail()
   studioView=studio
   const it=studio ? {...ITEMS[i],studio:true,turn:0} : ITEMS[i]
   const my=++job, old=ITEMS[cur]
-  const reuse=it.kind==='phone' && old?.kind==='phone' && obj?.userData.feed
+  const reuse=['phone','wide'].includes(it.kind) && old?.kind===it.kind && obj?.userData.feed
   let direction=i>cur?1:-1
-  if(Math.abs(i-cur)===(reuse?clips.length:ITEMS.length)-1) direction*=-1
+  if(Math.abs(i-cur)===(reuse && it.kind==='phone'?clips.length:ITEMS.length)-1) direction*=-1
   if(wheel && !wheel.done){clearTimeout(wheel.timer);wheel=null}
   if($('#film').open) $('#film').close()
   cur=i
-  closeUp=it.kind==='wide'
+  if(!reuse)closeUp=it.kind==='wide'
   root.classList.toggle('bannerView',closeUp)
   root.classList.toggle('space',!!it.me)
   root.classList.toggle('demoing',it.kind==='app')
@@ -284,7 +420,7 @@ function pick(i, quiet, velocity=0, studio=false) {
   if(!old && !calm) tiles.forEach((b,k)=>introduce(b,0,Math.min(k,20)*14))
   layer ^= 1
   const bg=layers[layer]
-  bg.style.backgroundImage=''
+  bg.style.background=''
   bg.style.setProperty('--a',it.bg[0])
   bg.style.setProperty('--b',it.bg[1])
   bg.classList.toggle('bannerLight',closeUp)
@@ -299,6 +435,13 @@ function pick(i, quiet, velocity=0, studio=false) {
   root.classList.toggle('lite', !!it.lite); $('#client').textContent = it.me ? 'Bárt Brabec' : it.name[L] + ' · ' + it.client; $('#line').textContent = it.line[L]
   const a = $('#acts'); a.replaceChildren(); const add = (tag, text, cls, on) => { const b = document.createElement(tag); b.textContent = text; if (cls) b.className = cls; on(b); a.append(b); return b }
 
+  if(!studio && (details[it.src] || it.kind==='phone'))add('button','','inspect',b=>{
+    b.setAttribute('aria-pressed','false')
+    b.title=t('Prohlédnout detail','Inspect detail')
+    b.setAttribute('aria-label',b.title)
+    b.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5 21 21M7 10h6"/><path d="M10 7v6"/></svg>'
+    b.onclick=inspect
+  })
   if(it.kind==='phone' || it.kind==='card'){
     add('button',t('Přehrát','Watch'),'watch',b=>b.onclick=watch)
     if(it.sound) add('button','','quiet audio',b=>b.onclick=()=>{
@@ -310,6 +453,14 @@ function pick(i, quiet, velocity=0, studio=false) {
     })
   }
   if(it.src==='peak'){
+    if(it.href){
+      const shop=document.createElement('a')
+      shop.href=it.href
+      shop.target='_blank'
+      shop.rel='noopener'
+      shop.textContent=it.client+' ↗'
+      $('#client').replaceChildren(it.name[L]+' · ',shop)
+    }
     $('#line').textContent=studio ? t('Tažením do stran si prohlédněte švy a látku.','Drag sideways to see the stitching and fabric.') :
       t('Otočte si tašku nebo se podívejte na původní snímky z Blenderu.','Rotate the bag or see my original Blender renders.')
     add('button',studio ? t('Zpět do 3D','Free rotation') : 'Studio 360°','studioView',b=>b.onclick=()=>pick(i,false,0,!studio))
@@ -317,11 +468,13 @@ function pick(i, quiet, velocity=0, studio=false) {
   if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{obj?.userData.replay?.(); kick()})
   if (it.kind==='wide') add('button',t('Zvětšit','Expand'),'expand',b=>b.onclick=expandBanner)
   if (it.yt) add('button', t('Pustit celé video', 'Watch the whole video'), '', b => b.onclick = () => film(it))
-  if (it.href) add('a', it.go + ' ↗', it.sound || it.kind==='wide' || it.src==='peak' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
+  if (it.href && it.src!=='peak') add('a', it.go + ' ↗', it.sound || it.kind==='wide' || it.src==='peak' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
   if (it.me) add('button', t('Napište mi', 'Say hello'), '', b => b.onclick = e => { e.stopPropagation(); card(true) })
   if (!quiet) history.replaceState(null, '', '#' + it.id)
+  busy(!reuse)
   if(reuse) {
     reuse.select(it,direction,velocity)
+    frame()
     paintControls()
     kick()
     return
@@ -359,6 +512,7 @@ function pick(i, quiet, velocity=0, studio=false) {
     obj=o
     turn.add(o)
     frame()
+    busy(false)
     root.dataset.ready='1'
     if(!it.me && !calm) inn=performance.now()
     paintControls()
@@ -367,8 +521,15 @@ function pick(i, quiet, velocity=0, studio=false) {
   kick()
 }
 function fallback(it) {
+  busy(false)
+  failed=true
+  const retry=document.createElement('button')
+  retry.textContent=t('Zkusit načíst znovu','Retry preview')
+  retry.onclick=()=>pick(cur,false,0,studioView)
+  notice.replaceChildren(retry)
+  notice.hidden=false
   moving?.cancel();R.clear();demoPanel.hidden=true;demoPanel.replaceChildren()
-  layers[layer].style.backgroundImage='url(tiles/'+it.id+'.webp),linear-gradient(103deg,var(--a) 57%,var(--b) 57.1%)'
+  layers[layer].style.backgroundImage='url(tiles/'+it.id+'.webp),radial-gradient(ellipse at 42% 34%,var(--a),var(--b))'
   layers[layer].style.backgroundSize='auto 40%,cover'
   layers[layer].style.backgroundPosition='center'
   layers[layer].style.backgroundRepeat='no-repeat'
@@ -423,7 +584,7 @@ function frame(){
     // Size the actual print plane, allowing for the position of the hinge.
     // Head-on the lid sits .57 behind the origin and its centre .19 above.
     const screenWidth=px*3.05*cam.position.z/(cam.position.z+.57)
-    const span=Math.min(w*(compact()?.889:.80),available*(ITEMS[cur].ar<3 ? 1.74 : 1.92))
+    const span=Math.min(w*(compact()?.83:.80),available*1.73)
     zt=Math.max(1,span/screenWidth)
     // Keep the entire top bezel just under the header. Blend back to
     // the centre of the model when the visitor pulls out to rotate.
@@ -448,6 +609,7 @@ function loop(now){
   const dt=Math.max(.001,Math.min(.08,(now-last)/1000))
   last=now
   tickTour(now)
+  if(glide) moveDetail(now)
   const data=obj?.userData
   if(!data || data.app){ if(touring && data) kick(); return }
   const u=inn&&!calm ? Math.min(1,Math.max(0,(now-inn)/610)) : 1
@@ -465,15 +627,16 @@ function loop(now){
   // A tilted keyboard comes toward the viewer. Lift the frame slightly
   // so its lower edge clears the controls, without shrinking the banners.
   const lift=data.device==='mac' && !closeUp ? .056*innerHeight*T.MathUtils.smoothstep(rx,.35,1.3) : 0
-  const offsetY=baseY-focusShift*Math.max(0,zoom-1)+lift
-  if(cam.zoom!==zoom || cam.view.offsetY!==offsetY){
+  const offsetY=baseY-focusShift*Math.max(0,zoom-1)+lift+panY
+  if(cam.zoom!==zoom || cam.view.offsetY!==offsetY || cam.view.offsetX!==panX){
+    cam.view.offsetX=panX
     dirty=true
     cam.zoom=zoom
     cam.view.offsetY=offsetY
     cam.updateProjectionMatrix()
   }
-  blob.visible=!sp&&!ITEMS[cur].me && Math.abs(rx)<.38
-  blob.material.opacity=Math.max(0,.5-Math.abs(rx)*1.3)*(1-entry)
+  blob.visible=!sp&&!ITEMS[cur].me && !inspection && Math.abs(rx)<.55
+  blob.material.opacity=(.39-.39*T.MathUtils.smoothstep(Math.abs(rx),.08,.55))*(1-entry)
   data.pose?.(rx,turn.rotation.y)
   data.update?.(now,calm)
   const sliding=data.feed?.update(now)
@@ -481,7 +644,7 @@ function loop(now){
   // decoded frame, an actual move, or a new interaction.
   if(!data.feed || inn || sliding || dirty || zoom!==zt) R.render(scene,cam)
   dirty=false
-  if(!document.hidden && (touring || inn || data.update || sliding || zoom!==zt))kick(false)
+  if(!document.hidden && (glide || touring || inn || data.update || sliding || zoom!==zt))kick(false)
 }
 
 // A vertical gesture on the screen changes clips. The bezel, stand and space
@@ -510,7 +673,7 @@ function onScreen(e) {
   const mesh=obj?.userData.face
   if(!mesh) return false
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
-  return ray.intersectObject(mesh,false).length>0
+  return ray.intersectObject(mesh,false)[0]?.uv || false
 }
 // On rotation, pull back to show the keyboard and lid. Keep manual zoom
 // independent so a pinch or a resize doesn't undo the visitor's choice.
@@ -527,6 +690,7 @@ let pinch=0
 const clampZ=z=>Math.max(.7,Math.min(3.4,z))
 canvas.addEventListener('pointerdown', e=>{
   if(e.button || !obj || ITEMS[cur].me || obj.userData.app)return
+  if(glide && inspection)glide=null
   if(inn){ry=turn.rotation.y;inn=null;moving?.cancel();kick()}
   canvas.setPointerCapture(e.pointerId)
   pts.set(e.pointerId,e)
@@ -599,7 +763,11 @@ function release(e) {
     releaseClip(d.amount,speed)
   }
   if(d.mode==='tap'&&d.screen) {
-    if(ITEMS[cur].kind==='wide')expandBanner()
+    if(ITEMS[cur].kind==='wide'){
+      const tab=obj.userData.feed.tab(d.screen)
+      if(tab) pick(ITEMS.indexOf(tab))
+      else expandBanner()
+    }
     else if(ITEMS[cur].yt) film(ITEMS[cur])
     else if(obj?.userData.device==='phone')watch()
   }
@@ -608,6 +776,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addE
 let wheel=null
 canvas.addEventListener('wheel',e=>{
   if(!obj||ITEMS[cur].me||obj.userData.app)return
+  if(glide && inspection)glide=null
   e.preventDefault()
   stopTour()
   if(drag || !e.deltaY)return
@@ -651,13 +820,13 @@ canvas.addEventListener('dblclick',e=>{
 })
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]'))return
-  if(e.key==='Escape'){ stopTour();card(false);return }
+  if(e.key==='Escape'){ if(inspection){inspect();return} stopTour();card(false);return }
   if(e.target===canvas&&!ITEMS[cur].me&&['ArrowDown','ArrowUp','+','=','-','Home'].includes(e.key)) {
     e.preventDefault()
     stopTour()
     leaveCloseUp(e.key.startsWith('Arrow'))
     const step=e.key==='ArrowDown'?1:-1
-    if(e.key==='Home'){zt=1;rx=ry=0}
+    if(e.key==='Home'){resetDetail();zt=1;rx=ry=0}
     else if(e.key.startsWith('Arrow')){
       if(ITEMS[cur].kind==='phone')stepClip(step)
       else if(obj?.userData.spin||e.shiftKey)ry+=step*(obj?.userData.spin?.step||Math.PI/12)
@@ -763,7 +932,7 @@ dialog.onclose=()=>{
   if(!document.hidden)play(obj?.userData.video)
   kick()
 }
-addEventListener('resize',()=>{fit();frame();kick()})
+addEventListener('resize',()=>{resetDetail();fit();frame();kick()})
 function syncPlayback(){
   clock=0
   if(document.hidden || $('#folioShare[open]'))obj?.userData.video?.pause()

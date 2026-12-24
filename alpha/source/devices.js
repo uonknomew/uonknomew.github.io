@@ -1,3 +1,4 @@
+import {emblem} from './emblem.js'
 import * as T from 'three'
 import {keyboard} from './keyboard.js'
 
@@ -54,9 +55,30 @@ function assembly(repaint){
   }
   const print=(o,x,y,z,w,h,m)=>mesh(o,new T.PlaneGeometry(w,h),m,x,y,z)
   const logo=(o,y,z,w)=>{
-    const map=new T.TextureLoader().load('../assets/mark.webp',()=>repaint?.())
-    map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
-    print(o,0,y,z,w,w,new T.MeshBasicMaterial({map,transparent:true,toneMapped:false})).rotation.y=Math.PI
+    const points=a=>a.map(([x,y])=>new T.Vector2(x,y))
+    const outlines=emblem.map(([rim,...holes])=>{
+      const path=new T.Shape(points(rim))
+      path.holes=holes.map(h=>new T.Path(points(h)))
+      return path
+    })
+    const geo=new T.ExtrudeGeometry(outlines,{depth:2.4,bevelSegments:2,bevelThickness:1.55,bevelSize:.72})
+    // Flush polished metal. Reflect a pair of tall windows as the case turns.
+    const mirror=finish(0x48484a,1,.12)
+    mirror.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec2 stamp;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstamp=position.xy/2048.;')
+      shader.fragmentShader='varying vec2 stamp;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 ray=reflect(normalize(-vViewPosition),normal);
+        float s=dot(stamp,vec2(.65,.46))+dot(ray,vec3(.82,.48,.0));
+        float a=smoothstep(.22,.255,s)*(1.-smoothstep(.26,.65,s));
+        float b=1.-smoothstep(.02,.045,abs(s+.48));
+        float edge=pow(1.-abs(normal.z),2.);
+        outgoingLight=outgoingLight*.28+vec3(.94,.97,1.)*(.018+.64*a+.37*b+.16*edge+.055*abs(s));
+        #include <opaque_fragment>`)
+    }
+    const inlay=mesh(o,geo,mirror,0,y,z)
+    inlay.name='Polished inlay'
+    inlay.scale.setScalar(w/2048)
+    inlay.rotation.y=Math.PI
   }
   const ink=(w,h,draw)=>{
     const c=document.createElement('canvas');c.width=w;c.height=h
@@ -121,36 +143,38 @@ export async function phone(material,aspect,pause,repaint){
   panel(p,porcelain,17.75,55.2,-5.04,30.1,29.7,.45,8.5,.20)
   // The lens stacks have a metal barrel, black seal and sapphire cover.
   // The aperture and the small internal reflections sit inside the seal.
-  const window=ink(512,512,c=>{
-    c.translate(256,256)
-    const disk=(r,fill,x=0,y=0)=>{
-      c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()
+  const seal=finish(0x101018,.14,.42)
+  const rim=finish(0xfaf2e6,.8,.2)
+  const sapphire=finish(0x111320,.25,.12)
+  sapphire.transparent=true;sapphire.opacity=.115;sapphire.depthWrite=false
+  const iris=finish(0x040411,.42,.09)
+  iris.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 r=reflect(normalize(-vViewPosition),normal);
+      float a=length(r.xy-vec2(-.18,.23));
+      float b=length(r.xy-vec2(.19,-.17));
+      outgoingLight=outgoingLight*.42+vec3(.022,.035,.092)*pow(abs(r.x),2.)
+          +vec3(.13,.21,.53)*(1.-smoothstep(.01,.125,a))
+          +vec3(.064,.046,.16)*(1.-smoothstep(.025,.175,b));
+      #include <opaque_fragment>`)
+  }
+  for(const [x,y,k] of [[23.82,61.35,.86],[11.57,49,1]]){
+    // Section through each machined barrel, outside edge up to the lip,
+    // then back down into the well. Positive profile height faces the rear.
+    const lathe=(m,points)=>{
+      const profile=points.map(([r,d])=>new T.Vector2(r,d))
+      const part=new T.Mesh(new T.LatheGeometry(profile,80),m)
+      part.position.set(x,y,-5.24);part.rotation.x=-Math.PI/2;p.add(part)
     }
-    const radial=(r,...colors)=>{
-      const g=c.createRadialGradient(0,0,0,0,0,r)
-      colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
-      disk(r,g)
-    }
-    radial(255,'#04050b','#0e101d','#05070e','#10111a','#070709')
-    radial(177,'#030307','#060710','#14131f','#061027','#02040e','#232633')
-    radial(141,'#04050d','#000208','#151a35','#121327','#050711')
-    radial(96,'#03010a','#090717','#030411','#170f23')
-    for(const [r,x,y,a] of [[35,48,-49,.65],[16,8,-21,.49],[25,-51,38,.22],[58,21,-45,.14]]){
-      const g=c.createRadialGradient(x,y,0,x,y,r)
-      g.addColorStop(0,'rgba(118,153,232,'+a+')');g.addColorStop(1,'rgba(65,99,212,0)')
-      disk(r,g,x,y)
-    }
-    const g=c.createLinearGradient(-115,-210,115,210)
-    g.addColorStop(0,'#9392a236');g.addColorStop(.33,'#aeaebb14');g.addColorStop(.34,'#6e6c9403');g.addColorStop(.9,'#17132100')
-    disk(254,g)
-  })
-  for(const [x,y] of [[23.82,61.35],[11.57,49]]){
-    circle(p,edge,x,y,-5.3,7.35,.19)
-    circle(p,ivory,x,y,-5.88,7.18,1.18)
-    circle(p,steel,x,y,-6.49,7.04,.12)
-    circle(p,edge,x,y,-6.55,6.8,.10)
-    circle(p,dark,x,y,-6.6,6.14,.11)
-    print(p,x,y,-6.69,12.04,12.04,window).rotation.y=Math.PI
+    lathe(edge,[[7.67,0],[7.54,.06],[7.33,.105],[7.22,.19],[7.2,.3]])
+    lathe(rim,[[7.22,.11],[7.22,1.31],[7.19,1.42],[7.1,1.51],[6.98,1.56],[6.27,1.56],[6.2,1.49],[6.18,1.32]])
+    lathe(steel,[[7.155,1.46],[7.1,1.525],[7.01,1.565],[6.92,1.56]])
+    lathe(seal,[[6.23,.09],[6.21,1.44],[6.14,1.51],[5.98,1.51],[5.93,1.4],[5.92,.1]])
+    circle(p,dark,x,y,-5.34,6.12,.13)
+    lathe(glass,[[5.97,.45],[5.97,1.36],[5.85,1.4],[4.36*k,1.4],[4.11*k,1.29],[3.91*k,.94],[3.6*k,.72]])
+    lathe(optic,[[3.96*k,1.05],[3.72*k,.92],[3.35*k,.82],[3.22*k,.61]])
+    lathe(iris,[[3.58*k,.55],[3.12*k,.76],[2.5*k,.91],[1.75*k,1.035],[1.1*k,1.11],[.5*k,1.15],[0,1.16]])
+    lathe(sapphire,[[6.03,1.39],[5.98,1.47],[5.76,1.49],[0,1.49]])
   }
   circle(p,edge,9.9,63.15,-5.26,3.06,.22)
   circle(p,white,9.9,63.15,-5.39,2.77,.1)
@@ -245,30 +269,8 @@ export async function laptop(material,aspect,client,pause,repaint){
   panel(lid,metal,0,122,0,355.7,245.5,5.25,12.3,1.92)
   panel(lid,glass,0,122,2.54,354.1,244.3,1.15,11.3,.5)
   panel(lid,bed,0,124.4,3.12,346,224.1,.14,7)
-  const face=print(lid,0,124.4,3.34,344.6,344.6/aspect,material)
+  const face=print(lid,0,124.4,3.34,344.6,aspect>2?223.78:344.6/aspect,material)
   if(pause) await pause()
-  if (aspect>2) {
-    // A restrained browser bar. The film plane covers the entire width.
-    const desk=ink(2800,1818,c=>{
-      const g=c.createLinearGradient(0,0,2800,1818)
-      g.addColorStop(0,'#26262a');g.addColorStop(.58,'#101013');g.addColorStop(1,'#19191e')
-      c.fillStyle=g;c.fillRect(0,0,2800,1818)
-      const y=909-1400/aspect-85
-      c.fillStyle='#303033';c.fillRect(0,y,2800,86)
-      ;['#ff5e58','#febd30','#28c841'].forEach((col,i)=>{
-        c.fillStyle=col;c.beginPath();c.arc(42+i*39,y+43,12.5,0,Math.PI*2);c.fill()
-      })
-      c.fillStyle='#48484b';c.beginPath();c.roundRect(825,y+16,1150,54,14);c.fill()
-      c.fillStyle='#fbfbfd';c.textAlign='center';c.font='500 29px system-ui';c.fillText(client,1400,y+54)
-      c.strokeStyle='#c8c8cd';c.lineWidth=3.3;c.lineCap='round'
-      for(const [x,d] of [[200,-1],[273,1]]){
-        c.beginPath();c.moveTo(x,y+30);c.lineTo(x+d*13,y+43);c.lineTo(x,y+56);c.stroke()
-      }
-      c.beginPath();c.moveTo(2744,y+29);c.lineTo(2744,y+57);c.moveTo(2730,y+43);c.lineTo(2758,y+43);c.stroke()
-    })
-    print(lid,0,124.4,3.26,344.6,223.78,desk)
-    desk.transparent=false
-  }
   panel(lid,glass,0,234.1,3.38,35.7,8.2,.33,2.9)
   circle(lid,optic,0,233.5,3.58,2,.22)
   circle(lid,glint,.33,233.8,3.74,.61,.11)

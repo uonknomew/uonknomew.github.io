@@ -146,10 +146,10 @@ function showRotation(){
  rotation.className=cup?'cup':'bag'
  picture.hidden=true;rotation.hidden=false
  dispose=rotateProduct(rotation,cs=>cs,path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>',{
-   name:fullName(selected),folder:cup?'views/stream/':'../media/peak-spin/',aspect:cup?.75:4/3,limit:cup?1.8:2
+   name:fullName(selected),folder:cup?'views/stream/':'../media/peak-spin/',pixels:cup?[1152,1536]:undefined,aspect:cup?.75:4/3,limit:cup?1.8:2
  })
  view.textContent='Fotografie'
- $('#notice').textContent='Ukázka ve 3D. Pro jemnější detaily zvolte HD.'
+ $('#notice').textContent='Tažením produkt otočíte. Po zastavení se obrázek doostří.'
 }
 view.onclick=()=>{
  if(selected.alt){alt=!alt;photoView();return}

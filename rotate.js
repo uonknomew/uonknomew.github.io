@@ -1,8 +1,7 @@
 // A horizontal turntable from the studio render. Never load a model in the client.
 function rotateProduct(host,t,icon,options={}){
- const {folder='media/peak-spin/',name='Swiss Peak'}=options
+ const {folder='media/peak-spin/',name='Swiss Peak',pixels=[1920,1440]}=options
  const count=48,wrap=n=>(n%count+count)%count
- const path=(n,hd=false)=>folder+(hd?'hd':'s')+'/'+String(wrap(n)).padStart(2,'0')+'.webp'
  const hint=matchMedia('(pointer:coarse)').matches
   ?t('Otáčejte tažením. Přiblížíte dvěma prsty.','Drag to rotate. Pinch to zoom.')
   :t('Tažením otáčíte, kolečkem přiblížíte.','Drag to rotate. Scroll to zoom.')
@@ -11,7 +10,7 @@ function rotateProduct(host,t,icon,options={}){
  surface.setAttribute('aria-label',name+' 360°')
  const quality=table.querySelector('.quality'),adjust=table.querySelector('.adjust')
  const first=wrap(options.frame||0)
- let frame=first,zoom=1,x=0,y=0,hd=false,timeout,request=0,disposed=false
+ let frame=first,zoom=1,x=0,y=0,hd=true
  const pointers=new Map()
  const button=(container,text,name,fn)=>{
    const b=document.createElement('button')
@@ -22,8 +21,8 @@ function rotateProduct(host,t,icon,options={}){
    container.append(b)
    return b
  }
- const standard=button(quality,t('Běžná','Standard'),t('Běžná kvalita','Standard quality'),()=>setHD(false))
- const high=button(quality,'HD',t('Vyšší kvalita','Higher quality'),()=>setHD(true))
+ const standard=button(quality,t('Rychle','Fast'),t('Rychlý náhled','Quick preview'),()=>setHD(false))
+ const high=button(quality,pixels[0]+' px',t('Plné rozlišení','Full resolution'),()=>setHD(true))
  button(adjust,icon('M15 5l-7 7 7 7'),t('Otočit doleva','Rotate left'),()=>rotate(-1))
  const minus=button(adjust,icon('M5 12h14'),t('Oddálit','Zoom out'),()=>scale(zoom/1.3))
  button(adjust,icon('M4 10a8 8 0 1 1 2 8M4 4v6h6'),t('Výchozí pohled','Reset view'),reset)
@@ -35,33 +34,15 @@ function rotateProduct(host,t,icon,options={}){
   high.setAttribute('aria-pressed',hd)
   refresh()
  }
- // Keep the last complete frame visible while a new angle is loading.
+ const player=spinFrames(img,folder,(state)=>{
+  status.textContent=state==='missing'?t('Tento úhel není dostupný.','Angle unavailable.'):
+   state==='low'?t('K dispozici je jen rychlý náhled.','Only the quick preview is available.'):
+   state==='sharp'?t('Plné rozlišení','Full size')+' · '+pixels.join(' × '):hint
+ })
  function refresh(){
-  const ticket=++request
-  clearTimeout(timeout)
   surface.setAttribute('aria-valuenow',frame)
   surface.setAttribute('aria-valuetext',frame*360/count+'°')
-  const s=path(frame)
-  status.textContent=hint
-  function load(detail){
-   if(disposed||request!==ticket)return
-   const image=new Image()
-   image.src=path(frame,detail)
-   return image.decode().then(()=>{
-    if(disposed||request!==ticket)return
-    img.src=image.src
-    if(detail)status.textContent=hint
-   }).catch(()=>{
-    if(request===ticket)status.textContent=detail?t('HD není dostupné.','HD unavailable.'):t('Úhel se nepodařilo načíst.','Couldn’t load this angle.')
-   })
-  }
-  const ready=img.getAttribute('src')===s?Promise.resolve():load(false)
-  if(hd)timeout=setTimeout(async()=>{
-    await ready
-    if(disposed||ticket!==request)return
-    status.textContent=t('Načítám HD…','Loading HD…')
-    load(true)
-  },120)
+  player.show(frame,hd)
  }
  function rotate(n){frame=wrap(frame+n);refresh()}
  function scale(value,px=0,py=0){
@@ -75,7 +56,7 @@ function rotateProduct(host,t,icon,options={}){
   minus.disabled=zoom<=1
   plus.disabled=zoom>=(options.limit||3)
  }
- function reset(){frame=0;scale(1);refresh()}
+ function reset(){frame=first;scale(1);refresh()}
  surface.onkeydown=e=>{
   const action={ArrowLeft:()=>rotate(-1),ArrowRight:()=>rotate(1),Home:reset,End:()=>{frame=count-1;refresh()},'+':()=>plus.click(),'=':()=>plus.click(),'-':()=>minus.click()}[e.key]
   if(action){e.preventDefault();action()}
@@ -99,23 +80,64 @@ function rotateProduct(host,t,icon,options={}){
   const gap=pointers.size===2?distance():0
   pointers.set(e.pointerId,e)
   if(gap){scale(zoom*distance()/gap);return}
-  if(e.shiftKey&&zoom>1){x+=e.clientX-last.clientX;y+=e.clientY-last.clientY;scale(zoom);return}
+  if(zoom>1 && (e.shiftKey||e.pointerType!=='mouse')){x+=e.clientX-last.clientX;y+=e.clientY-last.clientY;scale(zoom);return}
   remainder+=(e.clientX-last.clientX)*count/Math.min(surface.clientWidth,760)
   const steps=Math.trunc(remainder)
   if(steps){remainder-=steps;rotate(steps)}
  }
- setHD(false)
+ setHD(true)
  scale(1)
- // Warm the lightweight sequence only after opening this view. HD is per angle.
- let next=1
- async function warm(){
-  while(!disposed&&next<count){
-   const n=next++,image=new Image()
-   image.fetchPriority='low'
-   image.src=path(first+(n%2?-(n+1)/2:n/2))
-   try{await image.decode()}catch{}
+ return ()=>{player.stop();pointers.clear()}
+}
+
+// One lightweight decode at a time. If the pointer gets ahead of the
+// connection, show the next complete frame and skip obsolete requests.
+function spinFrames(img,folder,notify=()=>{}){
+ let target=0,ticket=0,stopped=false,pending=false,timer,sharp=-1
+ const cache=new Map()
+ const path=(n,hd)=>folder+(hd?'hd':'s')+'/'+String((n+48)%48).padStart(2,'0')+'.webp'
+ function load(n,hd=false,priority='auto'){
+  const url=path(n,hd)
+  if(cache.has(url))return cache.get(url)
+  const next=new Image()
+  next.fetchPriority=priority
+  next.src=url
+  const result=next.decode().then(()=>next.src,()=>{cache.delete(url);return null})
+  if(!hd){
+   cache.set(url,result)
+   if(cache.size>10)cache.delete(cache.keys().next().value)
   }
+  return result
  }
- if(!navigator.connection?.saveData){warm();warm();warm()}
- return ()=>{disposed=true;clearTimeout(timeout);pointers.clear()}
+ async function paint(){
+  pending=true
+  let n
+  do{
+   n=target
+   const src=await load(n)
+   if(stopped)break
+   if(src && sharp!==ticket)img.src=src
+   if(!src && n===target && sharp!==ticket)notify('missing')
+  }while(n!==target)
+  pending=false
+ }
+ return {
+  show(n,full){
+   const id=++ticket
+   clearTimeout(timer)
+   target=n
+   notify('loading')
+   if(!pending)paint()
+   timer=setTimeout(async()=>{
+    if(full){
+     const src=await load(n,true)
+     if(stopped||ticket!==id)return
+     if(src){sharp=id;img.src=src;notify('sharp')}
+     else notify('low')
+    }
+    if(!navigator.connection?.saveData)for(const d of [-1,1])load(n+d,false,'low')
+   },130)
+  },
+  stop(){stopped=true;clearTimeout(timer);cache.clear()}
+ }
 }
