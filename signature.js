@@ -130,9 +130,9 @@
     else show(full)
   }
   function schedule(){
+    // The name stays frozen by default so the hero reads as one identity.
+    // Tapping the mark (or the motion toggle) still changes it on purpose.
     clearTimeout(timer)
-    if(document.hidden || paused || $('dialog[open]'))return
-    timer=setTimeout(advance,title.classList.contains('alias')?7900:active===short?4800:3900)
   }
   function controls(){
     title.classList.toggle('frozen',paused)
