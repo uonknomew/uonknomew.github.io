@@ -3,7 +3,7 @@ import * as T from 'three'
 // One picture or movie on a screen. The poster is there from the moment the
 // piece is built. The movie only runs while its piece is on stage.
 export function display(changed, repaint, upload) {
-  const uniforms = { currentFrame: { value: null } }
+  const uniforms = { currentFrame: { value: null }, slip: { value: new T.Vector2() } }
   const material = new T.ShaderMaterial({
     uniforms, toneMapped: false,
     vertexShader: `
@@ -15,7 +15,12 @@ export function display(changed, repaint, upload) {
     fragmentShader: `
       varying vec2 coord;
       uniform sampler2D currentFrame;
-      void main() { gl_FragColor=texture2D(currentFrame,coord); }`
+      uniform vec2 slip;
+      void main() {
+        vec2 p=coord+slip;
+        if(min(p.x,p.y)<0. || max(p.x,p.y)>1.)discard;
+        gl_FragColor=texture2D(currentFrame,p);
+      }`
   })
   let it, poster, video, movie, callback, ended = false, reveal
   const visible = new Promise(done => { reveal = done })
@@ -75,6 +80,7 @@ export function display(changed, repaint, upload) {
   }
   return {
     material, select, start, stop,
+    slide(x, y) { uniforms.slip.value.set(x, y) },
     get ready() { return Promise.race([visible, new Promise(done => setTimeout(done, 900))]) },
     get video() { return video },
     update() { return !!(video && !video.requestVideoFrameCallback && !video.paused) },

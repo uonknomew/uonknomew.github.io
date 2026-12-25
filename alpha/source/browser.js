@@ -58,13 +58,14 @@ function page(it,items,lang,repaint){
  return {box,map,ready,end(){dead=true;map.dispose();el.width=el.height=1}}
 }
 export function browserFeed(reduced,changed,repaint,items,upload,lang){
- const u={progress:{value:1},signX:{value:1},waiting:{value:0}}
+ const u={slip:{value:new T.Vector2()},progress:{value:1},signX:{value:1},waiting:{value:0}}
  for(const k of ['oldPage','newPage','oldAd','newAd','oldBox','newBox'])u[k]={value:null}
  const material=new T.ShaderMaterial({
   uniforms:u,toneMapped:false,
-  vertexShader:`varying vec2 p;
-   void main(){p=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 p;
+  vertexShader:`varying vec2 p0;
+   void main(){p0=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 p0;
+   uniform vec2 slip;
    uniform sampler2D oldPage,newPage,oldAd,newAd;
    uniform vec4 oldBox,newBox;
    uniform float progress,signX,waiting;
@@ -74,6 +75,8 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
     return texture2D(page,vec2(point.x,1.-point.y));
    }
    void main(){
+    vec2 p=p0+slip;
+    if(p.x<0. || p.x>1.)discard;
     float t=progress;
     if(p.y<.139){
      gl_FragColor=texture2D(newPage,vec2(p.x,1.-p.y));
@@ -112,6 +115,7 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
  }
  return {
   material,select,
+  slide(x){u.slip.value.set(x,0)},
   start(){running=true;active?.feed.start()},
   stop(){running=false;active?.feed.stop()},
   tab(uv){return uv && uv.y>.86 && uv.y<.914 ? items[Math.floor(uv.x*items.length)] : null},

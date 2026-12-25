@@ -304,6 +304,10 @@ export async function drinkware(src,pause) {
     one.rotation.y = bottles ? -.61 : side*.04
     group.add(one)
   }
-  group.userData = {h,w:bottles ? 1.51 : 2.58,r:1.35,ready:Promise.all(pending)}
+  const parts = group.children.map(o => ({ o, x: o.position.x, turn: o.rotation.y }))
+  group.userData = {h,w:bottles ? 1.51 : 2.58,r:1.35,ready:Promise.all(pending),
+    rig({gap,spin}, unit) {
+      parts.forEach(({o,x,turn},k) => { o.position.x = x + Math.sign(x) * gap * unit; o.rotation.y = turn + (spin ? spin[k] : 0) })
+    }}
   return group
 }

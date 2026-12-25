@@ -1,6 +1,7 @@
 import {browserFeed} from './browser.js'
 import * as T from 'three'
-import {pose,place,travel,TOTAL,SPAN,DWELL} from './tour.js'
+import {pose,place,TOTAL,SPAN,DWELL,START} from './tour.js'
+import {handover,opening,opened} from './moves.js'
 import {phone,laptop} from './devices.js'
 import {display} from './feed.js'
 import {drinkware} from './drinkware.js'
@@ -179,6 +180,7 @@ async function build(it, pause){
 const slots=new Map(), demoPanel=$('#demo'), N=ITEMS.length
 let cur=-1, dest=-1        // nearest piece, and the one the visitor asked for
 let clock=0, pushed=0      // seconds into the tour, seconds still owed by a scroll
+let intro=null             // 0 to 1 while the very first piece opens
 let at=0, speed=0, route=null // position on the strip; a route is a direct jump
 let touring=false, held=false, waiting=false
 let rx=0, ry=0, zoom=1, zt=1, panX=0, panY=0
@@ -296,6 +298,8 @@ function warm(s){
   R.setScissorTest(false)
   s.root.visible=false
   s.obj.traverse(o=>{o.frustumCulled=o._c})
+  // That pixel used up the picture on the canvas, so put it back at once.
+  if(room && cur>=0 && built(cur)) stage(visible(),performance.now())
 }
 const built=i=>{const s=slots.get(i);return !!s?.obj && !s.quiet}
 const roomy=!matchMedia('(pointer:coarse)').matches
@@ -477,13 +481,15 @@ function pick(i,quiet,direction=0){
     for(let taken;;p+=dir){
       taken=[...route].find(([,q])=>q===p)
       if(!taken) break
-      if(Math.abs(p-at)>=1){route.delete(taken[0]);break}
+      if(Math.abs(p-at)>=.98){route.delete(taken[0]);break}
     }
     route.set(i,p)
   }
   dest=i
   const s=slot(i)
   s.u=0
+  // Pieces still being built for the old place would hold this one up.
+  if(!built(i)) for(const x of [...slots.values()]) if(x!==s && x.i!==cur && !built(x.i) && !route.has(x.i)) drop(x)
   load(i,true)
   mark()
   if(!quiet) history.replaceState(null,'','#'+ITEMS[i].id)
@@ -507,7 +513,7 @@ function swap(i){
   dress(s)
   s.obj.userData.feed.select(s.it,direction)
   cur=dest=i
-  clock=i*SPAN;at=i;pushed=0
+  clock=START[i];at=i;pushed=0
   frame(s)
   mark()
   describe()
@@ -685,7 +691,8 @@ function frame(s){
     demoPanel.style.height=dh+'px'
     demoPanel.style.width=dw+'px'
     demoPanel.style.top=(mid-dh/2-7)+'px'
-    s.size=dw/w
+    s.wide=dw/w
+    s.box={w:dw,x:w/2,y:mid-7}
     return
   }
   const px=Math.min(available/(height+(device==='phone'?.035:device==='mac'?.73:it.src==='whim'?.51:it.src==='steel'?.32:.19)), w*(room.portrait?.92:.69)/(width+.16))
@@ -703,7 +710,7 @@ function frame(s){
     // the centre of the model when the visitor pulls out to rotate.
     if(s.fit>1)s.shift=Math.max(0,.419*span+room.name+7-mid)/(s.fit-1)
   }
-  s.size=Math.min(1,(it.me?2:width)*px*s.fit/w)
+  s.wide=(it.me?2:width)*px/w
   s.blob.position.y=-height*.5-.025
   s.blob.scale.set(width*.32, width*.18,1)
   if(s.i===cur && !own){zoom=zt=pose(it,s.u).zoom*s.fit}
@@ -716,21 +723,26 @@ function kick(force=true){ if(force)dirty=true; if(!raf)raf=requestAnimationFram
 // Runs the clock, or the jump, and returns whether anything moved.
 function advance(dt){
   const before=at, time=clock
+  if(intro!==null){
+    intro+=dt/(route||pushed ? .5 : 1.7)
+    if(intro>=1) intro=null
+    return true
+  }
   if(route){
     const goal=built(dest) ? route.get(dest) : Math.round(at)
     waiting=!built(dest)
     if(calm && !waiting){at=goal;speed=0}
     else {
       // Critically damped: quick off the mark, a soft landing, no bounce.
-      const k=6.4, gap=at-goal, push=speed+k*gap, e=Math.exp(-k*dt)
+      const k=4.6, gap=at-goal, push=speed+k*gap, e=Math.exp(-k*dt)
       at=goal+(gap+push*dt)*e
       speed=(speed-k*push*dt)*e
     }
-    if(!waiting && Math.abs(at-goal)<.0006 && Math.abs(speed)<.004){
+    if(!waiting && Math.abs(at-goal)<.008 && Math.abs(speed)<.05){
       route=null
       speed=0
       at=dest
-      clock=dest*SPAN
+      clock=START[dest]
       settled()
     }
     return at!==before || waiting
@@ -746,12 +758,12 @@ function advance(dt){
     // Never rest between two pieces.
     const forward=stand.at-stand.i>.5
     next+=(forward?1:-1)*dt*1.25
-    if(!forward) next=Math.max(next,stand.i*SPAN+DWELL)
-    else next=Math.min(next,(stand.i+1)*SPAN)
+    if(!forward) next=Math.max(next,START[stand.i]+DWELL)
+    else next=Math.min(next,START[stand.i+1])
   }
   next=Math.min(TOTAL,Math.max(0,next))
   // Wait at the edge of a piece until the next one is ready to come on.
-  const lo=stand.i*SPAN, edge=lo+DWELL
+  const lo=START[stand.i], edge=lo+DWELL
   waiting=false
   if(next>edge && stand.i<N-1 && !built(stand.i+1)){
     if(clock<=edge){next=edge;waiting=true;load(stand.i+1,true)}
@@ -800,56 +812,212 @@ function leave(s){
   data?.replay?.()
   if(s.studio) drop(s)
 }
-function paint(list){
-  const {w}=room
-  let dark=0
-  list.forEach(([s,d],k)=>{
-    const near=1-Math.abs(d), soft=near*near*(3-2*near)
-    s.bg.style.zIndex=k
-    s.bg.style.opacity=k?soft:1
-    s.name.style.transform=`translate3d(${(d*.92*w).toFixed(1)}px,0,0)`
-    s.name.style.opacity=Math.min(1,near*1.5)
-    if(s.close) dark+=soft
+// Decides what everyone on the stage does right now: the pair changing places,
+// or a single piece with nothing to do.
+const REST={x:0,y:0,away:1,rx:0,ry:0,rz:0,pivot:0,lift:0,pull:0,lid:0,fold:0,off:0,roll:0,gap:0,spin:null,open:0,tile:0,hide:false}
+const FULL={x:0,y:0,o:1,s:1,sx:1,sy:1,r:0,clip:''}
+function direct(list){
+  const act={f:0,move:null,order:list.map(x=>x[0])}
+  for(const [s] of list){s.move=REST;s.word=FULL}
+  if(list.length===2){
+    const [a,b]=list.slice().sort((p,q)=>p[1]-q[1]), f=Math.min(1,Math.max(0,-a[1]))
+    const pair=[a[0],b[0]], me=pair.some(s=>s.it.me)
+    const c={ratio:room.w/room.h,a:{w:a[0].wide||.5,fit:a[0].fit},b:{w:b[0].wide||.5,fit:b[0].fit}}
+    const move=handover(a[0].i,b[0].i,IDS,me)
+    a[0].move={...REST,...move.a(f,c)}
+    b[0].move={...REST,...move.b(f,c)}
+    a[0].word={...FULL,...move.na(f,c)}
+    b[0].word={...FULL,...move.nb(f,c)}
+    if(move.top) act.order=move.top==='a' ? pair.reverse() : pair
+    Object.assign(act,{f,move,a:a[0],b:b[0],line:move.wipe?.(f,c)})
+  } else if(list.length && intro!==null){
+    const [s]=list[0], data=s.obj?.userData||{}
+    s.move={...REST,...opening[data.device||(data.app?'app':s.it.me?'none':'model')](intro)}
+    s.word={...FULL,...opened(intro)}
+  }
+  return act
+}
+const IDS=ITEMS.map(x=>x.id)
+let stageAct
+const css=(el,k,v)=>{ if(el['_'+k]!==v){el['_'+k]=v;el.style[k]=v} }
+
+// Blocks for the step into Minecraft: they appear from the ground up.
+let grid
+function blocks(){
+  const {w,h}=room, size=Math.ceil(Math.max(w,h)/17), cols=Math.ceil(w/size), rows=Math.ceil(h/size)
+  if(grid?.w===w && grid.h===h) return grid
+  grid?.map.dispose()
+  const order=new Float32Array(cols*rows).map((_,i)=>{
+    const x=i%cols, y=Math.floor(i/cols), dice=Math.sin(x*127.1+y*311.7)*43758.5453
+    return .05+.57*y/Math.max(1,rows-1)+.31*(dice-Math.floor(dice))
   })
-  shade.style.opacity=Math.min(1,dark)
-  const d=list.length?Math.abs(list[list.length-1][1]):0, info=Math.max(0,1-d*2.6)
+  const map=new T.DataTexture(order,cols,rows,T.RedFormat,T.FloatType)
+  map.needsUpdate=true
+  return grid={w,h,size,cols,rows,order,map}
+}
+// The same blocks as a clip path, in page pixels.
+function wall(f,top,rest){
+  const {size,cols,rows,order,h,w}=blocks()
+  let d=rest ? `M-9 ${-top-9}H${w+9}V${h+9}H-9Z` : ''
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)
+    if(order[y*cols+x]<f) d+=`M${x*size} ${h-(y+1)*size-top}h${size}v${size}h${-size}z`
+  return `path(evenodd,"${d||'M0 0'}")`
+}
+const mask=(()=>{
+  const u={f:{value:0},side:{value:0},size:{value:1},order:{value:null}}
+  const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:u,colorWrite:false,depthFunc:T.AlwaysDepth,
+    vertexShader:'void main(){gl_Position=vec4(position.xy,-1.,1.);}',
+    fragmentShader:`uniform float f,side,size;uniform sampler2D order;
+      void main(){
+        bool in_=texelFetch(order,ivec2(gl_FragCoord.xy/size),0).r<f;
+        if(in_==(side>.5))discard;
+        gl_FragColor=vec4(0.);
+      }`}))
+  mesh.frustumCulled=false
+  const only=new T.Scene();only.add(mesh)
+  return (f,second)=>{
+    const g=blocks()
+    u.f.value=f;u.side.value=second?1:0;u.order.value=g.map;u.size.value=g.size*R.getPixelRatio()
+    R.render(only,cam)
+  }
+})()
+
+function paint(list,act){
+  const {w,h}=room, {move,f,a,b,line}=act, soft=f*f*(3-2*f)
+  let dark=0
+  for(const [s,d] of list){
+    const second=s===b, near=1-Math.abs(d)
+    let clip='none', shift='none', o=1, word=s.word.clip||'none'
+    if(move?.bg==='pan') shift=`translate3d(0,${((second?1-f*f*f*(f*(f*6-15)+10):-f*f*f*(f*(f*6-15)+10))*100).toFixed(2)}%,0)`
+    else if(move?.bg==='wipe'){
+      const x=Math.max(0,Math.min(1,line))*100
+      if(second) clip=`inset(0 0 0 ${x.toFixed(2)}%)`
+      word=second ? `inset(-30% 0 -30% ${x.toFixed(2)}%)` : `inset(-30% ${(100-x).toFixed(2)}% -30% 0)`
+    } else if(move?.bg==='blocks'){
+      if(second) clip=wall(f,0)
+      word=wall(f,names.offsetTop,!second)
+    } else if(second) o=Math.min(1,Math.max(0,(soft-.06)/.88))
+    css(s.bg,'zIndex',second?1:0)
+    css(s.bg,'opacity',o)
+    css(s.bg,'transform',shift)
+    css(s.bg,'clipPath',clip)
+    const n=s.word
+    css(s.name,'transform',n===FULL?'none':`translate3d(${(n.x*w).toFixed(1)}px,${(n.y*h).toFixed(1)}px,0) rotate(${n.r.toFixed(4)}rad) scale(${(n.s*n.sx).toFixed(4)},${(n.s*n.sy).toFixed(4)})`)
+    css(s.name,'opacity',n.o)
+    css(s.name,'clipPath',word)
+    if(s.close) dark+=near*near*(3-2*near)
+  }
+  shade.style.opacity=Math.min(1,dark)*(intro===null?1:intro)
+  const d=list.length?Math.abs(list[list.length-1][1]):0, info=intro===null ? Math.max(0,1-d*2.6) : Math.max(0,intro*2-1)
   $('#info').style.opacity=info
   $('#info').style.visibility=info?'visible':'hidden'
 }
-function draw(s,d,now,dt){
+// How a piece is seen before its part in a hand-over is added.
+function look(s){
+  const p=pose(s.it,s.u)
+  const [tilt,yaw,scale,px,py]=s.i===cur ? [rx,ry,zoom,panX,panY] : s.view||[p.tilt,p.yaw,p.zoom*s.fit,0,0]
+  return {tilt,yaw,scale,px,py,shift:s.shift,p}
+}
+const corner=new T.Vector3()
+function draw(s,now){
   const data=s.obj?.userData
   if(!data || !built(s.i)) return
-  const go=travel(d,s.size), front=s.i===cur
+  const d=offset(s), front=s.i===cur, m=s.move, {move,f,a,b,line}=stageAct
   if(data.app){
-    demoPanel.hidden=false
-    demoPanel.style.transform=d ? `translateX(calc(-50% + ${(go.x*room.w).toFixed(1)}px)) perspective(1500px) rotateY(${(go.turn).toFixed(4)}rad) scale(${(1/go.away).toFixed(4)})` : 'translateX(-50%)'
-    demoPanel.inert=!!d
+    demoPanel.hidden=!!m.hide
+    demoPanel.inert=!!d||intro!==null
+    let to=m===REST ? 'translateX(-50%)' : ''
+    if(m.tile){
+      // Into its own icon in the row below.
+      const g=m.tile, r=tiles[s.i].getBoundingClientRect()
+      to=`translate(calc(-50% + ${((r.x+r.width/2-s.box.x)*g).toFixed(1)}px),${((r.y+r.height/2-s.box.y)*g*g).toFixed(1)}px) scale(${(1+(r.width/s.box.w-1)*g).toFixed(4)})`
+    } else if(!to) to=`translate(calc(-50% + ${(m.x*room.w).toFixed(1)}px),${(-m.y*room.h).toFixed(1)}px) perspective(1500px) rotateZ(${(-m.rz).toFixed(4)}rad) rotateX(${(-m.rx-1.5*m.open).toFixed(4)}rad) rotateY(${m.ry.toFixed(4)}rad) scale(${(1/m.away).toFixed(4)})`
+    demoPanel.style.transformOrigin=m.open?'50% 100%':''
+    demoPanel.style.transform=to
+    demoPanel.style.opacity=m.tile>.86?((1-m.tile)/.14).toFixed(3):''
     return
   }
-  const still=pose(s.it,s.u)
-  const [tilt,yaw,scale,px,py]=front ? [rx,ry,zoom,panX,panY] : s.view||[still.tilt,still.yaw,still.zoom*s.fit,0,0]
-  const {z,px:unit,baseY}=s.cam, sp=data.spin
+  if(m.hide){s.root.visible=false;return}
+  let v=look(s)
+  if(move?.same && a.obj && b.obj && !b.quiet && !a.quiet){
+    // One device, two pictures: both are seen from the same spot.
+    const k=move.same(f), p=look(a), q=look(b)
+    for(const key of ['tilt','yaw','scale','px','py']) v[key]=p[key]+(q[key]-p[key])*k
+    v.shift=p.shift||q.shift
+    v.roll=p.p.roll*(1-k)+q.p.roll*k
+  }
+  let {tilt,yaw,scale,px,py}=v
+  if(m.pull) scale+=(Math.min(1,scale)-scale)*m.pull
+  // What the visitor turned stays as it was. Everything eases back together.
+  if(!(front&&own)){
+    const back=front&&free&&s.extra ? free : 0, was=s.extra
+    const roll=v.roll??v.p.roll, spin=v.p.spin||[0,0]
+    s.extra=back ? {roll:roll+(was.roll-roll)*Math.min(1,back),spin:spin.map((x,i)=>x+(was.spin[i]-x)*back)} : {roll,spin}
+  }
+  const {z,px:unit,baseY}=s.cam, sp=data.spin, k=unit*scale/m.away
+  data.rig?.({...m,roll:m.roll+s.extra.roll,spin:s.extra.spin.map((x,i)=>x+(m.spin?.[i]||0))}, room[data.device==='phone'?'h':'w']/k)
   if(sp) sp.turn(yaw,front&&!drag&&!d)
-  s.root.position.set(go.x*room.w*go.away/(unit*scale),0,-(go.away-1)*z)
-  s.turn.rotation.set(sp?0:tilt,sp?0:yaw+go.turn,0,'XYZ')
+  s.root.position.set(m.x*room.w/k,m.y*room.h/k,-(m.away-1)*z)
+  s.turn.rotation.set(sp?0:tilt+m.rx,sp?0:yaw+m.ry,m.rz,'ZXY')
+  // Turn around the handle or the foot instead of the middle.
+  const py0=m.pivot*(data.h||2)/2
+  s.turn.position.set(0,py0,0)
+  if(py0) s.turn.position.sub(corner.set(0,py0,0).applyEuler(s.turn.rotation))
+  s.turn.position.y+=m.lift*room.h/k
   const lift=data.device==='mac' && !s.close ? .056*innerHeight*T.MathUtils.smoothstep(tilt,.35,1.3) : 0
   // Reserve the depth buffer for the model. At distant portrait framing the
   // laptop UI and glass are separated by just hundredths of a millimetre.
+  const deep=m.x||m.y||m.rx ? 2 : 0
   cam.position.set(0,0,z)
-  cam.near=s.it.me ? .1 : Math.max(.1,z*go.away-3)
-  cam.far=s.it.me ? 60 : z*go.away+4
+  cam.near=s.it.me ? .1 : Math.max(.1,z*m.away-3-deep)
+  cam.far=s.it.me ? 60 : z*m.away+4+deep
   cam.zoom=scale
-  cam.setViewOffset(room.w,room.h,px,baseY-s.shift*Math.max(0,scale-1)+lift+py,room.w,room.h)
+  cam.setViewOffset(room.w,room.h,px,baseY-v.shift*Math.max(0,scale-1)+lift+py,room.w,room.h)
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
-  s.blob.visible=!sp && !s.it.me && !(front&&inspection) && Math.abs(tilt)<.55
-  s.blob.material.opacity=(.39-.39*T.MathUtils.smoothstep(Math.abs(tilt),.08,.55))*(1-Math.abs(d))
+  const slant=Math.abs(tilt+m.rx)
+  s.blob.visible=!sp && !s.it.me && !(front&&inspection) && slant<.55 && !m.fold
+  s.blob.material.opacity=(.39-.39*T.MathUtils.smoothstep(slant,.08,.55))*T.MathUtils.clamp(1.7-.7*m.away,0,1)*Math.max(0,1-1.6*Math.abs(m.lift)-1.6*Math.abs(m.off)-3*Math.abs(m.pivot?0:m.rz)-4*Math.abs(m.gap))
   data.show?.(1-T.MathUtils.smoothstep(Math.abs(d),.25,.95))
-  data.pose?.(tilt,s.turn.rotation.y)
+  // In a hand-over the stand turns together with its phone.
+  if(move && Math.cos(yaw)>.8) data.pose?.(0,0)
+  else data.pose?.(tilt+m.rx,yaw+m.ry)
   if(Math.abs(d)<.62) data.update?.(now,calm)
   for(const x of slots.values()) x.root.visible=x===s
   R.clearDepth()
+  const second=s===b, face=data.face, feed=data.feed
+  let cut=false
+  if(move?.swipe && feed?.slide){
+    const g=move.slide(f), {width,height}=face.geometry.parameters
+    s.root.updateMatrixWorld(true)
+    if(move.swipe==='x'){
+      feed.slide(second?g-1:g,0)
+      face.localToWorld(corner.set((.5-g)*width,0,0)).project(cam)
+      if(second){cut=true;const x=Math.max(0,(corner.x+1)/2*room.w);R.setScissor(x,0,Math.max(0,room.w-x),room.h)}
+    } else {
+      const tall=139.8
+      feed.slide(0,(second?1-g:-g)*tall/height)
+      face.localToWorld(corner.set(0,(g-.5)*tall,0)).project(cam)
+      if(second){cut=true;R.setScissor(0,0,room.w,Math.max(0,(corner.y+1)/2*room.h))}
+    }
+  } else feed?.slide?.(0,0)
+  if(move?.wipe && second){
+    const x=Math.max(0,Math.min(1,line))*room.w
+    if(x>=room.w) return
+    cut=true
+    R.setScissor(x,0,room.w-x,room.h)
+  }
+  if(move?.blocks) mask(f,second)
+  R.setScissorTest(cut)
   R.render(scene,cam)
+  R.setScissorTest(false)
+}
+function stage(list,now){
+  const act=stageAct=direct(list)
+  paint(list,act)
+  R.clear()
+  for(const x of act.order) draw(x,now)
 }
 function loop(now){
   raf=0
@@ -888,9 +1056,7 @@ function loop(now){
   // Browser movies run at their own cadence. Only redraw when there is a
   // decoded frame, an actual move, or a new interaction.
   if(drawing && room){
-    paint(list)
-    R.clear()
-    for(const [x,d] of list) draw(x,d,now,dt)
+    stage(list,now)
     meter.style.transform='scaleX('+(s?.u||0)+')'
   }
   const again=moving || dirty || sliding || data?.update || free || glide || zoom!==zt || loadingOn
@@ -1171,18 +1337,15 @@ addEventListener('hashchange',()=>{const i=ITEMS.findIndex(x=>'#'+x.id===locatio
 
 const start=Math.max(0,ITEMS.findIndex(x=>'#'+x.id===location.hash))
 updateTour(!calm&&!location.hash)
-clock=start*SPAN
+clock=START[start]
 at=start
 dest=start
 arrive(start)
 mark()
 measure()
 load(start,true).then(()=>{
-  // The first piece swings in from the side like all the others.
-  if(!calm && built(start) && cur===start && !route && clock===start*SPAN){
-    route=new Map([[start,start]])
-    at=start-.62
-  }
+  // The first piece opens the show on its own.
+  if(!calm && built(start) && cur===start && !route && clock===START[start]) intro=0
   neighbours()
   hint(roomy ? t('Kolečkem prohlídku zrychlíte nebo vrátíte','Scroll to speed up the tour or rewind it') :
     t('Tahem nahoru a dolů prohlídku posouváte','Swipe up or down to move through the tour'),5200)
@@ -1193,5 +1356,5 @@ window.__stage={pick,ITEMS,R,scene,cam,
   share(){stopTour();return {id:ITEMS[dest].id,title:ITEMS[dest].name[L]}},
   get obj(){return live(cur)},get angle(){return ry},set(y,x=0){take();ry=y;rx=x;kick()},
   get state(){return {clock,at,cur,dest,touring,pushed,route:!!route,u:slots.get(cur)?.u,built:[...slots.keys()].filter(built)}},
-  seek(s,hold=false){clock=s;pushed=0;route=null;held=hold;kick()}
+  START,DWELL,seek(s,hold=false){intro=null;clock=s;pushed=0;route=null;held=hold;kick()}
 }

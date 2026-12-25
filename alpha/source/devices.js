@@ -215,6 +215,8 @@ export async function phone(material,aspect,pause,repaint){
   logo(p,0,-3.9,26)
   root.scale.setScalar(.0117)
   root.userData={face,h:1.955,w:.91,r:.54,device:'phone',
+    // Off the magnet, or turned on it.
+    rig(m,unit){p.position.y=6.6+m.off*unit/.0117;p.rotation.z=m.roll},
     pose(pitch,yaw){
       // Release the phone from the puck as it turns away from the viewer.
       // Keep the rear mark in the centre of the glass, under the magnet.
@@ -276,6 +278,16 @@ export async function laptop(material,aspect,client,pause,repaint){
   circle(lid,glint,.33,233.8,3.74,.61,.11)
   logo(lid,122,-2.72,61)
   root.scale.setScalar(.00885)
-  root.userData={face,h:2.32,w:3.17,r:1.75,device:'mac'}
+  // The hinge closes the lid over the keys, lays it back, or folds the base
+  // up against the display.
+  const hinge=new T.Vector3(0,-113,-51), base=tray.position.clone().sub(hinge)
+  root.userData={face,h:2.32,w:3.17,r:1.75,device:'mac',
+    rig({lid:k,fold}){
+      lid.rotation.x=k<0?-.16+1.3*k:-.16+(Math.PI/2+.16)*k
+      const a=-fold*(Math.PI/2+.13)
+      tray.rotation.x=a
+      tray.position.copy(base).applyAxisAngle(tray.up.set(1,0,0),a).add(hinge)
+      if(fold)tray.position.z+=9*fold
+    }}
   return root
 }
