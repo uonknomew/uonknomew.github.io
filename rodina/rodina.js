@@ -6,6 +6,17 @@
   const parse = s => s.split('&').map(p => p.split('=')).filter(([k, v]) => PAGES[k] && /^[A-Za-z0-9-]{4,24}$/.test(v || ''));
   let invite = [];
 
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function valid([k, v]) {
+    const html = await (await fetch(PAGES[k][0], { cache: 'no-store' })).text();
+    const M = JSON.parse(html.match(/window\.__X\s*=\s*(\{[^}]*\})/)[1]);
+    const code = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(M.s), iterations: M.r }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(M.i), additionalData: enc.encode(M.p) }, key, b64(M.w)); return true; } catch { return false; }
+  }
+
   function show() {
     invite = parse(location.hash.slice(1));
     links.textContent = '';
@@ -32,6 +43,7 @@
   }
 
   async function create() {
+    for (const p of invite) if (!(await valid(p))) { text.textContent = 'Tahle pozvánka neplatí.'; return; }
     const id = new TextEncoder().encode(invite.map(p => p.join('=')).join('&'));
     await navigator.credentials.create({ publicKey: {
       rp: { name: 'Rodina' },
