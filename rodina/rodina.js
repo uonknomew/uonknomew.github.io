@@ -13,7 +13,7 @@
     go.textContent = invite.length ? 'Vytvořit klíč' : 'Otevřít';
     text.textContent = invite.length
       ? 'Vytvoř si klíč. Příště se sem dostaneš přes Face ID nebo otisk prstu.'
-      : 'Přihlas se svým klíčem.';
+      : 'Poprvé tady? Nejdřív otevři svou pozvánku a vytvoř si klíč. Potom stačí Otevřít.';
     if (!window.PublicKeyCredential) {
       go.hidden = true;
       text.textContent = 'Tenhle prohlížeč neumí přístupové klíče. Otevři stránku v Safari nebo v Chromu.';
