@@ -17,7 +17,7 @@ const chromeVertex = `
 `
 const chromeFragment = `
   uniform sampler2D artwork;
-  uniform float age;
+  uniform float age, shown;
   varying vec2 vUv;
   ` + arrival + `
   void main() {
@@ -26,6 +26,7 @@ const chromeFragment = `
     float t = age - landing(p);
     ink.a *= smoothstep(-.09, .24, t);
     ink.rgb += vec3(.34, .44, .6) * exp(-86. * t*t);
+    ink.a *= shown;
     gl_FragColor = ink;
     #include <colorspace_fragment>
   }
@@ -68,6 +69,7 @@ const lightVertex = `
 `
 const lightFragment = `
   varying vec4 light;
+  uniform float shown;
   void main() {
     vec2 q = abs(gl_PointCoord * 2. - 1.);
     float r2 = dot(q,q);
@@ -77,7 +79,7 @@ const lightFragment = `
     #else
       float intensity = exp(-4.8*r2);
     #endif
-    gl_FragColor = vec4(light.rgb, light.a * intensity);
+    gl_FragColor = vec4(light.rgb, light.a * intensity * shown);
     #include <colorspace_fragment>
   }
 `
@@ -107,7 +109,7 @@ export function constellation(calm) {
   sky.rotation.x = -Math.atan(.1)
   g.add(sky)
   sky.add(mark)
-  const uniforms = { age: { value: 0 }, clock: { value: 0 }, pixel: { value: 1 }, artwork: { value: null } }
+  const uniforms = { shown: { value: 1 }, age: { value: 0 }, clock: { value: 0 }, pixel: { value: 1 }, artwork: { value: null } }
   const shared = { transparent: true, depthWrite: false, toneMapped: false, uniforms }
   let state = 137
   const random = () => (state = state * 16807 % 2147483647) / 2147483647
@@ -169,6 +171,7 @@ export function constellation(calm) {
     h: 2, w: 2, artwork: loaded,
     aim(a, b) { tx = a; ty = b },
     replay() { begin = undefined },
+    show(k) { uniforms.shown.value = k },
     update(now, reduced = calm) {
       calm = reduced
       const dt = Math.min(.05, Math.max(0, (now - (last ?? now)) / 1000))

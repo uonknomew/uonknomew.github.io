@@ -1,21 +1,19 @@
 import * as T from 'three'
 import {display} from './feed.js'
 
-// Captured mastheads and shop content only. The banner between them is
-// the portfolio master or the playing movie, sampled at its own resolution.
+// Captures of the live shops at 1600 px, with the banner back in its own
+// place: [file, domain, left, top, width, height of that place, scrolled by].
 const shops={
- solstice:['inca','incabotanica.com',154,402],
- aguaje:['inca','incabotanica.com',154,402],
- winter:['desi','www.desistore.cz',410,213],
- aqua:['sacred','www.sacred-gallery.com',179,309]
+ solstice:['inca','incabotanica.com',0,157,1600,576,0],
+ aguaje:['inca','incabotanica.com',0,157,1600,576,0],
+ winter:['desi','www.desistore.cz',112,415,1376,502,121],
+ aqua:['sacred','www.sacred-gallery.com',120,893,1360,333,560]
 }
 const width=1600, height=1039, bar=144
 function page(it,items,lang,repaint){
- const [shop,domain,top,bottom]=shops[it.src]
- const index=items.indexOf(it), margin=shop==='desi'?110:0
- const w=width-2*margin,h=w/it.ar
- const y=Math.min(top+bar, height-h-65)
- const box=new T.Vector4(margin/width,y/height,w/width,h/height)
+ const [shop,domain,margin,top,w,place,scroll]=shops[it.src]
+ const index=items.indexOf(it), h=w/it.ar, y=bar+top-scroll
+ const box=new T.Vector4((margin-.7)/width,(y-.7)/height,(w+1.4)/width,(h+1.4)/height) // covers the captured edge
  const el=document.createElement('canvas')
  el.width=2400;el.height=1559
  const c=el.getContext('2d')
@@ -47,13 +45,13 @@ function page(it,items,lang,repaint){
  map.anisotropy=4
  const img=new Image()
  let dead=false
- img.src='media/store-'+shop+'.webp'
+ img.src='media/store-'+shop+'.webp?v=real1'
  const ready=img.decode().then(()=>{
   if(dead)return
-  c.drawImage(img,0,0,960,top*.6,0,bar,width,y-bar)
-  c.drawImage(img,0,246,960,bottom*.6,0,y+h,width,bottom)
-  c.fillStyle='rgba(20,25,32,.16)';c.fillRect(0,bar,width,height-bar)
-  c.shadowColor='#080c1b50';c.shadowBlur=22;c.fillRect(margin,y,w,h)
+  const k=img.naturalWidth/width, rest=height-y-h
+  c.drawImage(img,0,scroll*k,width*k,(top-scroll)*k,0,bar,width,y-bar)
+  c.drawImage(img,0,top*k,width*k,h*k,0,y,width,h)
+  if(rest>0)c.drawImage(img,0,(top+place)*k,width*k,rest*k,0,y+h,width,rest)
   map.needsUpdate=true
   repaint()
  }).catch(()=>{})
@@ -88,17 +86,18 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
     }else gl_FragColor=layer(newPage,newAd,newBox,p);
    }`
  })
- let active,prior,begin=0,ended=false
+ let active,prior,begin=0,ended=false,running=false
  function select(it,direction=1){
   // If a second tab was tapped before the first loaded, keep the last
   // completed page under the toolbar until the newest page is ready.
   if(prior && u.waiting.value)active.end()
   else {prior?.end();prior=active}
   prior?.feed.video?.pause()
-  const feed=display(reduced,changed,repaint,[],upload)
+  const feed=display(changed,repaint,upload)
   const frame=page(it,items,lang,repaint)
   const slot=active={feed,frame,end(){feed.end();frame.end()}}
   feed.select(it)
+  if(running)feed.start()
   u.newPage.value=frame.map;u.newBox.value=frame.box
   u.oldPage.value=(prior||active).frame.map;u.oldBox.value=(prior||active).frame.box
   u.oldAd.value=(prior||active).feed.material.uniforms.currentFrame.value
@@ -113,6 +112,8 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
  }
  return {
   material,select,
+  start(){running=true;active?.feed.start()},
+  stop(){running=false;active?.feed.stop()},
   tab(uv){return uv && uv.y>.86 && uv.y<.914 ? items[Math.floor(uv.x*items.length)] : null},
   get video(){return active?.feed.video},
   get ready(){return active?.ready},
@@ -129,7 +130,7 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
     }
     return true
    }
-   return active.feed.update(now)
+   return active.feed.update()
   },
   end(){ended=true;prior?.end();active?.end();material.dispose()}
  }

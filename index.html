@@ -2,6 +2,11 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<script>
+/* The portfolio opens in 3D. This page is the classic view: the switch, section and project links come straight here. */
+(()=>{const q=new URLSearchParams(location.search)
+if(self===top&&!location.hash&&!['klasika','project','film','short','view'].some(k=>q.has(k)))location.replace('alpha/'+location.search)})()
+</script>
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bárt Brabec</title>

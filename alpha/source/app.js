@@ -1,6 +1,6 @@
 import {browserFeed} from './browser.js'
 import * as T from 'three'
-import {arc} from './tour.js'
+import {pose,place,travel,TOTAL,SPAN,DWELL} from './tour.js'
 import {phone,laptop} from './devices.js'
 import {display} from './feed.js'
 import {drinkware} from './drinkware.js'
@@ -8,7 +8,7 @@ import {peak} from './peak.js'
 import {constellation} from './constellation.js'
 import {mountDemo} from './mac-demo.js'
 import {wordmark} from './wordmark.js'
-import { GROUPS, ITEMS } from './items.js'
+import { KINDS, ITEMS } from './items.js'
 import { SPINS } from './spins.js'
 const $ = s => document.querySelector(s), root = document.documentElement
 const q = new URLSearchParams(location.search); let pref; try { pref = localStorage.getItem('folio-language') } catch {}
@@ -23,15 +23,21 @@ let calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const ease = (() => { const f = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3; return x => { if (x >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; f(.16, 0, m) < x ? lo = m : hi = m } return f(0, 1, (lo + hi) / 2) } })()
 
 // ---------- stage ----------
-const canvas = $('#stage'), R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+const canvas = $('#stage'), R = (() => {
+  // Without WebGL the classic page shows the same work.
+  try { return new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }) }
+  catch (e) { location.replace('../?klasika'); throw e }
+})()
 R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 60), world = new T.Group(), turn = new T.Group(); world.add(turn); scene.add(world)
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 60)
+R.autoClear = false
 // a photo studio for reflections: big soft boxes in a grey room
 const studio = (bg, boxes, blur) => { const s = new T.Scene(); s.background = new T.Color(...bg); for (const [x, y, z, w, h, e, c = 0xffffff] of boxes) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(e), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
   const p = new T.PMREMGenerator(R), x = p.fromScene(s, blur).texture; p.dispose(); return x }
 scene.environment = studio([.3, .305, .32], [[-7, 5, 5, 6, 8, 3.4, 0xfff6ea], [8, 3, 3, 3, 9, 2.8, 0xeef3ff], [0, 9, 0, 10, 7, 2.6], [1, 1, -9, 9, 3, 1.2], [0, -8, 0, 20, 20, .3], [-3, .5, 9, 1.2, 8, 1.5], [4.5, 0, 8, .5, 9, 1.7]], .03)
 const key = new T.DirectionalLight(0xfff8ee, 2.1); key.position.set(-3.2, 5.6, 4.2); scene.add(key)
-const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, '#000b'); r.addColorStop(.5, '#0005'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const m = new T.Mesh(new T.PlaneGeometry(4.5, 4.5), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = -.091; return m })(); world.add(blob)
+const shadow = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, '#000b'); r.addColorStop(.5, '#0005'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const plane = new T.PlaneGeometry(4.5, 4.5), map = new T.CanvasTexture(c)
+  return () => { const m = new T.Mesh(plane, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; return m } })()
 
 // Studio views use the original turntables. Free rotation stays on the 3D models.
 const TAU = Math.PI * 2, wrap = (i, n) => ((i % n) + n) % n, shelves = {}
@@ -150,134 +156,195 @@ async function build(it, pause){
     return o
   }
   if(it.kind==='app') {
-    mountDemo($('#demo'),t)
+    mountDemo(demoPanel,t)
     const group=new T.Group()
     group.userData.app=true
     return group
   }
-  if(it.src==='inca' || it.studio) return spinner(it).then(o=>{o.position.y=-o.userData.h/2;return o})
   if(it.kind==='model') return it.src==='peak'?peak():drinkware(it.src,pause)
+  const upload=map=>R.initTexture(map)
   const feed=it.kind==='wide' ?
-    browserFeed(()=>calm,paintControls,kick,ITEMS.filter(x=>x.kind==='wide'),map=>R.initTexture(map),L) :
-    display(()=>calm,paintControls,kick,clips,map=>R.initTexture(map))
+    browserFeed(()=>calm,paintControls,kick,ITEMS.filter(x=>x.kind==='wide'),upload,L) :
+    display(paintControls,kick,upload)
   const o=it.kind==='phone'||it.kind==='card' ? await phone(feed.material,it.ar || 9/16,pause,kick) : await laptop(feed.material,it.ar,it.go || it.client,pause,kick)
   o.userData.feed=feed
   Object.defineProperty(o.userData,'video',{get:()=>feed.video})
-  if(!pause) feed.select(it)
+  feed.select(it)
   return o
 }
 
-let closeUp=false, baseY=0, focusShift=0
-let cur=-1, obj=null, job=0, rx=0, ry=0, zoom=1, zt=1, drag=null, inn=null
-const layers = document.querySelectorAll('#bg i'); let layer = 0
-// The tour visits the highlights once. Arrows always step through the full collection.
-const highlights = ['swiss-peak','quokka','aguaje','polevka','prales','mac-tweaks','bart']
-  .map(id => ITEMS.findIndex(it => it.id === id)).filter(i => i >= 0)
-const transport = $('#transport'), tour = $('#tour'), meter = $('#tour i')
-const duration = 8500
-let touring = false, elapsed = 0, clock = 0, path, hintTimer, prepared
-transport.setAttribute('aria-label', t('Prohlídka projektů', 'Project tour'))
-$('#roster').setAttribute('aria-label', t('Všechny projekty', 'All projects'))
-for (const [id, delta, label] of [['#prev',-1,t('Předchozí projekt','Previous project')], ['#next',1,t('Další projekt','Next project')]]) {
-  const b = $(id)
-  b.setAttribute('aria-label', label)
-  b.title = label
-  b.onclick = () => pick(cur + delta)
-}
-function updateTour(on) {
-  touring = on
-  clock = 0
+// ---------- the strip of pieces ----------
+// A slot is one piece with its own shadow, background, name and camera. The
+// ones around the visitor stay built, so two can share the stage on the way.
+const slots=new Map(), demoPanel=$('#demo'), N=ITEMS.length
+let cur=-1, dest=-1        // nearest piece, and the one the visitor asked for
+let clock=0, pushed=0      // seconds into the tour, seconds still owed by a scroll
+let at=0, speed=0, route=null // position on the strip; a route is a direct jump
+let touring=false, held=false, waiting=false
+let rx=0, ry=0, zoom=1, zt=1, panX=0, panY=0
+let own=false, free=0, left  // the visitor turned the piece; how much of that remains
+let drag=null, dirty=true, failed=false
+const holder=$('#bg'), names=$('#name'), shade=$('#shade')
+const live=i=>slots.get(i)?.obj
 
-  $('#tourIcon').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9Z')
-  $('#tour span').textContent = on ? t('Pozastavit','Pause tour') : t('Prohlídka','Play tour')
-  tour.setAttribute('aria-label', on ? t('Pozastavit prohlídku','Pause tour') : t('Spustit prohlídku','Play tour'))
-  tour.classList.toggle('running',on)
+function slot(i){
+  const known=slots.get(i)
+  if(known) return known
+  const it=ITEMS[i], root=new T.Group(), turn=new T.Group(), blob=shadow()
+  root.add(turn,blob)
+  root.visible=false
+  scene.add(root)
+  const bg=document.createElement('i'), name=document.createElement('span')
+  bg.style.visibility=name.style.visibility='hidden'
+  holder.append(bg)
+  names.append(name)
+  const s={i,it,root,turn,blob,bg,name,obj:null,u:0,close:it.kind==='wide',fit:1,shift:0,ready:null}
+  dress(s)
+  slots.set(i,s)
+  return s
 }
-// Keep only the next object ready. The current product can stay on screen
-// during shader compilation. Do not fetch a second movie or start it offstage.
-function prepareNext(i) {
-  const it=ITEMS[i]
-  if(prepared || !it || it.kind==='app' || it.src==='inca' ||
-      (['wide','phone'].includes(it.kind) && ITEMS[cur].kind===it.kind)) return
-  const plan=prepared={i}
-  plan.ready=(async()=>{
+function dress(s){
+  const {it}=s
+  s.bg.style.setProperty('--a',it.bg[0])
+  s.bg.style.setProperty('--b',it.bg[1])
+  s.bg.classList.toggle('nightSky',!!it.me)
+  s.name.replaceChildren(Object.assign(document.createElement('b'),{textContent:it.name[L]}))
+  s.name.style.color=it.ink
+  s.name.classList.toggle('wide',s.close)
+  s.name.classList.toggle('none',!!it.me||it.kind==='app')
+  fit(s)
+}
+function drop(s){
+  slots.delete(s.i)
+  s.gone=true
+  if(s.obj?.userData.app){demoPanel.hidden=true;demoPanel.replaceChildren()}
+  dispose(s.obj)
+  s.obj=null
+  s.root.removeFromParent()
+  s.blob.material.dispose()
+  s.bg.remove()
+  s.name.remove()
+}
+// Builds one piece at a time. A piece the visitor is waiting for skips the
+// polite pauses that keep the current one smooth.
+let queue=Promise.resolve()
+function load(i,urgent=false){
+  const s=slot(i)
+  if(urgent) s.urgent=true
+  if(s.ready) return s.ready
+  // Nothing is built while two pieces are changing places.
+  const pause=async()=>{
+    do if(s.urgent||s.gone) return
+    else await new Promise(requestAnimationFrame)
+    while(route || Math.abs(at-Math.round(at))>.01)
+  }
+  const work=async()=>{
+    if(s.gone) return
     let o
     try {
-      const pause=()=>plan.claimed || plan.cancel ? null : new Promise(requestAnimationFrame)
       await pause()
-      if(plan.cancel) return null
-      o=await build(it,pause)
+      o=await build(s.it,pause)
       await o.userData.ready
+      if(s.gone) throw null
       const artwork=await o.userData.artwork
       await pause()
-      if(!plan.cancel) await R.compileAsync(o,cam,scene)
-      const maps=new Set()
-      if(artwork) maps.add(artwork)
+      s.turn.add(o)
+      s.obj=o
+      s.quiet=true
+      if(!s.gone) await R.compileAsync(s.root,cam,scene)
+      const maps=new Set(artwork?[artwork]:[])
       o.traverse(child=>{
         for(const m of [].concat(child.material||[]))
           for(const map of Object.values(m)) if(map?.isTexture && map.image?.width) maps.add(map)
       })
       for(const map of maps){
         await pause()
-        if(plan.cancel) break
+        if(s.gone) break
         R.initTexture(map)
       }
-      if(!plan.cancel) return o
-    } catch { /* Retry through the normal loading path when selected. */ }
-    dispose(o)
-    return null
-  })()
+      if(s.urgent) await o.userData.feed?.ready
+      if(s.gone) return
+      frame(s)
+      warm(s)
+      s.quiet=false
+      root.dataset.ready='1'
+      if(s.i===cur) paintControls()
+      kick()
+    } catch(e) {
+      if(s.obj) s.obj=null
+      dispose(o)
+      if(s.gone) return
+      console.error(e)
+      s.failed=true
+      kick()
+    }
+  }
+  s.ready=queue=queue.then(work)
+  return s.ready
 }
-function cancelNext(){
-  if(!prepared) return
-  const plan=prepared
-  prepared=null
-  plan.cancel=true
-  plan.ready.then(dispose)
+// Hand the piece to the graphics card while the stage is still, through a
+// single pixel in the corner, so its first real frame costs nothing extra.
+function warm(s){
+  if(s.obj.userData.app) return
+  for(const x of slots.values()) x.root.visible=x===s
+  s.obj.traverse(o=>{o._c=o.frustumCulled;o.frustumCulled=false})
+  cam.position.set(0,0,s.cam.z)
+  cam.near=.1;cam.far=60;cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  R.setScissorTest(true)
+  R.setScissor(0,0,1,1)
+  R.render(scene,cam)
+  R.setScissorTest(false)
+  s.root.visible=false
+  s.obj.traverse(o=>{o.frustumCulled=o._c})
+}
+const built=i=>{const s=slots.get(i);return !!s?.obj && !s.quiet}
+const roomy=!matchMedia('(pointer:coarse)').matches
+function neighbours(){
+  const want=roomy ? [0,1,-1,2,3] : [0,1,-1]
+  const keep=new Set(want.map(k=>cur+k).filter(i=>i>=0&&i<N))
+  keep.add(dest)
+  if(route) for(const i of route.keys()) keep.add(i)
+  for(const s of [...slots.values()]) if(!keep.has(s.i) && Math.abs(offset(s))>=1) drop(s)
+  if(built(cur)) for(const k of want){const i=cur+k; if(i>=0&&i<N) load(i)}
+}
+// Where a piece stands, seen from the visitor.
+const offset=s=>{
+  if(!route) return s.i-at
+  const p=route.get(s.i)
+  return p===undefined ? 9 : p-at
+}
+
+const transport=$('#transport'), tour=$('#tour'), meter=$('#tour i')
+let hintTimer
+transport.setAttribute('aria-label', t('Prohlídka projektů', 'Project tour'))
+$('#roster').setAttribute('aria-label', t('Všechny projekty', 'All projects'))
+for (const [id, delta, label] of [['#prev',-1,t('Předchozí projekt','Previous project')], ['#next',1,t('Další projekt','Next project')]]) {
+  const b = $(id)
+  b.setAttribute('aria-label', label)
+  b.title = label
+  b.onclick = () => pick(dest + delta, false, delta)
+}
+function updateTour(on) {
+  touring = on
+  $('#tourIcon').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9Z')
+  $('#tour span').textContent = on ? t('Pozastavit','Pause tour') : t('Prohlídka','Play tour')
+  tour.setAttribute('aria-label', on ? t('Pozastavit prohlídku','Pause tour') : t('Spustit prohlídku','Play tour'))
+  tour.classList.toggle('running',on)
 }
 function stopTour() {
-  path=null
-  elapsed=0
-  cancelNext()
   if (!touring) return
   updateTour(false)
-  if (cur >= 0) history.replaceState(null,'','#' + ITEMS[cur].id)
-}
-function tickTour(now) {
-  if (!touring || !obj || document.hidden) { clock = 0; return }
-  // A slow frame should extend the shot, never scrub past a chunk of it.
-  if (clock) elapsed += Math.max(0, Math.min(34,now-clock))
-  clock = now
-  const u = Math.min(1,elapsed/duration)
-  meter.style.transform = 'scaleX(' + u + ')'
-  const item=ITEMS[cur]
-  if (item.kind==='model' && !obj.userData.spin && !calm) {
-    path ||= arc(item,rx,ry,zoom)
-    const pose=path(u)
-    ry=pose.yaw
-    rx=pose.tilt
-    zoom=zt=pose.zoom
-  }
-  const next=highlights[highlights.indexOf(cur)+1]
-  if(u>=.56 && u<.95) prepareNext(next)
-  if(u<1) return
-  if(next===undefined) stopTour()
-  else pick(next,true)
+  if (dest >= 0) history.replaceState(null,'','#' + ITEMS[dest].id)
 }
 tour.onclick = () => {
-  if (touring) {
-    updateTour(false)
-    history.replaceState(null,'','#' + ITEMS[cur].id)
-    return
-  }
-  if (!elapsed && (cur === highlights[highlights.length-1] || ITEMS[cur].src==='inca')) pick(highlights[0], true)
+  if (touring) return stopTour()
+  if (clock>=TOTAL-.05) pick(0,true,1)
   history.replaceState(null,'', location.pathname + location.search)
-  resetDetail()
   updateTour(true)
   kick()
 }
 document.addEventListener('pointerdown', e => {
-  if (!e.target.closest('#tour, .clickSound')) stopTour()
+  if (e.target!==canvas && !e.target.closest('#tour, .clickSound')) stopTour()
 }, true)
 document.addEventListener('focusin', e => {
   if (e.target !== tour && !e.target.matches('.clickSound') && e.target.matches(':focus-visible')) stopTour()
@@ -285,41 +352,34 @@ document.addEventListener('focusin', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#acts, #hello, #roster')) stopTour()
 }, true)
-matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', e => { calm = e.matches; if (calm) {stopTour();moving?.cancel();inn=null;kick()} })
-function hint() {
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', e => { calm = e.matches; if (calm) stopTour(); kick() })
+function hint(text,ms=3400) {
   clearTimeout(hintTimer)
+  $('#hint span').textContent=text
   $('#hint').classList.add('on')
-  hintTimer = setTimeout(() => $('#hint').classList.remove('on'), 3000)
+  hintTimer = setTimeout(() => $('#hint').classList.remove('on'), ms)
+}
+const hinted=new Set()
+
+const tiles = ITEMS.map((it,i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.setAttribute('aria-label', it.name[L] + ', ' + it.client)
+  b.dataset.name = it.name[L] + (it.me ? '' : ' · ' + KINDS[it.g][L])
+  if (it.kind === 'model') b.className = 'cut'
+  b.style.backgroundImage = `url(tiles/${it.id}.webp)`
+  b.onclick = () => pick(i)
+  $('#roster').append(b)
+  if(!calm) b.animate([{translate:'0px 8px',opacity:0},{translate:'0px 0px',opacity:1}],{duration:420,delay:i*14,fill:'backwards',easing:'cubic-bezier(.18,.75,.19,1)'})
+  return b
+})
+function fit(s) {
+  const el=s.name, text=el.firstChild
+  el.style.fontSize='100px'
+  const w=text.offsetWidth||1, pt=portrait()
+  el.style.fontSize=Math.min(100*innerWidth*(pt?.86:.74)/w, innerHeight*(pt?.22:.39))+'px'
 }
 
-const tiles = []
-for (const [g, label] of GROUPS) { const d = document.createElement('div'), s = document.createElement('small'); s.textContent = label[L]; d.append(s)
-  ITEMS.forEach((it, i) => { if (it.g !== g) return; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.name[L] + ', ' + it.client); b.dataset.name = it.name[L]; if (it.kind === 'model') b.className = 'cut'
-    b.style.backgroundImage = `url(tiles/${it.id}.webp)`; b.onclick = () => pick(i); tiles[i] = b; d.append(b) }); $('#roster').append(d) }
-function fit() { const el = $('#name'), s = el.firstChild; if (!s) return; el.style.fontSize = '100px'; const w = s.getBoundingClientRect().width / (s._k || 1), pt = portrait(); el.style.fontSize = Math.min(100 * innerWidth * (pt ? .86 : .74) / w, innerHeight * (pt ? .22 : .39)) + 'px' }
-// Keep the last rendered frame on screen while the next exhibit loads.
-// The compositor carries the outgoing pose, so we never need a GPU readback.
-let arrival=1, moving
-const demoPanel=$('#demo')
-function transition(node,incoming,direction){
-  moving?.cancel()
-  if(calm)return
-  const rest={translate:'0px 0px',opacity:1}
-  const edge={translate:(direction*(incoming?5:-6))+'vw 0px',opacity:incoming ? .08 : .30}
-  moving=node.animate(incoming?[edge,rest]:[rest,edge],{
-    duration:incoming?425:175,
-    easing:incoming?'cubic-bezier(.14,.78,.2,1)':'cubic-bezier(.48,0,.7,.52)',
-    fill:incoming?'none':'forwards'
-  })
-}
-function introduce(node,dir,delay=0){
-  if(calm) return
-  node.getAnimations().forEach(a=>a.cancel())
-  node.animate([
-    {translate:(dir*20)+'px 8px',filter:'blur(5px)',opacity:0},
-    {translate:'0px 0px',filter:'blur(0px)',opacity:1}
-  ],{duration:420,delay,fill:'backwards',easing:'cubic-bezier(.18,.75,.19,1)'})
-}
 // Inspect a real point on the object. Use the same projection as the viewer,
 // so the detail remains under the centre of the stage in portrait too.
 const details={
@@ -328,25 +388,24 @@ const details={
   steel:[.37,.19,2.54,-.43,.68,.14],
   phone:[.17,Math.PI-.29,3.35,.19,.68,-.081]
 }
-let inspection,glide,panX=0,panY=0
-function resetDetail(restore=true){
-  if(restore && inspection)[rx,ry,zoom]=inspection
-  if(restore && (inspection||glide))zt=zoom
+
+let inspection,glide
+function resetDetail(){
   inspection=glide=null
-  panX=panY=0
   root.classList.remove('inspecting')
   $('#acts .inspect')?.setAttribute('aria-pressed','false')
 }
 function inspect(){
-  if(!obj || obj.userData.spin)return
-  const it=ITEMS[cur], detail=details[it.kind==='phone'?'phone':it.src]
+  const s=slots.get(cur)
+  if(!s?.obj || s.obj.userData.spin || route)return
+  const {it}=s, detail=details[it.kind==='phone'?'phone':it.src]
   if(!detail)return
   $('#hint').classList.remove('on')
   stopTour()
-  inn=null
-  const [x,y,z,u,v,w]=detail
+  take()
+  const [x,y,z,u,v,w]=detail, far=s.cam.z
   const p=new T.Vector3(u,v,w).applyEuler(new T.Euler(x,y,0,'XYZ'))
-  const scale=innerHeight*z/(2*Math.tan(cam.fov*Math.PI/360)*(cam.position.z-p.z))
+  const scale=innerHeight*z/(2*Math.tan(cam.fov*Math.PI/360)*(far-p.z))
   const [pitch,yaw,level,offX,offY]=inspection ? [...inspection,0,0] : [x,y,z,p.x*scale,-p.y*scale]
   inspection=inspection ? null : [rx,ry,zt]
   root.classList.toggle('inspecting',!!inspection)
@@ -369,7 +428,7 @@ notice.id='sceneNotice'
 notice.setAttribute('role','status')
 notice.hidden=true
 canvas.after(notice)
-let loadingTimer, failed=false
+let loadingTimer
 function busy(on){
   clearTimeout(loadingTimer)
   notice.hidden=true
@@ -379,63 +438,123 @@ function busy(on){
     notice.hidden=false
   },320)
 }
-let studioView=false
-function pick(i, quiet, velocity=0, studio=false) {
 
-  if(!quiet) stopTour()
-  i=wrap(i,ITEMS.length)
-  if(!failed && i===cur && studio===studioView) return
-  failed=false
+// ---------- moving along the strip ----------
+// The visitor takes hold of the piece in front. The clock gives it back.
+function take(){
+  if(own) return
+  own=true
+  free=0
+}
+function giveBack(){
+  if(!own) return
+  own=false
   resetDetail()
-  studioView=studio
-  const it=studio ? {...ITEMS[i],studio:true,turn:0} : ITEMS[i]
-  const my=++job, old=ITEMS[cur]
-  const reuse=['phone','wide'].includes(it.kind) && old?.kind===it.kind && obj?.userData.feed
-  let direction=i>cur?1:-1
-  if(Math.abs(i-cur)===(reuse && it.kind==='phone'?clips.length:ITEMS.length)-1) direction*=-1
-  if(wheel && !wheel.done){clearTimeout(wheel.timer);wheel=null}
+  free=1
+  left=[rx-Math.PI*2*Math.round(rx/(Math.PI*2)),ry-Math.PI*2*Math.round(ry/(Math.PI*2)),zoom,panX,panY]
+  const s=slots.get(cur)
+  if(s){s.close=s.it.kind==='wide';s.name.classList.toggle('wide',s.close)}
+}
+// Jump straight to a piece. It takes the place next to the current one, so
+// a far jump travels no further than a single step.
+function pick(i,quiet,direction=0){
+  if(!quiet) stopTour()
+  i=wrap(i,N)
+  if(i===dest && !slots.get(i)?.failed) return
   if($('#film').open) $('#film').close()
-  cur=i
-  if(!reuse)closeUp=it.kind==='wide'
-  root.classList.toggle('bannerView',closeUp)
-  root.classList.toggle('space',!!it.me)
-  root.classList.toggle('demoing',it.kind==='app')
-  root.classList.toggle('shorts',it.kind==='phone')
-  $('#hint').classList.remove('on')
-  const touch=matchMedia('(pointer:coarse)').matches
-  $('#hint span').textContent=it.kind==='phone'?touch?t('Další video tahem nahoru','Swipe up for the next video'):t('Další video kolečkem','Scroll on the phone for more'):
-    it.src==='inca' || studio ? t('Tažením do stran otočíte','Drag sideways to turn'):
-    touch?t('Tažením otočíte, dvěma prsty přiblížíte','Drag to rotate, pinch to zoom'):t('Tažením otočíte, kolečkem přiblížíte','Drag to rotate, scroll to zoom')
-  if(!reuse && !it.me && it.kind!=='app' && !hinted.has(it.kind)){
-    hinted.add(it.kind)
-    hint()
+  if(slots.get(i)?.failed) drop(slots.get(i))
+  pushed=0
+  failed=false
+  if(!quiet) $('#hint').classList.remove('on')
+  const from=dest, dir=direction||(i>from?1:-1)
+  if(!route){
+    route=new Map()
+    for(const s of slots.values()) if(Math.abs(s.i-at)<1) route.set(s.i,s.i)
+    if(!route.has(from)) route.set(from,from)
   }
-  elapsed=clock=0
-  path=null
-  if(prepared && prepared.i!==i) cancelNext()
-  root.classList.remove('midnight')
-  meter.style.transform = 'scaleX(0)'
-  $('#lang').href = '?lang=' + t('en','cs') + '#' + it.id
-  tiles.forEach((b, k) => b.setAttribute('aria-pressed', k === i))
-  if(!old && !calm) tiles.forEach((b,k)=>introduce(b,0,Math.min(k,20)*14))
-  layer ^= 1
-  const bg=layers[layer]
-  bg.style.background=''
-  bg.style.setProperty('--a',it.bg[0])
-  bg.style.setProperty('--b',it.bg[1])
-  bg.classList.toggle('bannerLight',closeUp)
-  bg.classList.toggle('nightSky',!!it.me)
-  bg.classList.add('on')
-  layers[layer ^ 1].classList.remove('on')
-  root.style.setProperty('--ink', it.ink); document.querySelector('meta[name=theme-color]').content = it.bg[1]
-  const s = document.createElement('span'); s.textContent = it.name[L]; $('#name').replaceChildren(s); fit()
-  introduce(s,direction)
-  introduce($('#info>div'),direction,45)
-  introduce($('#acts'),direction,70)
-  root.classList.toggle('lite', !!it.lite); $('#client').textContent = it.me ? 'Bárt Brabec' : it.name[L] + ' · ' + it.client; $('#line').textContent = it.line[L]
-  const a = $('#acts'); a.replaceChildren(); const add = (tag, text, cls, on) => { const b = document.createElement(tag); b.textContent = text; if (cls) b.className = cls; on(b); a.append(b); return b }
+  if(!route.has(i)){
+    let p=route.get(from)+dir
+    for(let taken;;p+=dir){
+      taken=[...route].find(([,q])=>q===p)
+      if(!taken) break
+      if(Math.abs(p-at)>=1){route.delete(taken[0]);break}
+    }
+    route.set(i,p)
+  }
+  dest=i
+  const s=slot(i)
+  s.u=0
+  load(i,true)
+  mark()
+  if(!quiet) history.replaceState(null,'','#'+ITEMS[i].id)
+  kick()
+}
+function mark(){
+  tiles.forEach((b,k)=>b.setAttribute('aria-pressed',k===dest))
+  $('#lang').href='?lang='+t('en','cs')+'#'+ITEMS[dest].id
+}
+// Another tab on the same laptop: the page changes, the laptop stays.
+function swap(i){
+  const s=slots.get(cur)
+  if(route || !s?.obj || i===cur) return pick(i)
+  stopTour()
+  const other=slots.get(i)
+  if(other) drop(other)
+  const direction=i>cur?1:-1
+  slots.delete(cur)
+  s.i=i;s.it=ITEMS[i];s.u=0
+  slots.set(i,s)
+  dress(s)
+  s.obj.userData.feed.select(s.it,direction)
+  cur=dest=i
+  clock=i*SPAN;at=i;pushed=0
+  frame(s)
+  mark()
+  describe()
+  history.replaceState(null,'','#'+s.it.id)
+  for(const x of [...slots.values()]) if(x!==s && Math.abs(x.i-i)>3) drop(x)
+  neighbours()
+  kick()
+}
+// The nearest piece changed: its texts, buttons and controls take over.
+function arrive(i){
+  if(i===cur) return
+  const before=slots.get(cur), s=slot(i)
+  if(before) before.view=[rx,ry,zoom,panX,panY]
+  if(before && own){own=false;resetDetail()}
+  cur=i
+  if(!route && dest!==i){dest=i;mark();if(!touring) later()}
+  free=0
+  const p=pose(s.it,s.u)
+  ;[rx,ry,zoom,panX,panY]=[p.tilt,p.yaw,p.zoom*s.fit,0,0]
+  zt=zoom
+  s.close=s.it.kind==='wide'
+  s.name.classList.toggle('wide',s.close)
+  drag=null
+  canvas.classList.remove('drag')
+  describe()
+  neighbours()
+}
+// Safari allows only so many address changes in a row.
+let addressTimer
+function later(){
+  clearTimeout(addressTimer)
+  addressTimer=setTimeout(()=>{if(!touring&&dest>=0)history.replaceState(null,'','#'+ITEMS[dest].id)},260)
+}
 
-  if(!studio && (details[it.src] || it.kind==='phone'))add('button','','inspect',b=>{
+let studioView=false
+function describe(){
+  const s=slots.get(cur), {it}=s
+  studioView=!!s.studio
+  document.querySelector('meta[name=theme-color]').content=it.bg[1]
+  names.setAttribute('aria-label',it.name[L])
+  root.classList.toggle('shorts',it.kind==='phone')
+  $('#client').textContent=it.me ? 'Bárt Brabec' : it.name[L]+' · '+it.client
+  $('#line').textContent=it.line[L]
+  const a=$('#acts')
+  a.replaceChildren()
+  const add=(tag,text,cls,on)=>{const b=document.createElement(tag);b.textContent=text;if(cls)b.className=cls;on(b);a.append(b);return b}
+  if(!studioView && (details[it.src] || it.kind==='phone'))add('button','','inspect',b=>{
     b.setAttribute('aria-pressed','false')
     b.title=t('Prohlédnout detail','Inspect detail')
     b.setAttribute('aria-label',b.title)
@@ -445,7 +564,7 @@ function pick(i, quiet, velocity=0, studio=false) {
   if(it.kind==='phone' || it.kind==='card'){
     add('button',t('Přehrát','Watch'),'watch',b=>b.onclick=watch)
     if(it.sound) add('button','','quiet audio',b=>b.onclick=()=>{
-      const v=obj?.userData.video
+      const v=live(cur)?.userData.video
       if(!v)return
       v.muted=!v.muted
       if(!v.muted){v.currentTime=0; play(v)}
@@ -461,82 +580,67 @@ function pick(i, quiet, velocity=0, studio=false) {
       shop.textContent=it.client+' ↗'
       $('#client').replaceChildren(it.name[L]+' · ',shop)
     }
-    $('#line').textContent=studio ? t('Tažením do stran si prohlédněte švy a látku.','Drag sideways to see the stitching and fabric.') :
+    $('#line').textContent=studioView ? t('Tažením do stran si prohlédněte švy a látku.','Drag sideways to see the stitching and fabric.') :
       t('Otočte si tašku nebo se podívejte na původní snímky z Blenderu.','Rotate the bag or see my original Blender renders.')
-    add('button',studio ? t('Zpět do 3D','Free rotation') : 'Studio 360°','studioView',b=>b.onclick=()=>pick(i,false,0,!studio))
+    add('button',studioView ? t('Zpět do 3D','Free rotation') : 'Studio 360°','studioView',b=>b.onclick=toggleStudio)
   }
-  if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{obj?.userData.replay?.(); kick()})
+  if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{live(cur)?.userData.replay?.(); kick()})
   if (it.kind==='wide') add('button',t('Zvětšit','Expand'),'expand',b=>b.onclick=expandBanner)
   if (it.yt) add('button', t('Pustit celé video', 'Watch the whole video'), '', b => b.onclick = () => film(it))
-  if (it.href && it.src!=='peak') add('a', it.go + ' ↗', it.sound || it.kind==='wide' || it.src==='peak' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
+  if (it.href && it.src!=='peak') add('a', it.go + ' ↗', it.sound || it.kind==='wide' ? 'quiet' : '', b => { b.href = it.href; b.target = '_blank'; b.rel = 'noopener' })
   if (it.me) add('button', t('Napište mi', 'Say hello'), '', b => b.onclick = e => { e.stopPropagation(); card(true) })
-  if (!quiet) history.replaceState(null, '', '#' + it.id)
-  busy(!reuse)
-  if(reuse) {
-    reuse.select(it,direction,velocity)
-    frame()
-    paintControls()
-    kick()
-    return
-  }
-  const leaving=!!obj && !calm
-  if(leaving) transition(demoPanel.hidden?canvas:demoPanel,false,direction)
-  const exit=leaving ? new Promise(done=>setTimeout(done,175)) : null
-  dispose(obj)
-  inn=obj=null
-  blob.visible=false
-  zoom=zt=1
-  rx=it.src==='whim' ? .31 : it.src==='steel' ? .21 : it.kind==='model' ? .14 : it.kind==='wide' || it.yt ? .135 : 0
-  ry=it.turn || 0
-  ;(async()=>{
-    const plan=prepared
-    prepared=null
-    if(plan) plan.claimed=true
-    const warmed=plan && await plan.ready
-    if(my!==job) return dispose(warmed)
-    const o=warmed || await build(it)
-    if(my!==job) return dispose(o)
-    if(warmed) o.userData.feed?.select(it)
-    if(o.userData.ready) {
-      try { await o.userData.ready } catch (e) { dispose(o); throw e }
+  paintControls()
+}
+// The bag's original Blender frames, in the same place as the model.
+async function toggleStudio(){
+  const s=slots.get(cur)
+  if(!s?.obj || s.busy) return
+  stopTour()
+  resetDetail()
+  s.busy=true
+  busy(true)
+  const studio=!s.studio
+  try {
+    const o=await (studio ? spinner(s.it).then(o=>{o.position.y=-o.userData.h/2;return o}) : build(s.it))
+    if(s.gone) return dispose(o)
+    dispose(s.obj)
+    s.turn.add(s.obj=o)
+    s.studio=studio
+    frame(s)
+    if(s.i===cur){
+      take()
+      const p=pose(s.it,0)
+      ;[rx,ry,zoom,panX,panY]=[p.tilt,studio?0:p.yaw,1,0,0]
+      zt=1
+      describe()
+      if(studio && !hinted.has('studio')){hinted.add('studio');hint(t('Tažením do stran otočíte','Drag sideways to turn'))}
+      if(!calm) canvas.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})
     }
-    if(o.userData.feed) await o.userData.feed.ready
-    if(exit) await exit
-    if(my!==job) return dispose(o)
-    demoPanel.hidden=it.kind!=='app'
-    if(demoPanel.hidden)demoPanel.replaceChildren()
-    else R.clear()
-    canvas.classList.toggle('framed',it.kind==='wide')
-    arrival=direction
-    transition(demoPanel.hidden?canvas:demoPanel,true,direction)
-    obj=o
-    turn.add(o)
-    frame()
-    busy(false)
-    root.dataset.ready='1'
-    if(!it.me && !calm) inn=performance.now()
-    paintControls()
-    kick()
-  })().catch(e=>{ if(my===job){console.error(e); stopTour(); fallback(it)} })
+  } catch(e) {console.error(e)}
+  s.busy=false
+  busy(false)
   kick()
 }
-function fallback(it) {
+function fallback(s) {
   busy(false)
   failed=true
+  stopTour()
   const retry=document.createElement('button')
   retry.textContent=t('Zkusit načíst znovu','Retry preview')
-  retry.onclick=()=>pick(cur,false,0,studioView)
+  retry.onclick=()=>{
+    const i=s.i
+    drop(s)
+    notice.hidden=true
+    failed=false
+    if(i===cur){slot(i);load(i,true)}
+    kick()
+  }
   notice.replaceChildren(retry)
   notice.hidden=false
-  moving?.cancel();R.clear();demoPanel.hidden=true;demoPanel.replaceChildren()
-  layers[layer].style.backgroundImage='url(tiles/'+it.id+'.webp),radial-gradient(ellipse at 42% 34%,var(--a),var(--b))'
-  layers[layer].style.backgroundSize='auto 40%,cover'
-  layers[layer].style.backgroundPosition='center'
-  layers[layer].style.backgroundRepeat='no-repeat'
 }
 
 function paintControls(){
-  const v=obj?.userData.video, b=$('#acts .audio')
+  const v=live(cur)?.userData.video, b=$('#acts .audio')
   if(!b) return
   const muted=v?.muted??true
   const label=muted?t('Pustit zvuk','Turn on sound'):t('Ztlumit','Mute')
@@ -547,169 +651,324 @@ function paintControls(){
 }
 function play(v){
   v?.play().catch(()=>{
-    if(!v.muted && v===obj?.userData.video && !$('#film').open) {
+    if(!v.muted && v===live(cur)?.userData.video && !$('#film').open) {
       v.muted=true
       v.play().catch(()=>{})
     }
   })
 }
+
 // The projection centre moves with the usable space. The device never scales
 // with the height of the title or the number of lines in a clip's description.
-function frame(){
+let room
+function measure(){
   const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2,Math.sqrt(5600000/(w*h)))
   if(canvas.width!==Math.floor(w*d) || canvas.height!==Math.floor(h*d)){
     R.setPixelRatio(d)
     R.setSize(w,h,false)
   }
-  const data=obj?.userData
+  const bar=transport.getBoundingClientRect().top, info=$('#info').getBoundingClientRect()
+  // On phones the caption has a fixed place, so every piece gets the same room.
+  room={w,h,name:names.offsetTop,bar,info:info.bottom-Math.max(info.height,compact()?104:0),compact:compact(),portrait:portrait()}
+}
+function frame(s){
+  const data=s.obj?.userData
   if(!data) return
-  const {h:height=2,w:width=2,device}=data
-  const top=$('#name').offsetTop + (data.app || ITEMS[cur].me ? 10 :
+  if(!room) measure()
+  const {w,h}=room, {h:height=2,w:width=2,device}=data, {it}=s
+  const top=room.name + (data.app || it.me ? 10 :
     device==='phone' ? Math.min(h*.047,w*.084) : Math.min(.105*h,.11*w))
-  const bottom=Math.min(transport.getBoundingClientRect().top,compact() || data.app ? $('#info').getBoundingClientRect().top : h)-10
+  const bottom=Math.min(room.bar,room.compact || data.app ? room.info : h)-10
   const available=Math.max(110,bottom-top), mid=(top+bottom)/2
   if(data.app){
-    const demo=$('#demo')
-    const dh=Math.min(510,available-24)
-    demo.style.height=dh+'px'
-    demo.style.width=Math.min(830,innerWidth*.9,Math.max(300,dh*1.95))+'px'
-    demo.style.top=(mid-dh/2-7)+'px'
+    const dh=Math.min(510,available-24), dw=Math.min(830,w*.9,Math.max(300,dh*1.95))
+    demoPanel.style.height=dh+'px'
+    demoPanel.style.width=dw+'px'
+    demoPanel.style.top=(mid-dh/2-7)+'px'
+    s.size=dw/w
     return
   }
-  const px=Math.min(available/(height+(device==='phone'?.035:device==='mac'?.73:ITEMS[cur].src==='whim'?.51:ITEMS[cur].src==='steel'?.32:.19)), w*(portrait()?.92:.69)/(width+.16))
-  cam.position.set(0,0,h/(2*px*Math.tan(cam.fov*Math.PI/360)))
-  baseY=h/2-mid
-  focusShift=0
-  if(closeUp){
+  const px=Math.min(available/(height+(device==='phone'?.035:device==='mac'?.73:it.src==='whim'?.51:it.src==='steel'?.32:.19)), w*(room.portrait?.92:.69)/(width+.16))
+  const z=h/(2*px*Math.tan(cam.fov*Math.PI/360))
+  s.cam={z,px,baseY:h/2-mid}
+  s.fit=1
+  s.shift=0
+  if(it.kind==='wide'){
     // Size the actual print plane, allowing for the position of the hinge.
     // Head-on the lid sits .57 behind the origin and its centre .19 above.
-    const screenWidth=px*3.05*cam.position.z/(cam.position.z+.57)
-    const span=Math.min(w*(compact()?.83:.80),available*1.73)
-    zt=Math.max(1,span/screenWidth)
+    const screenWidth=px*3.05*z/(z+.57)
+    const span=Math.min(w*(room.portrait?.74:room.compact?.83:.80),available*1.73)
+    s.fit=Math.max(1,span/screenWidth)
     // Keep the entire top bezel just under the header. Blend back to
     // the centre of the model when the visitor pulls out to rotate.
-    if(zt>1)focusShift=Math.max(0,.419*span+$('#name').offsetTop+7-mid)/(zt-1)
-    canvas.style.setProperty('--bottom',bottom+'px')
+    if(s.fit>1)s.shift=Math.max(0,.419*span+room.name+7-mid)/(s.fit-1)
   }
+  s.size=Math.min(1,(it.me?2:width)*px*s.fit/w)
+  s.blob.position.y=-height*.5-.025
+  s.blob.scale.set(width*.32, width*.18,1)
+  if(s.i===cur && !own){zoom=zt=pose(it,s.u).zoom*s.fit}
+  dirty=true
+}
+
+// ---------- drawing ----------
+let raf=0,last=0
+function kick(force=true){ if(force)dirty=true; if(!raf)raf=requestAnimationFrame(loop) }
+// Runs the clock, or the jump, and returns whether anything moved.
+function advance(dt){
+  const before=at, time=clock
+  if(route){
+    const goal=built(dest) ? route.get(dest) : Math.round(at)
+    waiting=!built(dest)
+    if(calm && !waiting){at=goal;speed=0}
+    else {
+      // Critically damped: quick off the mark, a soft landing, no bounce.
+      const k=6.4, gap=at-goal, push=speed+k*gap, e=Math.exp(-k*dt)
+      at=goal+(gap+push*dt)*e
+      speed=(speed-k*push*dt)*e
+    }
+    if(!waiting && Math.abs(at-goal)<.0006 && Math.abs(speed)<.004){
+      route=null
+      speed=0
+      at=dest
+      clock=dest*SPAN
+      settled()
+    }
+    return at!==before || waiting
+  }
+  const scroll=pushed*(1-Math.exp(-9*dt))
+  pushed-=scroll
+  if(Math.abs(pushed)<.004) pushed=0
+  let next=clock+scroll
+  // Playing carries on after a scroll. Rewinding is not fought by the tour.
+  if(touring && !held && pushed>=0) next+=dt
+  const stand=place(clock)
+  if(!touring && !held && !pushed && stand.at!==stand.i){
+    // Never rest between two pieces.
+    const forward=stand.at-stand.i>.5
+    next+=(forward?1:-1)*dt*1.25
+    if(!forward) next=Math.max(next,stand.i*SPAN+DWELL)
+    else next=Math.min(next,(stand.i+1)*SPAN)
+  }
+  next=Math.min(TOTAL,Math.max(0,next))
+  // Wait at the edge of a piece until the next one is ready to come on.
+  const lo=stand.i*SPAN, edge=lo+DWELL
+  waiting=false
+  if(next>edge && stand.i<N-1 && !built(stand.i+1)){
+    if(clock<=edge){next=edge;waiting=true;load(stand.i+1,true)}
+  }
+  if(next<lo && stand.i>0 && !built(stand.i-1)){next=lo;waiting=true;load(stand.i-1,true)}
+  if(waiting) pushed=0
+  clock=next
+  if(clock>=TOTAL && touring) stopTour()
+  const now=place(clock)
+  at=calm ? Math.round(now.at) : now.at
+  const a=slots.get(now.i), b=slots.get(now.i+1), c=slots.get(now.i-1)
+  if(a)a.u=calm?0:now.u
+  if(b)b.u=0
+  if(c)c.u=calm?0:1
+  if(clock!==time) giveBack()
+  return clock!==time || at!==before || waiting || touring || !!pushed
+}
+function settled(){
+  const s=slots.get(dest)
+  if(s)s.u=0
+  neighbours()
+}
+function visible(){
+  const list=[]
+  for(const s of slots.values()){
+    const d=offset(s), on=Math.abs(d)<.995
+    if(on) list.push([s,d])
+    else if(s.on) leave(s)
+    if(on && !s.on) enter(s)
+  }
+  return list.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
+}
+function enter(s){
+  s.on=true
+  s.bg.style.visibility=s.name.style.visibility='visible'
+}
+function leave(s){
+  s.on=false
+  s.view=null
+  s.root.visible=false
+  s.bg.style.visibility=s.name.style.visibility='hidden'
+  const data=s.obj?.userData
+  data?.feed?.stop()
+  s.playing=false
+  if(data?.app) demoPanel.hidden=true
+  data?.replay?.()
+  if(s.studio) drop(s)
+}
+function paint(list){
+  const {w}=room
+  let dark=0
+  list.forEach(([s,d],k)=>{
+    const near=1-Math.abs(d), soft=near*near*(3-2*near)
+    s.bg.style.zIndex=k
+    s.bg.style.opacity=k?soft:1
+    s.name.style.transform=`translate3d(${(d*.92*w).toFixed(1)}px,0,0)`
+    s.name.style.opacity=Math.min(1,near*1.5)
+    if(s.close) dark+=soft
+  })
+  shade.style.opacity=Math.min(1,dark)
+  const d=list.length?Math.abs(list[list.length-1][1]):0, info=Math.max(0,1-d*2.6)
+  $('#info').style.opacity=info
+  $('#info').style.visibility=info?'visible':'hidden'
+}
+function draw(s,d,now,dt){
+  const data=s.obj?.userData
+  if(!data || !built(s.i)) return
+  const go=travel(d,s.size), front=s.i===cur
+  if(data.app){
+    demoPanel.hidden=false
+    demoPanel.style.transform=d ? `translateX(calc(-50% + ${(go.x*room.w).toFixed(1)}px)) perspective(1500px) rotateY(${(go.turn).toFixed(4)}rad) scale(${(1/go.away).toFixed(4)})` : 'translateX(-50%)'
+    demoPanel.inert=!!d
+    return
+  }
+  const still=pose(s.it,s.u)
+  const [tilt,yaw,scale,px,py]=front ? [rx,ry,zoom,panX,panY] : s.view||[still.tilt,still.yaw,still.zoom*s.fit,0,0]
+  const {z,px:unit,baseY}=s.cam, sp=data.spin
+  if(sp) sp.turn(yaw,front&&!drag&&!d)
+  s.root.position.set(go.x*room.w*go.away/(unit*scale),0,-(go.away-1)*z)
+  s.turn.rotation.set(sp?0:tilt,sp?0:yaw+go.turn,0,'XYZ')
+  const lift=data.device==='mac' && !s.close ? .056*innerHeight*T.MathUtils.smoothstep(tilt,.35,1.3) : 0
   // Reserve the depth buffer for the model. At distant portrait framing the
   // laptop UI and glass are separated by just hundredths of a millimetre.
-  cam.near=ITEMS[cur].me ? .1 : Math.max(.1,cam.position.z-3)
-  cam.far=ITEMS[cur].me ? 60 : cam.position.z+4
-  cam.lookAt(0,0,0)
-  cam.setViewOffset(w,h,0,baseY-focusShift*Math.max(0,zoom-1),w,h)
+  cam.position.set(0,0,z)
+  cam.near=s.it.me ? .1 : Math.max(.1,z*go.away-3)
+  cam.far=s.it.me ? 60 : z*go.away+4
+  cam.zoom=scale
+  cam.setViewOffset(room.w,room.h,px,baseY-s.shift*Math.max(0,scale-1)+lift+py,room.w,room.h)
+  cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
-  blob.position.y=-height*.5-.025
-  blob.scale.set(width*.32, width*.18,1)
+  s.blob.visible=!sp && !s.it.me && !(front&&inspection) && Math.abs(tilt)<.55
+  s.blob.material.opacity=(.39-.39*T.MathUtils.smoothstep(Math.abs(tilt),.08,.55))*(1-Math.abs(d))
+  data.show?.(1-T.MathUtils.smoothstep(Math.abs(d),.25,.95))
+  data.pose?.(tilt,s.turn.rotation.y)
+  if(Math.abs(d)<.62) data.update?.(now,calm)
+  for(const x of slots.values()) x.root.visible=x===s
+  R.clearDepth()
+  R.render(scene,cam)
 }
-
-let raf=0,last=0,dirty=true
-function kick(force=true){ if(force)dirty=true; if(!raf)raf=requestAnimationFrame(loop) }
 function loop(now){
   raf=0
-  const dt=Math.max(.001,Math.min(.08,(now-last)/1000))
+  const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
   last=now
-  tickTour(now)
+  if(document.hidden) return
+  const moving=advance(dt)
   if(glide) moveDetail(now)
-  const data=obj?.userData
-  if(!data || data.app){ if(touring && data) kick(); return }
-  const u=inn&&!calm ? Math.min(1,Math.max(0,(now-inn)/610)) : 1
-  const entry=1-ease(u)
-  if(u===1 && inn){inn=null;dirty=true}
-  const sp=data.spin
-  if(sp) {
-    if(!drag)ry=Math.round(ry/sp.step)*sp.step
-    sp.turn(ry,!drag&&!inn)
+  const list=visible(), front=list[list.length-1]?.[0]
+  if(front && front.i!==cur) arrive(front.i)
+  const s=slots.get(cur), data=s?.obj?.userData
+  if(s && !own){
+    const p=pose(s.it,s.u), goal=[p.tilt,p.yaw,p.zoom*s.fit,0,0]
+    if(free){free*=Math.exp(-5.5*dt);if(free<.002)free=0}
+    ;[rx,ry,zoom,panX,panY]=free ? goal.map((v,k)=>v+(left[k]-v)*free) : goal
+    zt=zoom
+  } else if(s && !glide){
+    if(data?.spin && !drag)ry=Math.round(ry/data.spin.step)*data.spin.step
+    zoom+=(zt-zoom)*(calm?1:1-Math.exp(-13*dt))
+    if(Math.abs(zoom-zt)<.0001)zoom=zt
+    else dirty=true
   }
-  turn.scale.setScalar(1-.12*entry)
-  turn.rotation.set(sp?0:rx,sp?0:ry-entry*.28*arrival,0,'XYZ')
-  zoom+=(zt-zoom)*(calm?1:1-Math.exp(-13*dt))
-  if(Math.abs(zoom-zt)<.0001)zoom=zt
-  // A tilted keyboard comes toward the viewer. Lift the frame slightly
-  // so its lower edge clears the controls, without shrinking the banners.
-  const lift=data.device==='mac' && !closeUp ? .056*innerHeight*T.MathUtils.smoothstep(rx,.35,1.3) : 0
-  const offsetY=baseY-focusShift*Math.max(0,zoom-1)+lift+panY
-  if(cam.zoom!==zoom || cam.view.offsetY!==offsetY || cam.view.offsetX!==panX){
-    cam.view.offsetX=panX
-    dirty=true
-    cam.zoom=zoom
-    cam.view.offsetY=offsetY
-    cam.updateProjectionMatrix()
+  if(waiting || !built(cur)){ if(!loadingOn){loadingOn=true;busy(true)} }
+  else if(loadingOn){loadingOn=false;busy(false)}
+  const broken=slots.get(built(dest)||!route?cur:dest)
+  if(broken?.failed && !failed) fallback(broken)
+  let sliding=false
+  for(const [x,d] of list){
+    const feed=x.obj?.userData.feed
+    if(!feed || !built(x.i)) continue
+    if(!x.playing && Math.abs(d)<.72){x.playing=true;feed.start()}
+    if(feed.video) feed.video.volume=Math.max(0,1-Math.abs(d)*1.4)
+    if(feed.update(now)) sliding=true
   }
-  blob.visible=!sp&&!ITEMS[cur].me && !inspection && Math.abs(rx)<.55
-  blob.material.opacity=(.39-.39*T.MathUtils.smoothstep(Math.abs(rx),.08,.55))*(1-entry)
-  data.pose?.(rx,turn.rotation.y)
-  data.update?.(now,calm)
-  const sliding=data.feed?.update(now)
+  const drawing=moving || dirty || sliding || data?.update || free || glide
   // Browser movies run at their own cadence. Only redraw when there is a
   // decoded frame, an actual move, or a new interaction.
-  if(!data.feed || inn || sliding || dirty || zoom!==zt) R.render(scene,cam)
+  if(drawing && room){
+    paint(list)
+    R.clear()
+    for(const [x,d] of list) draw(x,d,now,dt)
+    meter.style.transform='scaleX('+(s?.u||0)+')'
+  }
+  const again=moving || dirty || sliding || data?.update || free || glide || zoom!==zt || loadingOn
   dirty=false
-  if(!document.hidden && (glide || touring || inn || data.update || sliding || zoom!==zt))kick(false)
+  if(again) kick(false)
 }
+let loadingOn=false
 
-// A vertical gesture on the screen changes clips. The bezel, stand and space
-// around them are always available for tilting the entire device.
-const clips=ITEMS.filter(it=>it.kind==='phone'), hinted=new Set()
-function stepClip(dir,velocity=0){
-  const n=clips.indexOf(ITEMS[cur])
-  if(n>=0) pick(ITEMS.indexOf(clips[wrap(n+dir,clips.length)]),false,velocity)
+// ---------- input ----------
+// Scrolling moves the tour, over any piece and any part of the page. Pinching
+// (which browsers send as ctrl + wheel) and the keyboard still zoom.
+const REACH=.0125
+function scrollTour(seconds){
+  if(route) return
+  if(Math.sign(seconds)!==Math.sign(pushed)) pushed=0
+  pushed=Math.max(-SPAN*2.5,Math.min(SPAN*2.5,pushed+seconds))
+  $('#hint').classList.remove('on')
+  kick()
 }
-// Project both ends of the screen through the live camera. A 40 px drag
-// moves the picture 40 px even when the phone is tilted or zoomed.
-function screenHeight(){
-  const mesh=obj.userData.face
-  const y=k=>new T.Vector3(0,k*mesh.geometry.parameters.height,0)
-    .applyMatrix4(mesh.matrixWorld).project(cam).y
-  return Math.max(50,Math.abs(y(.5)-y(-.5))*innerHeight/2)
-}
-function releaseClip(amount,speed){
-  const destination=amount+speed*140
-  if(Math.abs(amount)>.51 || (Math.abs(destination)>.28 && destination*amount>0))
-    stepClip(Math.sign(amount),speed)
-  else obj.userData.feed.settle(speed)
-}
+addEventListener('wheel',e=>{
+  if($('dialog[open]')) return
+  e.preventDefault()
+  const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1
+  if(e.ctrlKey){
+    if(!turnable()) return
+    stopTour()
+    take()
+    leaveCloseUp()
+    zt=clampZ(zt*Math.exp(-e.deltaY*unit*.012))
+    return kick()
+  }
+  const px=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*unit
+  if(px) scrollTour(px*REACH)
+},{passive:false})
+
 const ray=new T.Raycaster()
 function onScreen(e) {
-  const mesh=obj?.userData.face
+  const mesh=live(cur)?.userData.face
   if(!mesh) return false
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
   return ray.intersectObject(mesh,false)[0]?.uv || false
 }
+const turnable=()=>built(cur) && !ITEMS[cur].me && !live(cur).userData.app
 // On rotation, pull back to show the keyboard and lid. Keep manual zoom
 // independent so a pinch or a resize doesn't undo the visitor's choice.
 function leaveCloseUp(pullBack=false){
-  if(!closeUp)return
-  closeUp=false
+  const s=slots.get(cur)
+  if(!s?.close)return
+  s.close=false
+  s.name.classList.remove('wide')
   if(pullBack)zt=1
-  layers[layer].classList.remove('bannerLight')
-  root.classList.remove('bannerView')
-  canvas.classList.remove('framed')
 }
 const pts=new Map()
 let pinch=0
 const clampZ=z=>Math.max(.7,Math.min(3.4,z))
 canvas.addEventListener('pointerdown', e=>{
-  if(e.button || !obj || ITEMS[cur].me || obj.userData.app)return
+  if(e.button)return
+  card(false)
+  $('#hint').classList.remove('on')
+  if(!built(cur)) return
   if(glide && inspection)glide=null
-  if(inn){ry=turn.rotation.y;inn=null;moving?.cancel();kick()}
   canvas.setPointerCapture(e.pointerId)
   pts.set(e.pointerId,e)
-  if(wheel){clearTimeout(wheel.timer);wheel=null;obj.userData.feed?.settle()}
-  if(drag?.mode==='swipe' || drag?.held) obj.userData.feed.settle()
-  drag={x:e.clientX,y:e.clientY,a:rx,b:ry,screen:onScreen(e),last:e.clientY,time:e.timeStamp,speed:0,mode:'tap',id:cur}
-  if(pts.size===1 && drag.screen && ITEMS[cur].kind==='phone') drag.held=obj.userData.feed.hold()
-  $('#hint').classList.remove('on')
-  card(false)
-  if(pts.size>1) {
+  held=true
+  pushed=0
+  drag={x:e.clientX,y:e.clientY,a:rx,b:ry,screen:!route&&onScreen(e),last:e.clientY,time:e.timeStamp,speed:0,mode:'tap',id:cur,touch:e.pointerType==='touch'}
+  if(pts.size>1 && turnable()) {
     const [a,b]=pts.values()
+    stopTour()
+    take()
     leaveCloseUp()
     pinch=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))/zt
     drag.mode='pinch'
   }
 })
 canvas.addEventListener('pointermove',e=>{
-  obj?.userData.aim?.(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1)
-  if(!drag||!pts.has(e.pointerId)||drag.id!==cur) return
+  live(cur)?.userData.aim?.(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1)
+  if(!drag||!pts.has(e.pointerId)) return
   pts.set(e.pointerId,e)
   if(drag.mode==='pinch'){
     if(pts.size===2) {
@@ -720,22 +979,22 @@ canvas.addEventListener('pointermove',e=>{
     return
   }
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-  if(drag.mode==='tap' && Math.hypot(dx,dy)>3){
-    drag.mode=drag.screen && ITEMS[cur].kind==='phone' && Math.abs(dy)>Math.abs(dx)*1.25?'swipe':'rotate'
-    if(drag.mode==='swipe'){
-      drag.height=screenHeight()
-      drag.start=obj.userData.feed.offset
-    }else if(drag.held) obj.userData.feed.settle()
-    canvas.classList.add('drag')
+  if(drag.mode==='tap' && Math.hypot(dx,dy)>(drag.touch?7:3)){
+    // A finger moving up or down scrolls, like everywhere else on a phone.
+    // Sideways takes hold of the piece and then turns it in any direction.
+    if(drag.touch && Math.abs(dy)>Math.abs(dx)*1.1) drag.mode='scroll'
+    else if(turnable() && !route){drag.mode='rotate';stopTour();take();drag.a=rx;drag.b=ry}
+    else drag.mode='none'
+    drag.x=e.clientX;drag.y=e.clientY
+    canvas.classList.toggle('drag',drag.mode==='rotate')
+    return
   }
-  if(drag.mode==='swipe'){
-    const dt=Math.max(1,e.timeStamp-drag.time)
-    const v=(drag.last-e.clientY)/drag.height/dt
-    drag.speed+=(v-drag.speed)*(1-Math.exp(-dt/24))
+  if(drag.mode==='scroll'){
+    const step=drag.last-e.clientY, dt=Math.max(1,e.timeStamp-drag.time)
+    drag.speed+=(step/dt-drag.speed)*(1-Math.exp(-dt/28))
     drag.last=e.clientY
     drag.time=e.timeStamp
-    drag.amount=drag.start-dy/drag.height
-    obj.userData.feed.scrub(drag.amount)
+    scrollTour(step*REACH*2.1)
   }
   if(drag.mode==='rotate'){
     leaveCloseUp(true)
@@ -747,73 +1006,34 @@ canvas.addEventListener('pointermove',e=>{
 })
 function release(e) {
   pts.delete(e.pointerId)
-  if(pts.size || !drag) return
+  if(pts.size) return
+  held=false
   const d=drag
   drag=null
   canvas.classList.remove('drag')
   kick()
-  if(d.id!==cur)return
-  if(d.held && d.mode==='tap'){obj.userData.feed.settle();return}
-  if(e.type!=='pointerup'){
-    if(d.mode==='swipe') obj.userData.feed.settle()
-    return
+  if(!d || e.type!=='pointerup') return
+  if(d.mode==='scroll'){
+    const v=d.speed*Math.exp(-Math.max(0,e.timeStamp-d.time-14)/42)
+    scrollTour(v*REACH*2.1*260)
   }
-  if(d.mode==='swipe'){
-    const speed=Math.abs(e.clientY-d.y)<10 ? 0 : d.speed*Math.exp(-Math.max(0,e.timeStamp-d.time-14)/42)
-    releaseClip(d.amount,speed)
-  }
-  if(d.mode==='tap'&&d.screen) {
-    if(ITEMS[cur].kind==='wide'){
-      const tab=obj.userData.feed.tab(d.screen)
-      if(tab) pick(ITEMS.indexOf(tab))
+  if(d.mode==='tap'&&d.screen&&d.id===cur) {
+    const it=ITEMS[cur]
+    if(it.kind==='wide'){
+      const tab=live(cur).userData.feed.tab(d.screen)
+      if(tab) swap(ITEMS.indexOf(tab))
       else expandBanner()
     }
-    else if(ITEMS[cur].yt) film(ITEMS[cur])
-    else if(obj?.userData.device==='phone')watch()
+    else if(it.yt) film(it)
+    else if(live(cur)?.userData.device==='phone')watch()
   }
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release)
-let wheel=null
-canvas.addEventListener('wheel',e=>{
-  if(!obj||ITEMS[cur].me||obj.userData.app)return
-  if(glide && inspection)glide=null
-  e.preventDefault()
-  stopTour()
-  if(drag || !e.deltaY)return
-  if(!e.ctrlKey && ITEMS[cur].kind==='phone' && onScreen(e)){
-    const now=e.timeStamp, feed=obj.userData.feed
-    const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
-    // Keep a trackpad's momentum tail on the same page. Reversals and
-    // fresh impulses can grab the screen again before settling completes.
-    if(!wheel || wheel.feed!==feed || now-wheel.time>105 ||
-       (wheel.done && (px*wheel.last<0 || (Math.abs(px)>24 && Math.abs(px)>Math.abs(wheel.last)*2)))){
-      clearTimeout(wheel?.timer)
-      wheel={feed,time:now,offset:feed.offset,height:screenHeight(),speed:0}
-    }
-    const w=wheel, dt=Math.max(8,now-w.time || 16)
-    w.time=now
-    w.last=px
-    if(w.done)return
-    w.offset+=px/w.height
-    w.speed=.5*w.speed+.5*px/w.height/dt
-    feed.scrub(w.offset)
-    clearTimeout(w.timer)
-    const commit=()=>{
-      if(w!==wheel || feed!==obj?.userData.feed)return
-      w.done=true
-      releaseClip(w.offset,w.speed)
-    }
-    if(Math.abs(w.offset)>.48 || Math.abs(px)>=90)commit()
-    else w.timer=setTimeout(commit,64)
-  } else {
-    leaveCloseUp()
-    zt=clampZ(zt*Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)))
-    kick()
-  }
-},{passive:false})
 canvas.addEventListener('dblclick',e=>{
-  if(ITEMS[cur].me||obj?.userData.app)return
-  if(onScreen(e) && (ITEMS[cur].kind==='wide'||ITEMS[cur].yt||obj?.userData.device==='phone'))return
+  if(!turnable() || route)return
+  if(onScreen(e))return
+  stopTour()
+  take()
   leaveCloseUp()
   zt=zt>1.2?1:2.2
   kick()
@@ -821,24 +1041,24 @@ canvas.addEventListener('dblclick',e=>{
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]'))return
   if(e.key==='Escape'){ if(inspection){inspect();return} stopTour();card(false);return }
-  if(e.target===canvas&&!ITEMS[cur].me&&['ArrowDown','ArrowUp','+','=','-','Home'].includes(e.key)) {
+  if(e.target===canvas&&turnable()&&!route&&['ArrowDown','ArrowUp','+','=','-','Home'].includes(e.key)) {
     e.preventDefault()
     stopTour()
+    take()
     leaveCloseUp(e.key.startsWith('Arrow'))
-    const step=e.key==='ArrowDown'?1:-1
-    if(e.key==='Home'){resetDetail();zt=1;rx=ry=0}
+    const step=e.key==='ArrowDown'?1:-1, spin=live(cur).userData.spin
+    if(e.key==='Home'){resetDetail();panX=panY=0;zt=1;rx=ry=0}
     else if(e.key.startsWith('Arrow')){
-      if(ITEMS[cur].kind==='phone')stepClip(step)
-      else if(obj?.userData.spin||e.shiftKey)ry+=step*(obj?.userData.spin?.step||Math.PI/12)
+      if(spin||e.shiftKey)ry+=step*(spin?.step||Math.PI/12)
       else rx+=step*Math.PI/12
     } else zt=clampZ(zt*(e.key==='-'?1/1.2:1.2))
     kick()
     return
   }
-  if(e.key==='ArrowRight')pick(cur+1)
-  else if(e.key==='ArrowLeft')pick(cur-1)
+  if(e.key==='ArrowRight')pick(dest+1,false,1)
+  else if(e.key==='ArrowLeft')pick(dest-1,false,-1)
   else return
-  tiles[cur].focus({preventScroll:true})
+  tiles[dest].focus({preventScroll:true})
   e.preventDefault()
 })
 function card(on){$('#card').hidden=!on;$('#hello').setAttribute('aria-expanded',on)}
@@ -852,7 +1072,7 @@ function expandBanner(){
   const item=ITEMS[cur]
   if(dialog.open || item.kind!=='wide')return
   stopTour()
-  obj?.userData.video?.pause()
+  live(cur)?.userData.video?.pause()
   dialog.classList.remove('vertical')
   dialog.classList.add('banner')
   dialog.setAttribute('aria-label',item.name[L])
@@ -881,7 +1101,7 @@ function expandBanner(){
   dialog.showModal()
 }
 function watch(){
-  const v=obj?.userData.video
+  const v=live(cur)?.userData.video
   if(!v || dialog.open)return
   stopTour()
   const it=ITEMS[cur]
@@ -900,7 +1120,7 @@ function watch(){
 function film(it){
   if(dialog.open)return
   stopTour()
-  obj?.userData.video?.pause()
+  live(cur)?.userData.video?.pause()
   dialog.classList.remove('vertical')
   const f=document.createElement('iframe')
   f.title=it.line[L]
@@ -929,23 +1149,49 @@ dialog.onclose=()=>{
     v.loop=true
     watching=null
   }
-  if(!document.hidden)play(obj?.userData.video)
+  if(!document.hidden)play(live(cur)?.userData.video)
   kick()
 }
-addEventListener('resize',()=>{resetDetail();fit();frame();kick()})
+
+function relayout(){
+  measure()
+  for(const s of slots.values()){fit(s);frame(s)}
+  kick()
+}
+addEventListener('resize',relayout)
 function syncPlayback(){
-  clock=0
-  if(document.hidden || $('#folioShare[open]'))obj?.userData.video?.pause()
-  else if(!dialog.open){play(obj?.userData.video);kick()}
+  last=performance.now()
+  const v=live(cur)?.userData.video
+  if(document.hidden || $('#folioShare[open]'))v?.pause()
+  else if(!dialog.open){play(v);kick()}
 }
 document.addEventListener('visibilitychange',syncPlayback)
 document.addEventListener('viewerchange',syncPlayback)
 addEventListener('hashchange',()=>{const i=ITEMS.findIndex(x=>'#'+x.id===location.hash);if(i>=0)pick(i)})
+
 const start=Math.max(0,ITEMS.findIndex(x=>'#'+x.id===location.hash))
 updateTour(!calm&&!location.hash)
-pick(start,true)
-document.fonts.ready.then(()=>{fit();frame();kick()})
+clock=start*SPAN
+at=start
+dest=start
+arrive(start)
+mark()
+measure()
+load(start,true).then(()=>{
+  // The first piece swings in from the side like all the others.
+  if(!calm && built(start) && cur===start && !route && clock===start*SPAN){
+    route=new Map([[start,start]])
+    at=start-.62
+  }
+  neighbours()
+  hint(roomy ? t('Kolečkem prohlídku zrychlíte nebo vrátíte','Scroll to speed up the tour or rewind it') :
+    t('Tahem nahoru a dolů prohlídku posouváte','Swipe up or down to move through the tour'),5200)
+  kick()
+})
+document.fonts.ready.then(relayout)
 window.__stage={pick,ITEMS,R,scene,cam,
-  share(){stopTour();return {id:ITEMS[cur].id,title:ITEMS[cur].name[L]}},
-  get obj(){return obj},get angle(){return ry},set(y,x=0){ry=y;rx=x;kick()}
+  share(){stopTour();return {id:ITEMS[dest].id,title:ITEMS[dest].name[L]}},
+  get obj(){return live(cur)},get angle(){return ry},set(y,x=0){take();ry=y;rx=x;kick()},
+  get state(){return {clock,at,cur,dest,touring,pushed,route:!!route,u:slots.get(cur)?.u,built:[...slots.keys()].filter(built)}},
+  seek(s,hold=false){clock=s;pushed=0;route=null;held=hold;kick()}
 }
