@@ -41,9 +41,10 @@
     const card = document.querySelector('main');
     if (menu.length && card) {           // end menu: a quiet line under the ticket, on the table
       const c = card.getBoundingClientRect(), room = innerHeight - c.bottom;
-      if (room >= 20) {
-        const h = Math.min(40, room - 2);
-        Object.assign(s, { display: 'flex', left: (innerWidth - 160) / 2 + 'px', top: c.bottom + (room - h) / 2 + 'px', width: '160px', height: h + 'px', background: 'rgba(20,10,5,.55)', color: '#f8ecd4', borderRadius: '999px' });
+      const above = room < 36, space = above ? c.top : room;   // under the ticket, or over it on a short screen; never on it
+      if (space >= 24) {   // a phone on its side leaves only a thin strip
+        const h = Math.min(40, space - 6);
+        Object.assign(s, { display: 'flex', left: (innerWidth - 160) / 2 + 'px', top: (above ? 0 : c.bottom) + (space - h) / 2 + 'px', width: '160px', height: h + 'px', fontSize: h < 32 ? '13px' : '15px', background: 'rgba(20,10,5,.55)', color: '#f8ecd4', borderRadius: '999px' });
         return;
       }
     }
