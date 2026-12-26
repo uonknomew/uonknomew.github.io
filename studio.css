@@ -732,3 +732,21 @@ header nav a,header .job,header #language,header #contactLink{transition:color .
 #adsHead{padding-block:clamp(48px,7svh,92px) clamp(24px,3svh,40px)}
 #adsHead h2{margin:0;font-size:clamp(34px,4.4vw,68px);line-height:1.04;letter-spacing:-.045em}
 #adsHead p{margin:12px 0 0;font-size:clamp(17px,1.45vw,21px);color:var(--grey)}
+
+/* The 3D tour sits inside the ordinary page, under the name and the one line. */
+#intro{min-height:0;display:block;overflow:clip}
+#intro .introBody{padding:clamp(18px,3vh,40px) 0 clamp(14px,2vh,22px);margin:0 auto}
+#intro #signature{display:flex;justify-content:flex-start;align-items:center;gap:.2em;width:auto;max-width:none;margin:0;font-size:min(6.4vw,84px);height:1.15em;line-height:1.15}
+#intro .introRow{margin-top:clamp(8px,1.2vh,14px)}
+#intro #bio{white-space:normal;font-size:clamp(17px,1.5vw,22px);text-wrap:balance}
+#show3D iframe{display:block;width:100%;height:clamp(460px,calc(100svh - 260px),760px);border:0;border-radius:22px;background:#0a5f58;color-scheme:dark}
+#show3D p{display:flex;justify-content:space-between;gap:18px;margin:12px 2px 24px;color:#b1b1b7;font-size:14px}
+#show3D a{color:#f7f5ef;white-space:nowrap;text-underline-offset:.2em}
+@media(max-width:700px),(max-aspect-ratio:4/5) and (max-width:1100px){
+ #intro #signature{font-size:11.4vw}
+ #intro .introBody{padding:14px 0 12px}
+ #intro #bio{font-size:16px;max-width:none}
+ #show3D.wrap{width:calc(100% - 16px)}
+ #show3D iframe{height:clamp(460px,calc(100svh - 214px),680px);border-radius:18px}
+ #show3D p{font-size:13px;margin-inline:8px}
+}

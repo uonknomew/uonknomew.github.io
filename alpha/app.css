@@ -212,3 +212,14 @@ nav{display:flex;align-items:center;gap:16px}
   #cover b{font-size:24px}#cover p{font-size:13px;margin-top:3px}#cover p br{display:none}
   #tag{display:none}
 }
+
+/* Framed inside the ordinary page: only the piece, its caption and the arrows. */
+.embed,.embed body{overscroll-behavior:auto}
+.embed #stage{touch-action:pan-y}
+.embed header,.embed #cover,.embed #tag,.embed #roster,.embed #hint,.embed body>a[aria-label=Rodina]{display:none}
+.embed #name{top:18px}
+.embed #dock{bottom:14px}
+.embed #info{bottom:auto}
+@media(min-width:761px) and (min-aspect-ratio:4/5){.embed #shade{display:none}}
+/* On a phone the grid of twenty thumbnails crowds the screen: the arrows are enough. */
+@media(max-width:760px),(max-aspect-ratio:4/5){#roster{display:none!important}}

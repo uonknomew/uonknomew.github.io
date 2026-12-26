@@ -16,6 +16,9 @@ const q = new URLSearchParams(location.search); let pref; try { pref = localStor
 const cs = /^(cs|cz|sk)/i.test(q.get('lang') || pref || navigator.language), L = cs ? 0 : 1, t = (a, b) => cs ? a : b
 if (q.get('lang')) try { localStorage.setItem('folio-language', cs ? 'cs' : 'en') } catch {}
 root.lang = t('cs', 'en')
+// Inside the ordinary page the tour is one framed block: the page keeps its own name, menu and scrolling.
+const embed = q.has('embed'); if (embed) root.classList.add('embed')
+let offstage = false
 $('#cover b').textContent = t('Bartoloměj Brabec', 'Bartholomew Brabec')
 $('#cover p').innerHTML = t('Dělám reklamy, videa a 3D pro firmy.<br>Tady jsou ukázky mé práce.', 'I make ads, videos and 3D for businesses.<br>This page shows my work.')
 $('#tag').textContent = t('Ukázky mé práce: reklamy, videa a 3D', 'My work: ads, videos and 3D')
@@ -30,7 +33,7 @@ const ease = (() => { const f = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * 
 const canvas = $('#stage'), R = (() => {
   // Without WebGL the classic page shows the same work.
   try { return new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }) }
-  catch (e) { location.replace('../?klasika'); throw e }
+  catch (e) { if (embed) parent.document.querySelector('#show3D')?.remove(); else location.replace('../?klasika'); throw e }
 })()
 R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 60)
@@ -559,7 +562,7 @@ function describe(){
   names.setAttribute('aria-label',it.name[L])
   root.classList.toggle('shorts',it.kind==='phone')
   // The first piece is the cover: it says who this is before showing anything else.
-  root.classList.toggle('cover',cur===0)
+  root.classList.toggle('cover',cur===0 && !embed)
   $('#client').textContent=it.me ? 'Bárt Brabec' : it.name[L]+' · '+it.client
   $('#line').textContent=it.line[L]
   const a=$('#acts')
@@ -687,7 +690,9 @@ function frame(s){
   if(!data) return
   if(!room) measure()
   const {w,h}=room, {h:height=2,w:width=2,device}=data, {it}=s
-  const top=(s.i===0 ? room.cover : room.name) + (data.app || it.me ? 10 :
+  // Framed on a wide screen the banner's name is hidden, so its laptop takes that room.
+  const framed=embed && !room.compact && it.kind==='wide'
+  const top=framed ? 16 : (s.i===0 && !embed ? room.cover : room.name) + (data.app || it.me ? 10 :
     device==='phone' ? Math.min(h*.047,w*.084) : Math.min(.105*h,.11*w))
   const bottom=Math.min(room.bar,room.compact || data.app ? room.info : h)-10
   const available=Math.max(110,bottom-top), mid=(top+bottom)/2
@@ -705,7 +710,7 @@ function frame(s){
   s.cam={z,px,baseY:h/2-mid}
   s.fit=1
   s.shift=0
-  if(it.kind==='wide'){
+  if(it.kind==='wide' && !(embed && !room.compact)){
     // Size the actual print plane, allowing for the position of the hinge.
     // Head-on the lid sits .57 behind the origin and its centre .19 above.
     const screenWidth=px*3.05*z/(z+.57)
@@ -1028,7 +1033,7 @@ function loop(now){
   raf=0
   const dt=Math.max(.001,Math.min(.05,(now-last)/1000))
   last=now
-  if(document.hidden) return
+  if(document.hidden || offstage) return
   const moving=advance(dt)
   if(glide) moveDetail(now)
   const list=visible(), front=list[list.length-1]?.[0]
@@ -1082,7 +1087,7 @@ function scrollTour(seconds){
   kick()
 }
 addEventListener('wheel',e=>{
-  if($('dialog[open]')) return
+  if($('dialog[open]') || (embed && !e.ctrlKey)) return
   e.preventDefault()
   const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1
   if(e.ctrlKey){
@@ -1153,7 +1158,7 @@ canvas.addEventListener('pointermove',e=>{
   if(drag.mode==='tap' && Math.hypot(dx,dy)>(drag.touch?7:3)){
     // A finger moving up or down scrolls, like everywhere else on a phone.
     // Sideways takes hold of the piece and then turns it in any direction.
-    if(drag.touch && Math.abs(dy)>Math.abs(dx)*1.1) drag.mode='scroll'
+    if(drag.touch && Math.abs(dy)>Math.abs(dx)*1.1) drag.mode=embed?'none':'scroll'
     else if(turnable() && !route){drag.mode='rotate';stopTour();take();drag.a=rx;drag.b=ry}
     else drag.mode='none'
     drag.x=e.clientX;drag.y=e.clientY
@@ -1333,11 +1338,15 @@ addEventListener('resize',relayout)
 function syncPlayback(){
   last=performance.now()
   const v=live(cur)?.userData.video
-  if(document.hidden || $('#folioShare[open]'))v?.pause()
+  if(document.hidden || offstage || $('#folioShare[open]'))v?.pause()
   else if(!dialog.open){play(v);kick()}
 }
 document.addEventListener('visibilitychange',syncPlayback)
 document.addEventListener('viewerchange',syncPlayback)
+if (embed) {
+  new IntersectionObserver(([e]) => { offstage = !e.isIntersecting; syncPlayback(); if (!offstage) kick() }).observe(canvas)
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a && !a.target && !/^(#|mailto:|sms:)/.test(a.getAttribute('href'))) a.target = '_top' }, true)
+}
 addEventListener('hashchange',()=>{const i=ITEMS.findIndex(x=>'#'+x.id===location.hash);if(i>=0)pick(i)})
 
 const start=Math.max(0,ITEMS.findIndex(x=>'#'+x.id===location.hash))
