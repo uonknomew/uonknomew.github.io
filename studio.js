@@ -10,8 +10,7 @@ url.searchParams.set('lang',t('en','cs'))
 $('#language').href=url.href
 $('#language').textContent=t('EN','CZ')
 $('#language').ariaLabel=t('English','Česky')
-$('#workLink').textContent=t('Projekty','Work')
-$('#bannerLink').textContent=t('Bannery','Banners')
+$('#workLink').textContent=t('Reklamy','Ads')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
 const arrow=icon('M4 12h16m-7-7 7 7-7 7')
 const play=icon('M7 4v16l13-8Z')
@@ -282,6 +281,8 @@ function brandReel(entries,included) {
    poster:'alpha/media/'+x.id+'.webp',preview:'alpha/media/'+x.id,movie:media.movie})
  }
  const order=['soup','langos','jungle','sale','adele','smile','des05','des06']
+ const own={des05:['Chládek','Chill'],des06:['Napij se','Drink up']}
+ for(const c of clips)if(own[c.id])c.title=t(...own[c.id])
  clips.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
  const cards=[]
  let selected
@@ -357,7 +358,7 @@ function brandReel(entries,included) {
    frame.classList.add('study')
    frame.style.setProperty('--poster','url("'+clip.poster+'")')
   }
-  button.querySelector('small').textContent=clip.client+(clip.concept?t(' · koncept',' · concept'):'')
+  button.querySelector('small').textContent=clip.client+(clip.concept?t(' · návrh',' · concept'):'')
   button.lastChild.textContent=clip.title
   label(button,t('Přehrát','Play')+' · '+clip.client+' · '+clip.title)
   button.preview=connectPreview(button,clip.preview,true)
@@ -675,13 +676,15 @@ archive.hidden=!archive.childElementCount
 const root=document.documentElement
 const included=key=>state.included.includes(key)
 for(const [key,value] of Object.entries(state))if(key!=='included')root.dataset[key]=value
-$('.job').textContent=state.role?t('Animace, 3D a střih videa','Animation, 3D & video editing'):''
+$('.job').textContent=state.role?t('Reklamy, videa a 3D','Ads, videos and 3D'):''
 const ask={contact:t('Kontakt','Contact'),hello:t('Napište mi','Say hello'),brief:t('Začít projekt','Start a project')}[state.words]
 $('#contactLink').textContent=ask
 $('#alphaLink').href='alpha/?lang='+t('cs','en')
 $('#contact h2').textContent=ask+'.'
-$('#shortTitle').textContent=t('Videa pro značky','Brand videos')
-$('#videoTitle').textContent=t('Vlastní filmy','Personal films')
+$('#shortTitle').textContent=t('Krátká videa pro firmy','Short videos for businesses')
+$('#adsHead h2').textContent=t('Reklamy pro e-shopy','Ads for online shops')
+$('#adsHead p').textContent=t('Pohyblivé obrázky a 3D, které jsem vytvořil pro internetové obchody.','Moving pictures and 3D I made for online shops.')
+$('#videoTitle').textContent=t('Moje videa na YouTube','My YouTube videos')
 const showShort=brandReel(reels,included)
 const showSocial=reels.length>0||shorts.some(s=>included(s[0])),showFilms=films.some(f=>included(f[0]))
 $('#social').hidden=!showSocial
@@ -715,157 +718,28 @@ let toneObserver
 addEventListener('resize',followSections)
 document.addEventListener('DOMContentLoaded',followSections)
 $('#toolsLink').textContent=t('Mody a aplikace','Mods & apps')
-$('#heroWork span').textContent=t('Moje práce','See my work')
+$('#heroWork span').textContent=t('Prohlédnout ukázky','See the examples')
 const hasWork=list.length||extra.length
 const workTarget=list.length?'work':extra.length?'archive':null
-$('#work').hidden=!list.length
+$('#work').hidden=$('#adsHead').hidden=!list.length
 $('#workLink').hidden=!hasWork
-$('#workLink').href='#'+(workTarget||'contact')
+$('#workLink').href='#'+(workTarget==='work'?'adsHead':workTarget||'contact')
 if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):t('Mody','Mods')
 const clipSection=showSocial?'social':showFilms?'video':null
-const jump=(id,text)=>id?'<a href="#'+id+'">'+text+'</a>':text
 const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
+$('#heroWork').href='#'+(workTarget?'adsHead':first)
 $('#bio').innerHTML=t(
- 'Od dvanácti '+jump(clipSection,'stříhám videa')+'.<br>Dnes taky '+jump(workTarget,'animuji produkty ve 3D')+' a píšu '+jump(hasApps?'apps':null,'aplikace')+'.',
- 'I’ve been '+jump(clipSection,'editing videos')+' since I was twelve.<br>Now I also '+jump(workTarget,'animate products in 3D')+' and build '+jump(hasApps?'apps':null,'apps')+'.'
+ 'Dělám reklamy, videa a 3D pro firmy.<br>Tady jsou ukázky mé práce. Chcete něco podobného? <a href="#contact">Napište mi</a>.',
+ 'I make ads, videos and 3D for businesses.<br>This page shows my work. Want something like it? <a href="#contact">Get in touch</a>.'
 )
-const enter3D = t('Vstoupit do 3D','Explore in 3D')
+const enter3D = t('3D prohlídka','3D tour')
 $('#hero3D').href = $('#alphaLink').href
 $('#hero3D span').textContent = enter3D
 label($('#alphaLink'),enter3D)
-$('#process').setAttribute('aria-label',t('Co dělám','What I do'))
-const skills = [
- {
-  key:'aguaje', title:t('Animace','Motion design'), name:'Aguaje', project:'aguaje',
-  text:t('Pro Inca Botanica jsem rozhýbal listy i kolibříka. Na mobilu jsem celou scénu poskládal znovu.',
-         'I animated the leaves and hummingbird for Inca Botanica, then rebuilt the scene for a phone screen.'),
-  art:'media/work/aguaje', movie:true, pos:'33%',
-  links:[['Inca Botanica','https://incabotanica.com/']]
- },
- {
-  key:'peak', title:t('3D modelování','3D modelling'), name:'Swiss Peak', project:'peak',
-  text:t('Tašku pro DESISTORE jsem v Blenderu vymodeloval až po jednotlivé stehy. Otočte si ji a přibližte zip.',
-         'I modelled this bag for DESISTORE in Blender, down to the stitches. Turn it around and zoom in on the zip.'),
-  art:'media/collection/peak-hero',
-  links:[[enter3D,$('#alphaLink').href+'#swiss-peak'],['DESISTORE','https://www.desistore.cz/#ds-vyloha']]
- },
- {
-  key:'soup', title:t('Střih videa','Video editing'), name:t('Polévka s sebou','Soup to go'),
-  text:t('V tomhle videu pro DESISTORE provázejí animované rty termonádobu z kuchyně až do parku.',
-         'For DESISTORE I cut a trip from kitchen to park, with a pair of animated lips following the flask.'),
-  art:'media/shorts/soup', movie:true, short:true,
-  links:[[t('Videa pro značky','Brand videos'),'#social'],[t('Vlastní filmy','My films'),'#video']]
- },
- {
-  key:'mac', title:t('Aplikace','Apps'), name:'Mac Tweaks',
-  text:t('Když jsem na Macu zkopíroval něco nového, přišel jsem o předchozí text. Tak jsem si napsal vlastní historii schránky.',
-         'Every time I copied something on my Mac, I lost the last thing I’d copied. So I built a clipboard history.'),
-  art:'assets/mac-tweaks',
-  links:[[t('Moje nástroje','My tools'),'#apps'],[t('Napište mi','Get in touch'),'#contact']]
- }
-].filter(skill=>included(skill.key))
-const stage = $('.skillStage'), menu = $('.skills')
-let selected, visible = false, autoMedia = !quiet
-function playSample(){
- const video=stage.querySelector('video')
- if(!video)return
- if(visible && autoMedia && !modal.open && !document.hidden){
-  if(!video.src)video.src=video.dataset.src
-  video.play().catch(()=>{})
- }else video.pause()
-}
-function chooseSkill(skill){
- if(selected===skill){
-  const open=skill.panel.hidden
-  skill.panel.hidden=!open
-  skill.button.setAttribute('aria-expanded', String(open))
-  return
- }
- selected=skill
- for(const s of skills){
-  const show=s===skill
-  s.button.setAttribute('aria-expanded',String(show))
-  s.panel.hidden=!show
- }
- const media=document.createElement('a')
- media.className='skillArt '+skill.key
- const project=list.find(([id])=>id===skill.project)
- media.href=project?'?lang='+t('cs','en')+'&project='+skill.key:skill.short?'?lang='+t('cs','en')+'&short=soup':'#apps'
- if(project||skill.short)media.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
-  e.preventDefault()
-  if(project)openProject(project)
-  else showShort('soup')
- }
- const art=document.createElement(skill.movie?'video':'img')
- if(skill.movie){
-  art.muted=art.defaultMuted=art.loop=art.playsInline=true
-  art.preload='none'
-  art.poster=skill.art+'.webp'
-  art.dataset.src=skill.art+'.mp4'
- }else{art.src=skill.art+'.webp';art.alt=''}
- if(skill.pos)art.style.objectPosition=skill.pos+' center'
- const caption=document.createElement('span')
- caption.innerHTML=skill.name+icon('M4 12h16m-7-7 7 7-7 7')
- media.append(art,caption)
- stage.querySelector('video')?.pause()
- stage.replaceChildren(media)
- if(skill.movie){
-  const toggle=document.createElement('button')
-  toggle.className='sampleToggle'
-  const draw=()=>{
-   toggle.innerHTML=art.paused?play:pause
-   label(toggle,art.paused?t('Přehrát ukázku','Play preview'):t('Pozastavit ukázku','Pause preview'))
-  }
-  toggle.onclick=()=>{autoMedia=art.paused;playSample()}
-  art.onplay=art.onpause=draw
-  draw()
-  stage.append(toggle)
- }
- playSample()
-}
-for(const skill of skills){
- const article=document.createElement('article')
- const head=document.createElement('h2')
- const b=skill.button=document.createElement('button')
- b.innerHTML=skill.title+icon('M5 12h14M12 5v14')
- const panel=skill.panel=document.createElement('div')
- panel.id='about-'+skill.key
- b.setAttribute('aria-controls',panel.id)
- b.onclick=()=>chooseSkill(skill)
- const text=document.createElement('p')
- text.textContent=skill.text
- const links=document.createElement('div')
- links.className='proofLinks'
- for(const [title,href] of skill.links){
-  const link=document.createElement('a')
-  link.href=href
-  link.textContent=title
-  if(href.startsWith('https:')){link.target='_blank';link.rel='noopener'}
-  link.insertAdjacentHTML('beforeend',icon(href[0]==='#'?'M12 3v17m-7-7 7 7 7-7':href.startsWith('https:')?'M5 19 19 5M6 5h13v13':'M4 12h16m-7-7 7 7-7 7'))
-  links.append(link)
- }
- panel.append(text,links)
- head.append(b)
- article.append(head,panel)
- menu.append(article)
-}
-$('#heroWork').href=skills.length?'#process':'#'+first
-if(skills.length){
- chooseSkill(skills[0])
- new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting
-  if(visible)$('#process').classList.add('present')
-  playSample()
- },{threshold:.12}).observe(stage)
- document.addEventListener('visibilitychange',playSample)
- document.addEventListener('viewerchange',playSample)
-}else $('#process').hidden=true
 
 const sections=$('#sections'),menuButton=$('#sectionsButton')
 const destinations=[
  [workTarget,$('#workLink').textContent],
- ['banners',t('Bannery','Banners')],
  [showSocial&&'social',$('#shortTitle').textContent],
  [showFilms&&'video',$('#videoTitle').textContent],
  [hasMods&&'matcha',t('Mody do Minecraftu','Minecraft mods')],
@@ -874,7 +748,7 @@ const destinations=[
 for(const [id,title] of destinations){
  if(!id)continue
  const link=document.createElement('a')
- link.href='#'+id
+ link.href='#'+(id==='work'?'adsHead':id)
  link.innerHTML=title+arrow
  sections.append(link)
 }
@@ -926,7 +800,7 @@ if(showSocial&&showFilms){
  const more=document.createElement('a')
  more.href='#video'
  more.className='moreFilms'
- more.innerHTML=t('Vlastní filmy','Personal films')+icon(state.order==='video'?'M12 21V3M5 10l7-7 7 7':'M12 3v18m-7-7 7 7 7-7')
+ more.innerHTML=t('Moje videa','My videos')+icon(state.order==='video'?'M12 21V3M5 10l7-7 7 7':'M12 3v18m-7-7 7 7 7-7')
  $('#shortTitle').after(more)
 }
 if(state.touch&&!quiet){

@@ -248,73 +248,8 @@
       typed=''
     }
   })
-  // Play a few real angles once on entry, and reverse them when the pointer leaves.
-  const door=$('#hero3D'), bag=door.querySelector('img')
-  const angles=[bag], animateBag=async angle=>{
-    const token=++drift
-    if(paused||reduced.matches||!visible)return
-    if(angle && !angles[1]){
-      const group=[1,2,3,4,5,6,7,8].map(i=>{
-        const img=new Image()
-        img.fetchPriority='low'
-        img.src='alpha/spin/peak/s/'+i+'.webp'
-        angles.push(img)
-        return img.decode()
-      })
-      await Promise.allSettled(group)
-    }
-    if(drift!==token||!visible||paused)return
-    const start=performance.now(),from=+(bag.dataset.frame||0)
-    function spin(now){
-      if(drift!==token||!visible||paused||document.hidden)return
-      const u=Math.min(1,(now-start)/650)
-      const n=Math.round(from+(angle-from)*(.5-.5*Math.cos(Math.PI*u)))
-      if(n!==Number(bag.dataset.frame||0)&&angles[n]?.naturalWidth){bag.src='alpha/spin/peak/s/'+n+'.webp';bag.dataset.frame=n}
-      if(u<1)requestAnimationFrame(spin)
-    }
-    requestAnimationFrame(spin)
-  }
-  door.onpointerenter=door.onfocus=()=>animateBag(8)
-  door.onpointerleave=door.onblur=()=>animateBag(0)
-  // The return arrow picks up the Stutter effect after a complete visit.
-  const back=$('.outro a[href="#top"]'), tabs=Array.from(document.querySelectorAll('.skills h2 button'))
-  const visited=new Set()
-  let encore=false
-  if(back && tabs.length>1){
-    const remember=tab=>{
-      if(!tab)return
-      visited.add(tab)
-      if(visited.size===tabs.length){
-        back.classList.add('encore')
-        sampleObserver.disconnect()
-      }
-    }
-    const sampleObserver=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting)remember(tabs.find(b=>b.getAttribute('aria-expanded')==='true'))
-    },{threshold:.25})
-    sampleObserver.observe($('.skillStage'))
-    for(const tab of tabs)tab.addEventListener('click',()=>{
-      if(tab.getAttribute('aria-expanded')==='true')remember(tab)
-    })
-    back.addEventListener('click', e=>{
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!back.classList.contains('encore'))return
-      encore=true
-      back.classList.remove('encore')
-      visited.clear()
-    })
-  }
-  let first=true
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting
-    if(visible && encore){
-      encore=false
-      show(short,'stutter',!paused)
-    }
-    if(visible && first && !paused){
-      first=false
-      setTimeout(()=>{if(!door.matches(':hover,:focus')&&!$('dialog[open]'))animateBag(6)},1100)
-      setTimeout(()=>{if(!door.matches(':hover,:focus'))animateBag(0)},2700)
-    }
     schedule()
   }).observe(title)
   new ResizeObserver(()=>fit()).observe(title)

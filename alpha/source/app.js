@@ -16,7 +16,10 @@ const q = new URLSearchParams(location.search); let pref; try { pref = localStor
 const cs = /^(cs|cz|sk)/i.test(q.get('lang') || pref || navigator.language), L = cs ? 0 : 1, t = (a, b) => cs ? a : b
 if (q.get('lang')) try { localStorage.setItem('folio-language', cs ? 'cs' : 'en') } catch {}
 root.lang = t('cs', 'en')
-$('#normal').textContent = t('Klasika', 'Classic'); $('.version').setAttribute('aria-label', t('Verze webu', 'Website version'))
+$('#cover b').textContent = t('Bartoloměj Brabec', 'Bartholomew Brabec')
+$('#cover p').innerHTML = t('Dělám reklamy, videa a 3D pro firmy.<br>Tady jsou ukázky mé práce.', 'I make ads, videos and 3D for businesses.<br>This page shows my work.')
+$('#tag').textContent = t('Ukázky mé práce: reklamy, videa a 3D', 'My work: ads, videos and 3D')
+$('#normal').textContent = t('Přehled', 'Overview'); $('.version').setAttribute('aria-label', t('Verze webu', 'Website version'))
 $('#lang').textContent = t('EN', 'CZ'); $('#lang').href = '?lang=' + t('en', 'cs'); $('#hello span').textContent = t('Napište mi', 'Say hello'); $('#hello').setAttribute('aria-label', $('#hello span').textContent); $('#sms').textContent = t('Jen SMS, prosím nevolejte', 'Text only, no calls please')
 $('#hint span').textContent = t('Tažením otočíte', 'Drag to rotate'); $('#close').textContent = t('Zavřít', 'Close'); $('#stage').setAttribute('aria-label', t('3D náhled. Tažením nebo šipkami nahoru a dolů otáčíte. Klávesami plus a minus měníte velikost.', '3D view. Drag or use up and down to rotate. Use plus and minus to zoom.'))
 wordmark(t)
@@ -555,6 +558,8 @@ function describe(){
   document.querySelector('meta[name=theme-color]').content=it.bg[1]
   names.setAttribute('aria-label',it.name[L])
   root.classList.toggle('shorts',it.kind==='phone')
+  // The first piece is the cover: it says who this is before showing anything else.
+  root.classList.toggle('cover',cur===0)
   $('#client').textContent=it.me ? 'Bárt Brabec' : it.name[L]+' · '+it.client
   $('#line').textContent=it.line[L]
   const a=$('#acts')
@@ -587,7 +592,7 @@ function describe(){
       $('#client').replaceChildren(it.name[L]+' · ',shop)
     }
     $('#line').textContent=studioView ? t('Tažením do stran si prohlédněte švy a látku.','Drag sideways to see the stitching and fabric.') :
-      t('Otočte si tašku nebo se podívejte na původní snímky z Blenderu.','Rotate the bag or see my original Blender renders.')
+      t('Taška, kterou jsem vytvořil v počítači. Otočte si ji prstem nebo myší.','A bag I built on the computer. Turn it around.')
     add('button',studioView ? t('Zpět do 3D','Free rotation') : 'Studio 360°','studioView',b=>b.onclick=toggleStudio)
   }
   if (it.me && !calm) add('button', t('Znovu','Replay'), 'quiet', b=>b.onclick=()=>{live(cur)?.userData.replay?.(); kick()})
@@ -675,14 +680,14 @@ function measure(){
   }
   const bar=transport.getBoundingClientRect().top, info=$('#info').getBoundingClientRect()
   // On phones the caption has a fixed place, so every piece gets the same room.
-  room={w,h,name:names.offsetTop,bar,info:info.bottom-Math.max(info.height,compact()?104:0),compact:compact(),portrait:portrait()}
+  room={w,h,name:names.offsetTop,bar,info:info.bottom-Math.max(info.height,compact()?104:0),compact:compact(),portrait:portrait(),cover:$('#cover').offsetTop+$('#cover').offsetHeight+10}
 }
 function frame(s){
   const data=s.obj?.userData
   if(!data) return
   if(!room) measure()
   const {w,h}=room, {h:height=2,w:width=2,device}=data, {it}=s
-  const top=room.name + (data.app || it.me ? 10 :
+  const top=(s.i===0 ? room.cover : room.name) + (data.app || it.me ? 10 :
     device==='phone' ? Math.min(h*.047,w*.084) : Math.min(.105*h,.11*w))
   const bottom=Math.min(room.bar,room.compact || data.app ? room.info : h)-10
   const available=Math.max(110,bottom-top), mid=(top+bottom)/2
@@ -752,7 +757,7 @@ function advance(dt){
   if(Math.abs(pushed)<.004) pushed=0
   let next=clock+scroll
   // Playing carries on after a scroll. Rewinding is not fought by the tour.
-  if(touring && !held && pushed>=0) next+=dt
+  if(touring && !held && pushed>=0) next+=dt*(clock<DWELL?.5:1)   // the cover stays twice as long
   const stand=place(clock)
   if(!touring && !held && !pushed && stand.at!==stand.i){
     // Never rest between two pieces.

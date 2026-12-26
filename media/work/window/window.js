@@ -9,6 +9,7 @@ const svg=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/
 const groups=['Vše',...new Set(items.map(p=>p[4]))],attr=p=>'--paper:#'+p[7]+';--text:#'+p[8],src=(p,alt=false)=>base+(alt?p[10]:typeof p[9]==='number'&&p[9]||p[0])+'.webp',img=(p,alt=false)=>'<img class="'+(p[0]===4380?'cup':'')+'" decoding="async" alt="'+p[1]+' '+p[3]+'" src="'+src(p,alt)+'">',cta=p=>'<a class="cta" href="'+p[13]+'">K produktu '+svg('M3 12h17m-7-7 7 7-7 7')+'</a>',save=p=>'<button class="save" data-save="'+p[0]+'"></button>',key=anchor+'-saved';
 let saved=[],persist=true;
 try{let raw=JSON.parse(localStorage.getItem(key));if(Array.isArray(raw))saved=items.filter(p=>raw.includes(p[0]))}catch{}
+items.push(...items.splice(0,3));
 let list=items,cur=0,current=items[0],cat=0,alt=false,mode='',turn=0,active,renderer,frame,drag,token=0,loading=false;
 root.innerHTML=`<style>:host{display:block;position:relative;clear:both;scroll-margin-top:135px;color:#113e38;--ink:#113e38;--line:#164c3a2b;--face:Arial,sans-serif;font:16px/1.35 var(--face);text-align:left;letter-spacing:normal}
 *{box-sizing:border-box}

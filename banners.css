@@ -2,7 +2,6 @@
 #banners{background:#fff;color:#17171a;padding:clamp(56px,8svh,110px) 0 clamp(20px,3svh,40px)}
 #banners .head{margin-bottom:clamp(26px,3.4vw,48px)}
 #banners h2{margin:0}
-#bannersLead{margin:12px 0 0;font-size:clamp(17px,1.45vw,21px);color:#5b5b63;text-wrap:pretty}
 #banners figure{margin:0}
 #banners figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end;padding-top:18px}
 #banners figcaption small{grid-column:1/-1;font-size:14px;color:#6a6a72}
@@ -39,4 +38,5 @@ header[data-tone=dragon]{--ink:#35160b;--paper:#fff6ea;--grey:#dcc3ae;--blue:#ff
  .depth .still{width:165%;height:auto;max-width:none;bottom:auto}
  .depth .title{left:50%;top:auto;bottom:30px;translate:-50% 0;width:min(74%,330px)}
 }
-@media(max-width:700px){#bannerLink{display:none}}
+
+#banners{padding-top:0}
