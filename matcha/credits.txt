@@ -1,7 +1,7 @@
-Matcha for Mac 0.2.0 · Minecraft Java Edition 26.3
+Matcha for Mac 0.2.1 · Minecraft Java Edition 26.3
 Credits and licenses
 
-Free, independent playtest published by Bárt Brabec (uonknomew).
+Matcha by uonknomew. Free, independent Mac playtest.
 https://uonknomew.github.io/matcha/
 https://uonknomew.github.io/#contact
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
@@ -32,6 +32,12 @@ CC BY-NC-SA 4.0
 - Matcha Broken Items.zip adapts item textures to show wear and damage. Some start
   from Minecraft textures. The rules adapt Enduring Tools by Attikai (MIT).
 - Additional downloads retain their authors' licenses as listed in LICENSES-referenced.csv.
+
+Changes in the Mac playtest
+- Settings 0.1.7, Movement 0.15.5 and Updates 0.1.5 for Minecraft 26.3.
+- Mod Menu Helper by the Fabulously Optimized authors (BSD-3-Clause).
+  This adaptation retains mod translations and removes the welcome text and menu overrides.
+  The original license is included in the resource pack.
 
 Bundled mods by uonknomew, developed with AI assistance
 These modules use CC0-1.0, except for third-party assets credited separately.

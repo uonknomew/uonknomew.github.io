@@ -4,18 +4,18 @@
   <meta charset="utf-8">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Matcha pro Mac · Bárt Brabec</title>
+  <title>Matcha pro Mac · uonknomew</title>
   <meta name="description" content="Matcha je modpack pro Minecraft Java Edition vytvořený pro Mac. Stáhni si testovací verzi pro Mac a podívej se, jak ji poprvé otevřít.">
-  <meta property="og:title" content="Matcha for Mac · Bárt Brabec">
+  <meta property="og:title" content="Matcha for Mac · uonknomew">
   <meta property="og:description" content="Download the Mac playtest, see gameplay and get help with your first launch.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://uonknomew.github.io/assets/glade.webp">
   <meta property="og:image:alt" content="A grassy island with a stream, trees and a waterfall.">
   <meta name="theme-color" content="#f6f9ef">
   <link rel="icon" href="art/glade.webp" type="image/webp">
-  <link rel="stylesheet" href="matcha.css?v=020a">
-  <script defer src="release.js?v=020a"></script>
-  <script defer src="matcha.js?v=020a"></script>
+  <link rel="stylesheet" href="matcha.css?v=021a">
+  <script defer src="release.js?v=021a"></script>
+  <script defer src="matcha.js?v=021a"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -43,6 +43,7 @@
             Minecraft Java Edition
           </div>
           <h1 id="name">Matcha</h1>
+          <p class="packAuthor">by uonknomew</p>
           <p class="lead" data-en="A modpack made for Mac, with graphics presets for MacBook Neo, Air and Pro.">Modpack pro Mac s grafickými profily pro MacBook Neo, Air a Pro.</p>
           <div class="actions">
             <a id="downloadMac" class="primary" href="#setup" aria-describedby="availability prismNote setupLink">
@@ -55,7 +56,7 @@
             </a>
           </div>
           <p id="availability" data-en="Mac playtest · Apple silicon · macOS 14+">Testovací verze · Apple silicon · macOS 14+</p>
-          <noscript><a class="helpLink" href="downloads/Matcha-0.2.0-mac.zip" download>Stáhnout pro Mac · 0.2.0 · 41,2 MB</a></noscript>
+          <noscript><a class="helpLink" href="downloads/Matcha-0.2.1-mac.zip" download>Stáhnout pro Mac · 0.2.1 · 41,2 MB</a></noscript>
           <p id="prismNote" data-en="Prism Launcher handles Microsoft sign-in. Matcha downloads it for you if needed.">K účtu Microsoft se přihlásíš přes Prism Launcher. Pokud ho nemáš, Matcha ho stáhne za tebe.</p>
           <a class="helpLink" href="#setup" id="setupLink"><span data-en="First launch and “Open Anyway”">První spuštění a „Přesto otevřít“</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
@@ -84,7 +85,7 @@
           </li>
           <li>
             <h3 data-en="Set up and sign in">Spusť instalaci a přihlas se</h3>
-            <p data-en="Leave the preset on Automatic and click Set Up &amp; Play. In Prism Launcher, choose Add Microsoft account. Sign in with the account that owns Minecraft Java Edition.">Nech zapnutý profil Automatic a klikni na Set Up &amp; Play. V Prism Launcheru zvol Add Microsoft account a přihlas se účtem, na kterém máš Minecraft Java Edition.</p>
+            <p data-en="Leave the preset on Automatic and click Set Up &amp; Play. Matcha closes when Prism Launcher opens. Choose Add Microsoft account in Prism. Sign in with the account that owns Minecraft Java Edition.">Nech zapnutý profil Automatic a klikni na Set Up &amp; Play. Jakmile se otevře Prism Launcher, Matcha se zavře. V Prismu zvol Add Microsoft account a přihlas se účtem, na kterém máš Minecraft Java Edition.</p>
           </li>
         </ol>
       </section>
@@ -122,9 +123,10 @@
           <svg aria-hidden="true"><use href="#laptop"/></svg>
           <h2 id="reqTitle" data-en="Matcha for Mac">Matcha pro Mac</h2>
           <p id="releaseNote" data-en="The first setup downloads about 488 MB of mods and packs. Prism Launcher also downloads Minecraft and Java as needed.">Při prvním spuštění se stáhne asi 488 MB modů a balíčků. Prism Launcher podle potřeby stáhne i Minecraft a Javu.</p>
+          <p class="upgrade" data-en="Already have Matcha? Finish playing and quit Prism Launcher with ⌘Q. Replace Matcha in Applications, open the new copy and click Play. Your worlds and settings stay in place.">Už máš Matchu? Dohraj a ukonči Prism Launcher pomocí ⌘Q. Ve složce Aplikace nahraď Matchu novou verzí, otevři ji a klikni na Play. Světy i nastavení ti zůstanou.</p>
           <details class="integrity">
             <summary data-en="ZIP checksum (SHA-256)">Kontrolní součet ZIPu (SHA-256)</summary>
-            <code>e70eb5465403830ef9d54cbf3a11600447ae124216db0e7a05cba60102793fb1</code>
+            <code>d564efa236ef8ad5f7d4e32fc998d459ca0c4b6d91350580e55715a3867fa296</code>
           </details>
           <a class="back" href="#download"><span data-en="Back to download">Zpět ke stažení</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
@@ -143,7 +145,7 @@
       </div>
       <div class="legal">
       <p><span data-en="Based on">Vychází z balíčku</span> <a href="https://modrinth.com/project/matcha-flavoured">Matcha Flavoured</a> <span data-en="by klei_wright. Pack and adaptations">od klei_wright. Modpack a úpravy</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
-      <p><span data-en="Individual licenses apply.">Jednotlivé součásti mají vlastní licence.</span> <a href="credits.txt" data-en="Credits and licenses">Autoři a licence</a> · <a href="downloads/Fight-0.25.2-source.zip" download data-en="Fight source code">Zdrojový kód Fight</a></p>
+      <p><span data-en="Individual licenses apply.">Jednotlivé součásti mají vlastní licence.</span> <a href="credits.txt?v=021a" data-en="Credits and licenses">Autoři a licence</a> · <a href="downloads/Fight-0.25.2-source.zip" download data-en="Fight source code">Zdrojový kód Fight</a></p>
       <p data-en="An independent modpack. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.">Nezávislý modpack. Nejde o oficiální produkt Minecraftu. Společnosti Mojang ani Microsoft ho neschválily a nejsou s ním spojené.</p>
       </div>
     </footer>

@@ -14,7 +14,7 @@
   }
   if (!cs) {
     for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
-    document.title = 'Matcha for Mac · Bárt Brabec'
+    document.title = 'Matcha for Mac · uonknomew'
     $('meta[name="description"]').content = 'Matcha is a Minecraft Java Edition modpack made for Mac. Download the playtest and see how to open it for the first time.'
   }
   const toggle = $('.language')
