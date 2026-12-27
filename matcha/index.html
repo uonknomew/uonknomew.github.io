@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matcha pro Mac · Bárt Brabec</title>
+  <meta name="description" content="Matcha je modpack pro Minecraft Java Edition vytvořený pro Mac. Stáhni si testovací verzi pro Mac a podívej se, jak ji poprvé otevřít.">
+  <meta property="og:title" content="Matcha for Mac · Bárt Brabec">
+  <meta property="og:description" content="Download the Mac playtest, see gameplay and get help with your first launch.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://uonknomew.github.io/assets/glade.webp">
+  <meta property="og:image:alt" content="A grassy island with a stream, trees and a waterfall.">
+  <meta name="theme-color" content="#f6f9ef">
+  <link rel="icon" href="art/glade.webp" type="image/webp">
+  <link rel="stylesheet" href="matcha.css?v=020a">
+  <script defer src="release.js?v=020a"></script>
+  <script defer src="matcha.js?v=020a"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7.5 5.3c0-1.2 1.2-1.8 2.2-1.2l10.5 6.7a1.4 1.4 0 0 1 0 2.4L9.7 19.9c-1 .6-2.2 0-2.2-1.2Z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M1 20h22"/></symbol>
+  </svg>
+  <header class="frame">
+      <a class="brand home" href="../index.html#matcha"><img width="34" height="34" alt="" src="../assets/mark-sm.webp">Bárt Brabec</a>
+      <nav>
+        <a href="#gameplay" data-en="Gameplay">Ukázky ze hry</a>
+        <a href="#setup" data-en="First launch">První spuštění</a>
+        <a href="#requirements" data-en="Requirements">Požadavky</a>
+        <a class="language" lang="en" href="?lang=en" aria-label="English">EN</a>
+      </nav>
+    </header>
+    <main>
+    <div class="sky">
+      <section id="download" class="frame hero" aria-labelledby="name">
+        <div class="copy">
+          <div class="eyebrow">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9ZM2 7.5 12 13l10-5.5M12 13v9"/></svg>
+            Minecraft Java Edition
+          </div>
+          <h1 id="name">Matcha</h1>
+          <p class="lead" data-en="A modpack made for Mac, with graphics presets for MacBook Neo, Air and Pro.">Modpack pro Mac s grafickými profily pro MacBook Neo, Air a Pro.</p>
+          <div class="actions">
+            <a id="downloadMac" class="primary" href="#setup" aria-describedby="availability prismNote setupLink">
+              <svg aria-hidden="true"><use href="#lock"/></svg>
+              <span data-en="Mac download">Stažení pro Mac</span>
+            </a>
+            <a class="watch" href="#gameplay">
+              <svg aria-hidden="true"><circle cx="12" cy="12" r="10"/><use href="#play" x="4" y="4" width="16" height="16"/></svg>
+              <span data-en="Watch gameplay">Ukázky ze hry</span>
+            </a>
+          </div>
+          <p id="availability" data-en="Mac playtest · Apple silicon · macOS 14+">Testovací verze · Apple silicon · macOS 14+</p>
+          <noscript><a class="helpLink" href="downloads/Matcha-0.2.0-mac.zip" download>Stáhnout pro Mac · 0.2.0 · 41,2 MB</a></noscript>
+          <p id="prismNote" data-en="Prism Launcher handles Microsoft sign-in. Matcha downloads it for you if needed.">K účtu Microsoft se přihlásíš přes Prism Launcher. Pokud ho nemáš, Matcha ho stáhne za tebe.</p>
+          <a class="helpLink" href="#setup" id="setupLink"><span data-en="First launch and “Open Anyway”">První spuštění a „Přesto otevřít“</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <picture class="island">
+          <source media="(max-width:680px)" srcset="art/glade.webp">
+          <img width="2000" height="1400" src="../assets/glade.webp" fetchpriority="high" alt="">
+        </picture>
+      </section>
+    </div>
+      <section class="frame setup" id="setup" aria-labelledby="setupTitle">
+        <div>
+          <h2 id="setupTitle" data-en="First launch">První spuštění</h2>
+          <p data-en="Apple hasn’t verified this test build. Only open it if you trust the source and the file hasn’t been changed.">Apple tuhle testovací verzi neověřil. Otevři ji jen v případě, že zdroji důvěřuješ a soubor nikdo nezměnil.</p>
+          <a class="helpLink" id="appleHelp" href="https://support.apple.com/cs-cz/102445" data-en="Apple’s guide to opening apps">Návod od Applu</a>
+        </div>
+        <ol>
+          <li>
+            <h3 data-en="Open Matcha once">Nejdřív zkus Matchu otevřít</h3>
+            <p data-en="Unzip the download, drag Matcha to Applications and double-click it. If it opens, skip to step 3.">Rozbal ZIP, přetáhni Matchu do složky Aplikace a dvakrát na ni klikni. Pokud se spustí, přejdi ke kroku 3.</p>
+          </li>
+          <li>
+            <h3 data-en="If macOS can’t verify Matcha">Když macOS nemůže Matchu ověřit</h3>
+            <p data-en="Dismiss the warning. Open System Settings → Privacy &amp; Security. Scroll down to Matcha, then choose">Zavři upozornění. Otevři Nastavení systému → Soukromí a zabezpečení. Sjeď dolů k aplikaci Matcha a klikni na</p>
+            <strong data-en="Open Anyway">Přesto otevřít</strong><span data-en=" and confirm with Open."> a potvrď volbu Otevřít.</span>
+            <p class="safety" data-en="If your Mac says the app is damaged or could harm your computer, stop and don’t open it.">Pokud Mac hlásí, že je aplikace poškozená nebo může poškodit počítač, neotevírej ji.</p>
+          </li>
+          <li>
+            <h3 data-en="Set up and sign in">Spusť instalaci a přihlas se</h3>
+            <p data-en="Leave the preset on Automatic and click Set Up &amp; Play. In Prism Launcher, choose Add Microsoft account. Sign in with the account that owns Minecraft Java Edition.">Nech zapnutý profil Automatic a klikni na Set Up &amp; Play. V Prism Launcheru zvol Add Microsoft account a přihlas se účtem, na kterém máš Minecraft Java Edition.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="frame gallery" id="gameplay" aria-labelledby="galleryTitle">
+        <h2 id="galleryTitle" data-en="Inside Matcha">Jak se hraje Matcha</h2>
+        <div class="clips">
+          <a data-clip="travel" href="../assets/mods/clips/travel.mp4">
+            <div class="still">
+              <img src="art/travel.webp" srcset="art/travel-small.webp 520w, art/travel.webp 920w" sizes="(max-width: 700px) 90vw, (max-width: 1320px) 29vw, 398px" loading="lazy" decoding="async" width="920" height="518" alt="">
+              <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:07</span>
+            </div>
+            <h3 data-en="Set sail">Vypluj s plachtou</h3>
+            <p data-en="Rig your boat with a sail for speed and a lantern for the trip home.">Plachta zrychlí loď a lucerna ti v noci posvítí na cestu domů.</p>
+          </a>
+          <a data-clip="mining" href="../assets/mods/clips/mining.mp4">
+            <div class="still">
+              <img src="art/mining.webp" srcset="art/mining-small.webp 520w, art/mining.webp 920w" sizes="(max-width: 700px) 90vw, (max-width: 1320px) 29vw, 398px" loading="lazy" decoding="async" width="920" height="518" alt="">
+              <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:06</span>
+            </div>
+            <h3 data-en="Mine with either hand">Těž oběma rukama</h3>
+            <p data-en="Right-click to mine with your second pickaxe without swapping tools.">Pravým tlačítkem těžíš druhým krumpáčem, aniž bys musel přehazovat nástroje.</p>
+          </a>
+          <a data-clip="farming" href="../assets/mods/clips/farming.mp4">
+            <div class="still">
+              <img src="art/farming.webp" srcset="art/farming-small.webp 520w, art/farming.webp 920w" sizes="(max-width: 700px) 90vw, (max-width: 1320px) 29vw, 398px" loading="lazy" decoding="async" width="920" height="518" alt="">
+              <span class="time"><svg aria-hidden="true"><use href="#play"/></svg>0:09</span>
+            </div>
+            <h3 data-en="Grow taller sugar cane">Vypěstuj vyšší třtinu</h3>
+            <p data-en="Only the cane you plant grows taller. See it grow in this time-lapse.">Výš doroste jen třtina, kterou zasadíš. V ukázce je růst zrychlený.</p>
+          </a>
+        </div>
+      </section>
+      <section class="frame requirements" id="requirements" aria-labelledby="reqTitle">
+        <div>
+          <svg aria-hidden="true"><use href="#laptop"/></svg>
+          <h2 id="reqTitle" data-en="Matcha for Mac">Matcha pro Mac</h2>
+          <p id="releaseNote" data-en="The first setup downloads about 488 MB of mods and packs. Prism Launcher also downloads Minecraft and Java as needed.">Při prvním spuštění se stáhne asi 488 MB modů a balíčků. Prism Launcher podle potřeby stáhne i Minecraft a Javu.</p>
+          <details class="integrity">
+            <summary data-en="ZIP checksum (SHA-256)">Kontrolní součet ZIPu (SHA-256)</summary>
+            <code>e70eb5465403830ef9d54cbf3a11600447ae124216db0e7a05cba60102793fb1</code>
+          </details>
+          <a class="back" href="#download"><span data-en="Back to download">Zpět ke stažení</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <dl>
+          <div><dt>Mac</dt><dd data-en="Apple silicon · macOS 14 or later">Apple silicon · macOS 14 nebo novější</dd></div>
+          <div><dt data-en="Game">Hra</dt><dd>Minecraft Java Edition 26.3</dd></div>
+          <div><dt data-en="Sign-in">Přihlášení</dt><dd data-en="Microsoft account with Minecraft Java Edition">Účet Microsoft s licencí na Minecraft Java Edition</dd></div>
+          <div><dt data-en="Graphics">Grafika</dt><dd data-en="Automatic, with a manual choice of MacBook presets">Automaticky nebo ručně podle modelu MacBooku</dd></div>
+        </dl>
+      </section>
+    </main>
+    <footer class="frame">
+      <div class="author">
+        <a href="../index.html#matcha" class="home">© Bárt Brabec</a>
+        <a href="../index.html#contact" id="contactLink" data-en="Contact">Kontakt</a>
+      </div>
+      <div class="legal">
+      <p><span data-en="Based on">Vychází z balíčku</span> <a href="https://modrinth.com/project/matcha-flavoured">Matcha Flavoured</a> <span data-en="by klei_wright. Pack and adaptations">od klei_wright. Modpack a úpravy</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+      <p><span data-en="Individual licenses apply.">Jednotlivé součásti mají vlastní licence.</span> <a href="credits.txt" data-en="Credits and licenses">Autoři a licence</a> · <a href="downloads/Fight-0.25.2-source.zip" download data-en="Fight source code">Zdrojový kód Fight</a></p>
+      <p data-en="An independent modpack. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.">Nezávislý modpack. Nejde o oficiální produkt Minecraftu. Společnosti Mojang ani Microsoft ho neschválily a nejsou s ním spojené.</p>
+      </div>
+    </footer>
+    <dialog aria-labelledby="clipTitle" aria-describedby="clipDescription">
+      <div class="viewer">
+        <div class="bar">
+          <h3 id="clipTitle"></h3>
+          <form method="dialog"><button autofocus aria-label="Zavřít"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></form>
+        </div>
+        <video playsinline controls muted preload="none" aria-labelledby="clipTitle" aria-describedby="clipDescription"></video>
+        <p id="clipDescription"></p>
+        <a class="fallback" hidden data-en="Open the video file">Otevřít soubor s videem</a>
+      </div>
+    </dialog>
+</body>
+</html>

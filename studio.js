@@ -382,219 +382,6 @@ function brandReel(entries,included) {
 }
 
 
-// Matcha gameplay, in seconds from the beginning of each capture.
-function createMatchaPlayer(mods,select){
- const moments={
-  combat:[[0,t('První protivník','First target')],[3.1,t('Druhý protivník','Second target')]],
-  'belt-slots':[[0,t('Lucerna','Lantern')],[2.35,t('Kompas','Compass')],[3.75,t('Dalekohled','Spyglass')],[5.15,t('Štít','Shield')]],
-  inventory:[[0,t('Recept · R','Recipe · R')],[3.45,t('Využití · U','Uses · U')]],
-  mining:[[0,t('Levá ruka','Offhand')],[3.25,t('Další ruda','Next block')],[5.15,t('Sběr','Collect')]],
-  farming:[[0,t('Sázení','Planting')],[3.5,t('Zrychlený růst','Fast growth')],[6.9,t('Srovnání','Compare')]],
-  mobs:[[0,t('Útok','Ambush')],[1.55,t('Skok','Leap')],[3.4,t('Obrana','Block')]],
-  graves:[[0,t('Hrob','Grave')],[2.2,t('Vyzvednutí','Recover')],[4.75,t('Výbava','Gear')]],
-  travel:[[0,t('Výbava','Upgrades')],[2,t('Nalodění','Board')],[4,t('Plavba','Sail')]],
-  'test-tools':[[0,t('Půlnoc','Midnight')],[3.75,t('Ráno','Morning')]]
- }
- const host=$('.gameStage'), player=$('#gamePlayer'), screen=$('.gameScreen'), playBtn=$('#gamePlay')
- const video=screen.querySelector('video'), steps=$('.gameSteps'), status=$('.gameStatus')
- const pop=document.createElement('dialog')
- pop.id='gameDialog'
- pop.setAttribute('aria-labelledby','gameHeading')
- pop.innerHTML='<div class="gameTop"><h2 id="gameHeading"></h2><button type="button" class="backMod"></button><button type="button" class="nextMod"></button><button type="button" class="exitGame" autofocus></button></div><p id="gameDescription"></p>'
- const close=pop.querySelector('.exitGame'), back=pop.querySelector('.backMod'), next=pop.querySelector('.nextMod')
- close.innerHTML=icon('M6 6l12 12M18 6 6 18')
- label(close,t('Zavřít','Close'))
- back.innerHTML=icon('m15 5-7 7 7 7')
- next.innerHTML=icon('m9 5 7 7-7 7')
- label(back,t('Předchozí mod','Previous mod'))
- label(next,t('Další mod','Next mod'))
- const replay=icon('M4 10a8.3 8.3 0 1 1 .8 6M4 4v6h6')
- const expand=icon('M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6')
- const shrink=icon('M4 10h6V4m4 0v6h6M4 14h6v6m4 0v-6h6')
- function sizeButton(){
-  const title=mods[chosen][1]
-  label(screen,(pop.open?t('Zmenšit','Collapse'):t('Zvětšit','Expand'))+' · '+title)
-  $('.gameSize').innerHTML=pop.open?shrink:expand
-  player.setAttribute('aria-labelledby',pop.open?'gameHeading':'modLink')
- }
- let chosen=-1, chapters, base, visible=false, wanted=false, failed=false
- let pending=null, frame=0, attempt=0, timer
- const onscreen=()=>!document.hidden&&!modal.open&&(visible||pop.open)
- function progress(){
-  const time=pending??video.currentTime
-  chapters.forEach(([start],i)=>{
-   const end=chapters[i+1]?.[0]??(video.duration||Infinity)
-   const btn=steps.children[i]
-   btn.style.setProperty('--played',Math.max(0,Math.min(1,(time-start)/(end-start))))
-   const selected=String(time>=start&&(time<end||i===chapters.length-1))
-   if(btn.getAttribute('aria-pressed')!==selected)btn.setAttribute('aria-pressed',selected)
-  })
- }
- function measure(){
-  cancelAnimationFrame(frame)
-  progress()
-  if(!video.paused&&onscreen())frame=requestAnimationFrame(measure)
- }
- function controls(){
-  const done=video.ended&&!wanted
-  playBtn.innerHTML=failed||done?replay:wanted?pause:play
-  label(playBtn,failed?t('Zkusit znovu','Retry'):done?t('Přehrát znovu','Replay'):wanted?t('Pozastavit','Pause'):t('Přehrát ukázku','Play gameplay'))
- }
- function loading(busy){
-  clearTimeout(timer)
-  player.setAttribute('aria-busy',String(busy))
-  status.hidden=true
-  if(busy)timer=setTimeout(()=>{
-   status.textContent=t('Načítám video…','Loading video…')
-   status.hidden=false
-  },500)
- }
- function error(){
-  if(!video.error)return
-  wanted=false
-  failed=true
-  loading(false)
-  status.textContent=t('Video nelze načíst. Zkuste to znovu.','Couldn’t load the clip. Try again.')
-  status.hidden=false
-  controls()
- }
- function seek(){
-  if(pending!==null&&video.readyState>=1){
-   video.currentTime=pending
-   pending=null
-  }
-  progress()
- }
- function sync(){
-  const ticket=++attempt
-  if(!onscreen()){
-   video.pause()
-   return
-  }
-  if(!video.hasAttribute('poster'))video.poster=base+'.webp'
-  if(!wanted||failed){
-   video.pause()
-   if(!failed)loading(false)
-   return
-  }
-  if(!video.hasAttribute('src')){
-   loading(true)
-   const small=mobile.matches||navigator.connection?.saveData
-   const revision=['farming','travel'].includes(player.dataset.mod)?'?v=2':''
-   video.src=base+(small?'-small':'')+'.mp4'+revision
-  }
-  seek()
-  video.play().catch(e=>{
-   if(ticket!==attempt||e.name==='AbortError')return
-   if(video.error)return error()
-   wanted=false
-   loading(false)
-   controls()
-  })
- }
- function clearVideo(){
-  ++attempt
-  video.pause()
-  video.removeAttribute('poster')
-  if(video.hasAttribute('src')){
-   video.removeAttribute('src')
-   video.load()
-  }
-  failed=false
-  loading(false)
- }
- function startAt(time){
-  if(failed)clearVideo()
-  pending=time
-  wanted=true
-  progress()
-  controls()
-  sync()
- }
- video.muted=true
- video.onloadedmetadata=seek
- video.onplaying=()=>{loading(false);measure()}
- video.onwaiting=()=>{if(wanted&&!failed)loading(true)}
- video.ontimeupdate=progress
- video.onpause=()=>{if(video.paused)cancelAnimationFrame(frame)}
- video.onended=()=>{
-  if(!video.ended)return
-  wanted=false
-  loading(false)
-  progress()
-  controls()
- }
- video.onerror=error
- playBtn.onclick=()=>{
-  if(failed||video.ended)return startAt(0)
-  wanted=!wanted
-  controls()
-  sync()
- }
- function change(delta){select((chosen+mods.length+delta)%mods.length)}
- back.onclick=()=>change(-1)
- next.onclick=()=>change(1)
- close.onclick=()=>pop.close()
- screen.onclick=()=>{
-  if(pop.open)return pop.close()
-  document.body.append(pop)
-  pop.querySelector('p').before(player)
-  pop.showModal()
-  sizeButton()
-  // Expanding an unwatched poster or a finished clip starts the action.
-  // Keep the frame if the visitor intentionally paused to inspect it.
-  if(video.ended||!video.hasAttribute('src'))startAt(0)
-  requestAnimationFrame(sync)
- }
- pop.onclose=()=>{
-  host.append(player)
-  pop.remove()
-  sizeButton()
-  screen.focus({preventScroll:true})
-  requestAnimationFrame(sync)
- }
- pop.onclick=e=>{
-  const r=pop.getBoundingClientRect()
-  if(e.target===pop&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))pop.close()
- }
- pop.onkeydown=e=>{
-  if(e.key==='Escape')e.stopPropagation()
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();change(e.key==='ArrowRight'?1:-1)}
- }
- new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting&&entry.intersectionRatio>=.25
-  sync()
- },{threshold:[0,.25]}).observe(host)
- document.addEventListener('visibilitychange',sync)
- document.addEventListener('viewerchange',sync)
- return function loadMod(index){
-  if(index===chosen)return startAt(0)
-  const initial=chosen===-1
-  clearVideo()
-  chosen=index
-  const [id,title,note]=mods[index]
-  base='assets/mods/clips/'+id
-  chapters=moments[id]
-  pending=null
-  wanted=!initial||(!quiet&&document.documentElement.dataset.playback!=='click')
-  player.dataset.mod=id
-  pop.querySelector('h2').textContent='Matcha '+title
-  pop.querySelector('p').textContent=note
-  steps.replaceChildren()
-  chapters.forEach(([time,caption])=>{
-   const b=document.createElement('button')
-   b.type='button'
-   b.textContent=caption
-   b.onclick=()=>startAt(time)
-   steps.append(b)
-  })
-  sizeButton()
-  progress()
-  controls()
-  sync()
- }
-}
-
 ;(()=>{
 const query=new URLSearchParams(location.search)
 const state={
@@ -615,7 +402,7 @@ const state={
  "credit": true,
  "notes": true,
  "words": "hello",
- "included": ["peak", "winter", "aqua", "solstice", "langos", "adele", "soup", "Wduf4I4ZcaQ", "AaTNxyxXPhg", "rtrBymCGBMI", "aguaje", "jungle", "sale", "smile", "des06", "des05", "mac"]
+ "included": ["peak", "winter", "aqua", "solstice", "langos", "adele", "soup", "Wduf4I4ZcaQ", "AaTNxyxXPhg", "rtrBymCGBMI", "aguaje", "jungle", "sale", "smile", "des06", "des05", "matcha", "mac"]
 }
 const chosen=new Set(state.included)
 const enabled=id=>!chosen||chosen.has(id)
@@ -717,13 +504,14 @@ function followSections(){
 let toneObserver
 addEventListener('resize',followSections)
 document.addEventListener('DOMContentLoaded',followSections)
-$('#toolsLink').textContent=t('Mody a aplikace','Mods & apps')
+$('#videoLink').textContent=t('Videa','Videos')
+$('#toolsLink').textContent=t('Hry a aplikace','Games & apps')
 const hasWork=list.length||extra.length
 const workTarget=list.length?'work':extra.length?'archive':null
 $('#work').hidden=$('#adsHead').hidden=!list.length
 $('#workLink').hidden=!hasWork
 $('#workLink').href='#'+(workTarget==='work'?'adsHead':workTarget||'contact')
-if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):t('Mody','Mods')
+if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):'Matcha'
 const clipSection=showSocial?'social':showFilms?'video':null
 const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
 $('#bio').innerHTML=t(
@@ -743,7 +531,7 @@ const destinations=[
  [workTarget,$('#workLink').textContent],
  [showSocial&&'social',$('#shortTitle').textContent],
  [showFilms&&'video',$('#videoTitle').textContent],
- [hasMods&&'matcha',t('Mody do Minecraftu','Minecraft mods')],
+ [hasMods&&'matcha','Matcha'],
  [hasApps&&'apps',t('Aplikace a nástroje','Apps & tools')]
 ]
 for(const [id,title] of destinations){
@@ -757,7 +545,9 @@ const alpha=document.createElement('a')
 alpha.href=$('#alphaLink').href
 alpha.innerHTML=enter3D+arrow
 sections.append(alpha)
+let menuScrollY=0
 function setMenu(open){
+ if(open)menuScrollY=scrollY
  sections.hidden=!open
  menuButton.setAttribute('aria-expanded',String(open))
  menuButton.setAttribute('aria-label',open?t('Zavřít menu','Close menu'):t('Menu','Menu'))
@@ -778,7 +568,10 @@ document.addEventListener('keydown',e=>{
  }
 })
 mobile.addEventListener('change',()=>setMenu(false))
-addEventListener('scroll',()=>{if(!sections.hidden)setMenu(false)},{passive:true})
+// A scroll event queued before the tap can arrive after the menu opens.
+addEventListener('scroll',()=>{
+ if(!sections.hidden && Math.abs(scrollY-menuScrollY)>2)setMenu(false)
+},{passive:true})
 addEventListener('hashchange',()=>{
  url.hash=location.hash
  $('#language').href=url.href
@@ -838,61 +631,9 @@ if(state.touch&&!quiet){
  }
 }
 
-/* Published Fabric alpha. Only link to modules in this public release. */
-$('#modText').textContent=t('Devět samostatných modů pro Minecraft Java. Vyberte mod a zjistěte, co jsem přidal a proč.','Nine standalone mods for Minecraft Java. Pick a mod to see what I added and why.')
-$('#slots').setAttribute('aria-label',t('Mody pro Minecraft','Minecraft mods'))
-$('#releases').innerHTML=t('Vyzkoušet první verzi','Try the early version')+out
-$('#modSource').innerHTML=t('Jak jsem hru upravil','How I changed the game')+out
-const modules=[
- ['combat','Combat',t("Přidal jsem útok levou rukou, aby druhá zbraň nebyla jen na okrasu. V ukázce střídám železný meč vlevo s diamantovým vpravo.","I added offhand attacks so a second weapon actually changes how you fight. Here I switch from an iron sword in my left hand to a diamond sword in my right.")],
- ['belt-slots','Belt Slots',t("Dal jsem lucerně, kompasu a dalekohledu vlastní místa na opasku, aby mi pomůcky na cestu nezabíraly lištu. Vlastní kapsu má i štít.","I gave the lantern, compass and spyglass belt slots so travel gear wouldn’t crowd the hotbar. The shield gets its own pocket too.")],
- ['inventory','Inventory',t("Přidal jsem recepty přímo do inventáře, abych kvůli každému předmětu nemusel odcházet ze hry na wiki. R ukáže, jak předmět vyrobit, U zase co z něj můžu vyrobit.","I put recipes in the inventory so looking one up doesn’t mean leaving the game for a wiki. R shows how to make an item; U shows what you can make with it.")],
- ['mining','Mining',t("Chtěl jsem používat oba krumpáče bez přehazování nástrojů. Pravým tlačítkem těžím krumpáčem v levé ruce a druhý mi zůstane v pravé.","I wanted to use both pickaxes without swapping tools. Right-click mines with the pickaxe in my left hand while the other stays in my main hand.")],
- ['farming','Farming',t("Chtěl jsem pěstovat vyšší cukrovou třtinu, aniž bych změnil i tu divokou. Výš dorůstá jen zasazená třtina; v ukázce jsem růst zrychlil.","I wanted to grow taller sugar cane without making wild cane taller too. Only planted cane grows higher; I sped up growth for the demo.")],
- ['mobs','Mobs',t("Chtěl jsem, aby souboj se skupinou nebyl jen řada stejných útoků. Zatímco mi malá zombie skočí do obličeje, ostatní se přibližují ze stran.","I wanted a group fight to feel different from fighting the same enemy five times. A baby zombie leaps at me while the others close in from the sides.")],
- ['graves','Graves',t("Přidal jsem pojistku pro hroby z Vanilla Tweaks, které uvíznou v terénu. Tady si vezmu výbavu zpět z hrobu v kamenném půlbloku, aniž bych ho rozbil.","I added a way to recover Vanilla Tweaks graves that end up inside terrain. Here I get my gear back from a grave in a stone slab without breaking it.")],
- ['travel','Travel',t("Chtěl jsem si loď vybavit i na delší cestu, ne jen na přejezd přes řeku. Přidal jsem plachtu pro rychlejší plavbu a hák na lucernu, abych viděl na vodu i v noci.","I wanted a boat I could outfit for a longer trip, not just cross a river in. I added a sail for speed and a lantern hook to light the water at night.")],
- ['test-tools','Test Tools',t("Při testování jsem nechtěl pořád opakovat stejné příkazy. Přidal jsem nabídku, ze které přepnu mezi půlnocí a ránem a můžu zkusit stejnou situaci znovu.","I built a test menu to stop typing the same commands between runs. I can switch between midnight and morning and try the same situation again.")]
-]
-const slots=$('#slots')
-const previewMod=createMatchaPlayer(modules,selectMod)
-function selectMod(i){
- const [id,title,note]=modules[i]
- for(const b of slots.children)b.setAttribute('aria-pressed',String(b===slots.children[i]))
- $('#modLink').href='https://github.com/uonknomew/matcha-fabric/tree/main/matcha-'+id
- $('#modLink').innerHTML=title+out
- const changed=$('#modNote').textContent
- $('#modNote').textContent=note
- if(changed && changed!==note && !quiet && state.reveal!=='still') enterSection($('.modDetail'),0,10)
- previewMod(i)
-}
-function chooseFromSlots(i){
- selectMod(i)
- // When the selector is still visible below the film, reveal just the clipped part.
- const stage=$('.gameStage').getBoundingClientRect()
- const top=$('header').getBoundingClientRect().bottom+8
- const bottom=window.innerHeight-8
- const dy=stage.top<top?stage.top-top:Math.min(stage.top-top,Math.max(0,stage.bottom-bottom))
- if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:quiet?'instant':'smooth'})
-}
-modules.forEach(([id,title],i)=>{
- const btn=document.createElement('button')
- btn.type='button'
- label(btn,title)
- btn.innerHTML='<img loading="lazy" decoding="async" src="assets/mods/'+id+'.webp?v=custom1" width="160" height="160" alt="">'
- btn.setAttribute('aria-controls','gamePlayer')
- btn.onclick=()=>chooseFromSlots(i)
- btn.onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
-  e.preventDefault()
-  const n=modules.length
-  const next=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n
-  slots.children[next].focus({preventScroll:true})
-  chooseFromSlots(next)
- }
- slots.append(btn)
-})
-selectMod(0)
+$('#modText').textContent=t('Modpack pro Minecraft Java Edition, který jsem vytvořil pro Mac.','A Minecraft Java Edition modpack I built for Mac.')
+$('#matchaPage span').textContent=t('Matcha pro Mac','Explore Matcha for Mac')
+$('#matchaPage').href='matcha/'+(location.protocol==='file:'?'index.html':'')+'?lang='+t('cs','en')
 $('#appsTitle').textContent=t('Aplikace a nástroje','Apps & tools')
 $('#macText').textContent=t('Chtěl jsem zavírat okna pod kurzorem a mít po ruce historii schránky. Obě funkce jsem dal do jedné aplikace v řádku nabídek macOS.','I wanted to close the window under my pointer and bring back something I copied a few minutes ago. I put both shortcuts in one Mac menu bar app.')
 $('#macLink').innerHTML=t('Více o Mac Tweaks','Explore Mac Tweaks')+out
@@ -939,7 +680,7 @@ if(hasMotion){
    enterSection(entry.target,Math.min(4,step++)*45)
   }
  })
- document.querySelectorAll('#banners .head,#bannerWall figure,#shortTitle,.shortGrid>button,#videoTitle,.videos>a,.modIntro,.gameStage,#appsTitle,#apps .mac,.appList>*,#contact h2,#contact .direct,#share').forEach(n=>enter.observe(n))
+ document.querySelectorAll('#banners .head,#bannerWall figure,#shortTitle,.shortGrid>button,#videoTitle,.videos>a,.modIntro,.packIsland,#appsTitle,#apps .mac,.appList>*,#contact h2,#contact .direct,#share').forEach(n=>enter.observe(n))
 }
 const players=[],stages=[]
 // Give each composition its own entrance, even if its heading appeared earlier.

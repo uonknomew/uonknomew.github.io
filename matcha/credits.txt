@@ -1,0 +1,85 @@
+Matcha for Mac 0.2.0 · Minecraft Java Edition 26.3
+Credits and licenses
+
+Free, independent playtest published by Bárt Brabec (uonknomew).
+https://uonknomew.github.io/matcha/
+https://uonknomew.github.io/#contact
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+This modpack adapts Matcha Flavoured by klei_wright (Klei).
+https://modrinth.com/project/matcha-flavoured
+Klei does not make, endorse or support this modpack.
+The compilation and Matcha Flavoured adaptations are licensed under CC BY-NC-SA 4.0.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+The launcher and individual components keep their own terms.
+Prism Launcher is a separate project downloaded from https://github.com/PrismLauncher/PrismLauncher when needed.
+
+Whisked is the internal pack name used in filenames. These notes update the module
+versions in the enclosed credits. After installation, the full license list, texture
+notices and Fight source are in the game folder under whisked.
+Inside the app, see Contents/Resources/Seed/game/whisked.
+
+Matcha Flavoured by Klei and the contributors in the original pack's CREDITS.md
+CC BY-NC-SA 4.0
+- The original MFRP and MFDP 1.12.10 packs download from Modrinth unchanged.
+- The following overlays adapt MFDP 1.12.10, including changes to cold water and crossbows.
+  datapacks-required/zz-0-Whisked-Matcha-Patches.zip
+  datapacks-required/zz-Matcha-26.3-registry-compat.zip
+  datapacks-required/zzzz-Whisked-Extras.zip
+- whisked-mining-0.22.3+26.3.jar includes unused MFRP titanium textures.
+  See NOTICE_KLEI_TEXTURES.md in the enclosed whisked folder for the file list.
+- Whisked Inventory adapts the furnace and progress graphics with recoloured fire.
+- Matcha Broken Items.zip adapts item textures to show wear and damage. Some start
+  from Minecraft textures. The rules adapt Enduring Tools by Attikai (MIT).
+- Additional downloads retain their authors' licenses as listed in LICENSES-referenced.csv.
+
+Bundled mods by uonknomew, developed with AI assistance
+These modules use CC0-1.0, except for third-party assets credited separately.
+  backpack, belt-slots, damage, farming, finds, graves, ground, guide, hands,
+  hotbars, inventory, medicine, mining, movement, nature, pieces, popups, reroll,
+  settings, stealth, sync, tools, travel, trees, updates, view and weapons.
+
+Upscale uses CC0-1.0 and MIT. The two shaders follow AMD FidelityFX Super Resolution
+1.0, Copyright (c) 2021 Advanced Micro Devices, Inc. See THIRD-PARTY.txt in the JAR.
+
+Fight 0.25.2+26.3 is licensed under GPL-3.0-only. Dual-wield code derives from
+AcroWield (MIT/CC0). The matching source ships in the app as
+whisked/whisked-fight-0.25.2+26.3-source.zip and is available separately at
+https://uonknomew.github.io/matcha/downloads/Fight-0.25.2-source.zip
+
+The pack also includes whisked-compat.jar and whisked-input-defaults.jar.
+The belt slots panel uses a sprite from Matcha Textures for TrashSlot by
+SaladaFritas (MIT). https://modrinth.com/resourcepack/matcha-textures-for-trashslot
+
+Whisked Branches.zip adds twigs to trunks using references to existing textures
+(CC0). Whisked Fixes.zip adjusts inventory frames and wool fall sounds.
+
+Third-party mods bundled (patched for 26.3, permissive licenses, license files kept inside each jar)
+Balanced Recall (AlurienFlame, MIT), Better Lava Lakes (weboyee, MIT), Defaulted (Alexandra Myers, MIT),
+FastClick (P3nguinMinecraft, MIT, jar metadata corrected from CC0 to MIT), HideHUD (Mr_Nihil, MIT),
+No Chat Auto Focus (ahmadinne, MIT), Partial Hearts (DialingSpoon527, MIT), Cobweb Torcher 1.0.1 (Tenty, MIT),
+Death Sound 1.2.3 (WellWellWellGuy, CC0, internal package renamed so it can run next to the Sounds mod),
+Cubism 0.2.0-beta fork (Coolpick, MIT, upstream https://github.com/CoolpickB/Cubism),
+Metallum 0.0.25 (kokodio, MIT, changed for Whisked), with its metal-jvm library (kokodio, MIT).
+
+BigWater by Tectato (CC0) and BlockMotion by macaroon (MIT, BlockMotion-MIT.txt) are changed only to use Sodium's new
+method names. BlockMotion's license is BlockMotion-MIT.txt in the enclosed whisked folder. The other upstream notices remain in the jars.
+
+Bundled resource packs
+Fire Rekindled (Tec, MIT), Mod Menu Helper (Fabulously Optimized authors, BSD-3-Clause), DeathSound-Resources (own),
+Easy Armor Access Matcha gui (recolor of MottBot's art, MIT), Terrastorage matcha icons (recolor of TimVinci's sprites, MIT).
+
+Data pack overlays
+zz-Whisked-Revive-Pearl-Tweaks.zip contains tweaks to Simple Revive v3.0 and Skippy Pearls v2.0 by Hexasan (CC BY 4.0), changes
+indicated inside. zzz-Whisked-Links.zip adds links to Matcha advancements and a Skippy Pearls compatibility fix (Matcha and
+Hexasan parts keep their licenses).
+
+Everything else
+370 mods, resource packs and data packs are downloaded from their Modrinth pages when the pack is installed.
+Each keeps its own author and license. The download list is in the enclosed LICENSES-referenced.csv.
+
+Compatibility and artwork
+Whisked Compatibility (whisked-compat.jar) adapts InstantSwap, Wet n Muddy and Agrarian Reform while the game runs.
+Original downloads remain unchanged. The jar includes Bridge.java.
+Whisked Fight uses a newly synthesized mono flyby in place of arrow_whizz.ogg. The same change is in the enclosed GPL
+source. Matcha adaptations retain CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
