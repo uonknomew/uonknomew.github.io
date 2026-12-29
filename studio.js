@@ -506,6 +506,7 @@ addEventListener('resize',followSections)
 document.addEventListener('DOMContentLoaded',followSections)
 $('#videoLink').textContent=t('Videa','Videos')
 $('#toolsLink').textContent=t('Hry a aplikace','Games & apps')
+$('#heroWork span').textContent=t('Prohlédnout ukázky','See the examples')
 const hasWork=list.length||extra.length
 const workTarget=list.length?'work':extra.length?'archive':null
 $('#work').hidden=$('#adsHead').hidden=!list.length
@@ -514,16 +515,14 @@ $('#workLink').href='#'+(workTarget==='work'?'adsHead':workTarget||'contact')
 if(!hasMods||!hasApps)$('#toolsLink').textContent=hasApps?t('Aplikace','Apps'):'Matcha'
 const clipSection=showSocial?'social':showFilms?'video':null
 const first=workTarget||clipSection||(hasMods?'matcha':hasApps?'apps':'contact')
+$('#heroWork').href='#'+(workTarget?'adsHead':first)
 $('#bio').innerHTML=t(
  'Dělám reklamy, videa a 3D pro firmy.<br>Tady jsou ukázky mé práce. Chcete něco podobného? <a href="#contact">Napište mi</a>.',
  'I make ads, videos and 3D for businesses.<br>This page shows my work. Want something like it? <a href="#contact">Get in touch</a>.'
 )
 const enter3D = t('3D prohlídka','3D tour')
-{const box=$('#show3D'),frame=box?.querySelector('iframe')
- if(frame){const src='alpha/?embed&lang='+t('cs','en');if(frame.getAttribute('src')!==src)frame.src=src
-  frame.title=t('3D ukázky mé práce','My work in 3D')
-  box.querySelector('span').textContent=t('Šipkami přepínáte ukázky, tažením do strany je otočíte.','Use the arrows to switch pieces, drag sideways to turn them.')
-  $('#full3D').textContent=t('Na celou obrazovku','Full screen');$('#full3D').href=$('#alphaLink').href}}
+$('#hero3D').href = $('#alphaLink').href
+$('#hero3D span').textContent = enter3D
 label($('#alphaLink'),enter3D)
 
 const sections=$('#sections'),menuButton=$('#sectionsButton')
