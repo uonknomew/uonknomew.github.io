@@ -114,6 +114,7 @@
   let card = () => {}, place = () => {}
   if (bar) {
     const tour = bar.dataset.page === 'tour'
+    if (tour && !cs) document.title = person.full + ' · ads, videos and 3D'
     bar.innerHTML = '<a class="brand" href="' + home + '" aria-label="' + person.full + '"><img src="' + home + 'assets/mark-sm.webp" width="30" height="30" alt=""><span class="brandName" data-long="' + person.full + '" aria-hidden="true"><span>' + person.short + '</span></span></a>' +
       '<nav><a class="go" href="' + home + (tour ? 'prace/' : '') + '">' + (tour ? words.all : words.tour) + '</a>' +
       '<a id="lang" lang="' + t('en', 'cs') + '" aria-label="' + t('English', 'Česky') + '">' + t('EN', 'CZ') + '</a>' +
