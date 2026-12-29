@@ -44,29 +44,50 @@
 #signature.live:not(.ghost,.relic) #given>i{padding:.25em .14em;margin:-.25em -.14em;transform-origin:50% 1.1em}
 #signature.live>#family{padding-right:.14em}
 
-/* Older nicknames. Each is plain text in one typeface, worn by a mask (assets/names). */
+/* Older nicknames, made the way ExtermiT is: plain letters in the page's own colour, knocked
+   out of line, with one small old thing living on them. The drawings are in assets/names. */
 @font-face{font-family:old-atrimax;src:url(assets/names/atrimax.ttf?v=3)}
 @font-face{font-family:old-chickn;src:url(assets/names/chickn.ttf?v=3)}
 @font-face{font-family:old-darkcamer;src:url(assets/names/darkcamer.ttf?v=3)}
 @font-face{font-family:old-craftak;src:url(assets/names/craftak.ttf?v=3)}
-[data-face]>i{display:inline-block;font-style:normal!important;font-weight:400;line-height:1}
+[data-face]>i{display:inline-block;position:relative;font-style:normal!important;font-weight:400;line-height:1;transform:translateY(var(--fall)) rotate(var(--angle))}
+/* Room for what sits on a letter, so an animating letter does not cut it off. */
+[data-face]>i:not(.gap){padding:.45em .14em .25em;margin:-.45em -.14em -.25em}
+#given[data-face]>i{transform-origin:50% 50%}
 [data-face=atrimax]>i{font-family:old-atrimax;letter-spacing:.03em}
 [data-face=chickn]>i{font-family:old-chickn;letter-spacing:.005em}
 [data-face=darkcamer]>i{font-family:old-darkcamer;letter-spacing:.03em}
 [data-face=craftak]>i{font-family:old-craftak;letter-spacing:0}
 [data-face]>i.gap{width:.3em}
-#signature.live.relic #given>i{padding:.25em .14em;margin:-.25em -.14em;color:transparent;background:var(--tone);background-clip:text;-webkit-background-clip:text;
-  -webkit-mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;transform:translateY(var(--fall)) rotate(var(--angle))}
-#cover b.relic>i{padding:.25em .14em;margin:-.25em -.14em;color:transparent;background:var(--tone);background-clip:text;-webkit-background-clip:text;
-  -webkit-mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;transform:translateY(var(--fall)) rotate(var(--angle))}
-#signature.live.relic #given{filter:drop-shadow(0 .012em .06em color-mix(in srgb,var(--glow) 22%,transparent))}
-#signature.live.relic #given>i.gap{padding:0;margin:0}
+[data-face]>i::before,[data-face]>i::after{position:absolute;pointer-events:none;z-index:1;background:0 0/100% 100% no-repeat}
 #signature.live.broken #given>i.gap{display:block;width:0;height:0}
-:is(#given,#cover b)[data-face=atrimax]{--glow:#8fd0a0;--wear:url(assets/names/atrimax.webp?v=3);--tone:linear-gradient(172deg,#eef0d6 18%,#94b597 62%,#446552)}
-:is(#given,#cover b)[data-face=chickn]{--glow:#ffb84a;--slip:-.93em;--wear:url(assets/names/chickn.webp?v=3);--tone:linear-gradient(165deg,#fff0b8 18%,#dba53f 58%,#8a5a1c)}
-:is(#given,#cover b)[data-face=chickn]>i.initial{--tone:linear-gradient(165deg,#ff9d7c 18%,#d8402f 60%,#8c1f1c)}
-:is(#given,#cover b)[data-face=darkcamer]{--glow:#cfd8da;--wear:url(assets/names/darkcamer.webp?v=3);--tone:linear-gradient(172deg,#f1f0ea 18%,#a9aaa5 60%,#5f625f)}
-:is(#given,#cover b)[data-face=craftak]{--glow:#ff7a3c;--wear:url(assets/names/craftak.webp?v=3);--tone:linear-gradient(172deg,#f0a066 15%,#c9542c 58%,#8a2f1b)}
+/* atrimax: an old shop sign. The last letter has lost a nail and swings on the other. */
+[data-face=atrimax]>i:is(:first-child,:last-child)::before{content:"";width:.14em;height:.14em;background-image:url(assets/names/nail.svg)}
+[data-face=atrimax]>i:first-child::before{left:.52em;top:1.12em}
+:is([data-face=atrimax],#given[data-face=atrimax])>i:last-child{transform-origin:.66em .8em;rotate:-14deg}
+[data-face=atrimax]>i:last-child::before{left:.59em;top:.73em}
+/* chickn bart: a weathercock on the roof. */
+[data-face=chickn]>i:nth-child(2)::before,[data-face=chickn]>i:nth-child(2)::after{content:"";left:-.02em;top:-.01em;width:.58em;height:.58em;background-image:url(assets/names/pole.svg)}
+[data-face=chickn]>i:nth-child(2)::after{background-image:url(assets/names/rooster.svg)}
+/* DARKCAMER: burning candles. */
+[data-face=darkcamer]>i:is(:nth-child(1),:nth-child(8))::before{content:"";left:.28em;top:.225em;width:.25em;height:.42em;background-image:url(assets/names/candle.svg)}
+[data-face=darkcamer]>i:is(:nth-child(1),:nth-child(8))::after{content:"";left:.155em;top:-.045em;width:.5em;height:.5em;background-image:url(assets/names/flame.svg);transform-origin:50% 72%}
+/* craftak superyoutuber: so old that ivy grew over it. */
+[data-face=craftak]>i:is(:nth-child(1),:nth-child(7),:nth-child(21))::after{content:"";left:.16em;top:.56em;width:.36em;height:.77em;background-image:url(assets/names/ivy-long.svg);transform-origin:50% 0}
+[data-face=craftak]>i:is(:nth-child(9),:nth-child(15))::after{content:"";left:.08em;top:.56em;width:.54em;height:.48em;background-image:url(assets/names/ivy-short.svg);transform-origin:10% 10%}
+@media (prefers-reduced-motion:no-preference){
+  [data-face=atrimax]>i:last-child{animation:signSwing 2.6s ease-in-out infinite alternate}
+  [data-face=chickn]>i:nth-child(2)::after{animation:vane 7s ease-in-out infinite}
+  [data-face=darkcamer]>i::after{animation:flicker 1.7s ease-in-out infinite}
+  [data-face=darkcamer]>i:nth-child(8)::after{animation-duration:2.3s;animation-delay:-.9s}
+  [data-face=craftak]>i::after{animation:sway 3.4s ease-in-out infinite alternate}
+  [data-face=craftak]>i:nth-child(3n)::after{animation-duration:4.3s;animation-delay:-1.6s}
+  @keyframes signSwing{from{rotate:-5deg}to{rotate:-24deg}}
+  @keyframes vane{0%,100%{transform:scaleX(1)}18%{transform:scaleX(.72)}30%{transform:scaleX(.95)}52%{transform:scaleX(-.9)}64%{transform:scaleX(-.6)}78%{transform:scaleX(-1)}}
+  @keyframes flicker{0%,100%{transform:none}22%{transform:scale(.94,1.07) rotate(-3deg)}41%{transform:scale(1.05,.93) rotate(2deg)}63%{transform:scale(.97,1.04) rotate(4deg)}82%{transform:scale(1.02,.97) rotate(-1deg)}}
+  @keyframes sway{from{rotate:-6deg}to{rotate:7deg}}
+}
+#signature.frozen [data-face]>i,#signature.frozen [data-face]>i::after,.brandName.frozen [data-face]>i,.brandName.frozen [data-face]>i::after{animation-play-state:paused!important}
 .brandName.broken span>i.gap{display:block!important;width:0!important;height:0!important}
 .brandName>span[data-face]{white-space:nowrap}
 .brandName>span[data-face]>i{font-size:1.05em;letter-spacing:.01em}
@@ -79,10 +100,9 @@
 #intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(2) brightness(.8)}
 #intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.62)}
 #intro[data-secret=craftak] .emblem{filter:sepia(1) hue-rotate(-18deg) saturate(2.1) brightness(.55)}
-#cover b.relic>i.gap{padding:0;margin:0}
 /* The first screen's name. Its line keeps one height, so nothing below it moves. */
 #cover b{height:1.15em;line-height:1.15;white-space:nowrap}
-#cover b>i{display:inline-block;font-style:normal}
+#cover b:not([data-face])>i{display:inline-block;font-style:normal}
 .cover #cover b{position:relative;z-index:6;pointer-events:auto;cursor:pointer;width:max-content;margin-inline:auto}
 .cover #cover{z-index:6}
 #cover b[data-secret=extermit]>i{font-family:Georgia,serif;font-weight:800;transform:translateY(var(--fall)) rotate(var(--angle))}

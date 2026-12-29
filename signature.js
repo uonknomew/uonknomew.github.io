@@ -10,12 +10,12 @@
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
   let airborne = [], drift = 0, turn = 0
-  // Older nicknames are set in older lettering: wood type, a quill, cut stone, a cave wall.
+  // Older nicknames, each with one old thing on it: a loose shop sign, a weathercock, candles, ivy.
   const relics = {
-    atrimax: {id: 'atrimax', text: 'atrimax', tilt: .3, sink: .35},
-    'chickn bárt': {id: 'chickn', text: 'chickn bárt', tilt: .22, sink: .3},
-    darkcamer: {id: 'darkcamer', text: 'DARKCAMER', tilt: .34, sink: .6},
-    'crafťák superyoutuber': {id: 'craftak', text: 'crafťák superyoutuber', tilt: .55, sink: .7}
+    atrimax: {id: 'atrimax', text: 'atrimax', tilt: .7, sink: .7},
+    'chickn bárt': {id: 'chickn', text: 'chickn bárt', tilt: .7, sink: .7},
+    darkcamer: {id: 'darkcamer', text: 'DARKCAMER', tilt: .7, sink: .7},
+    'crafťák superyoutuber': {id: 'craftak', text: 'crafťák superyoutuber', tilt: .7, sink: .7}
   }
   const secretName = Object.fromEntries(Object.entries(relics).map(([name, r]) => [r.id, name]))
   const loaded = new Set()
@@ -121,9 +121,7 @@
     const relic=relics[next], token=++turn
     if(relic && !loaded.has(relic.id)){
       clearTimeout(timer)
-      const art=new Image()
-      art.src='assets/names/'+relic.id+'.webp?v=3'
-      Promise.all([art.decode(),document.fonts.load('1em old-'+relic.id,relic.text)]).then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
+      document.fonts.load('1em old-'+relic.id,relic.text).then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
       return
     }
     active=next

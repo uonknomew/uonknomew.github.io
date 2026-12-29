@@ -94,9 +94,7 @@ export function coverName(t) {
     const face = faces[name], token = ++turn
     const text = face === 'darkcamer' ? 'DARKCAMER' : name
     if (face) {
-      const art = new Image()
-      art.src = '../assets/names/' + face + '.webp?v=3'
-      try { await Promise.all([art.decode(), document.fonts.load('1em old-' + face, text)]) } catch { return }
+      try { await document.fonts.load('1em old-' + face, text) } catch { return }
       if (token !== turn) return
     }
     active = name
@@ -113,7 +111,7 @@ export function coverName(t) {
       if (letter === ' ') c.className = 'gap'
       else if (!i || text[i-1] === ' ') c.className = 'initial'
       c.style.setProperty('--n', i)
-      const tilt = face ? .3 : ruins ? 1 : 0
+      const tilt = face ? .7 : ruins ? 1 : 0
       c.style.setProperty('--angle', lean[i%8] * tilt + 'deg')
       c.style.setProperty('--fall', drop[i%8] * tilt + 'em')
       return c
