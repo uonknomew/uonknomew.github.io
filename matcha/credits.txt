@@ -1,4 +1,4 @@
-Matcha for Mac 0.2.1 · Minecraft Java Edition 26.3
+Matcha for Mac 0.2.2 · Minecraft Java Edition 26.3
 Credits and licenses
 
 Matcha by uonknomew. Free, independent Mac playtest.
@@ -26,7 +26,7 @@ CC BY-NC-SA 4.0
   datapacks-required/zz-0-Whisked-Matcha-Patches.zip
   datapacks-required/zz-Matcha-26.3-registry-compat.zip
   datapacks-required/zzzz-Whisked-Extras.zip
-- whisked-mining-0.22.3+26.3.jar includes unused MFRP titanium textures.
+- whisked-mining-0.22.4+26.3.jar includes unused MFRP titanium textures.
   See NOTICE_KLEI_TEXTURES.md in the enclosed whisked folder for the file list.
 - Whisked Inventory adapts the furnace and progress graphics with recoloured fire.
 - Matcha Broken Items.zip adapts item textures to show wear and damage. Some start
@@ -34,7 +34,7 @@ CC BY-NC-SA 4.0
 - Additional downloads retain their authors' licenses as listed in LICENSES-referenced.csv.
 
 Changes in the Mac playtest
-- Settings 0.1.7, Movement 0.15.5 and Updates 0.1.5 for Minecraft 26.3.
+- Settings 0.1.7.1, Movement 0.15.5 and Updates 0.1.5 for Minecraft 26.3.
 - Mod Menu Helper by the Fabulously Optimized authors (BSD-3-Clause).
   This adaptation retains mod translations and removes the welcome text and menu overrides.
   The original license is included in the resource pack.
@@ -44,9 +44,6 @@ These modules use CC0-1.0, except for third-party assets credited separately.
   backpack, belt-slots, damage, farming, finds, graves, ground, guide, hands,
   hotbars, inventory, medicine, mining, movement, nature, pieces, popups, reroll,
   settings, stealth, sync, tools, travel, trees, updates, view and weapons.
-
-Upscale uses CC0-1.0 and MIT. The two shaders follow AMD FidelityFX Super Resolution
-1.0, Copyright (c) 2021 Advanced Micro Devices, Inc. See THIRD-PARTY.txt in the JAR.
 
 Fight 0.25.2+26.3 is licensed under GPL-3.0-only. Dual-wield code derives from
 AcroWield (MIT/CC0). The matching source ships in the app as
