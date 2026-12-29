@@ -7,7 +7,6 @@ import {display} from './feed.js'
 import {drinkware} from './drinkware.js'
 import {peak} from './peak.js'
 import {constellation} from './constellation.js'
-import {mountDemo} from './mac-demo.js'
 import {wordmark} from './wordmark.js'
 import { KINDS, ITEMS } from './items.js'
 import { SPINS } from './spins.js'
@@ -160,7 +159,11 @@ async function build(it, pause){
     return o
   }
   if(it.kind==='app') {
-    mountDemo(demoPanel,t)
+    // The app's own window, as it really looks.
+    const shot=new Image()
+    shot.src=it.file
+    shot.alt=it.name[0]
+    demoPanel.replaceChildren(shot)
     const group=new T.Group()
     group.userData.app=true
     return group
@@ -692,12 +695,12 @@ function frame(s){
   const bottom=Math.min(room.bar,room.compact || data.app ? room.info : h)-10
   const available=Math.max(110,bottom-top), mid=(top+bottom)/2
   if(data.app){
-    const dh=Math.min(510,available-24), dw=Math.min(830,w*.9,Math.max(300,dh*1.95))
+    const dw=Math.min(w*.9,Math.min(640,available-24)*it.ar), dh=dw/it.ar
     demoPanel.style.height=dh+'px'
     demoPanel.style.width=dw+'px'
-    demoPanel.style.top=(mid-dh/2-7)+'px'
+    demoPanel.style.top=(mid-dh/2)+'px'
     s.wide=dw/w
-    s.box={w:dw,x:w/2,y:mid-7}
+    s.box={w:dw,x:w/2,y:mid}
     return
   }
   const px=Math.min(available/(height+(device==='phone'?.035:device==='mac'?.73:it.src==='whim'?.51:it.src==='steel'?.32:.19)), w*(room.portrait?.92:.69)/(width+.16))

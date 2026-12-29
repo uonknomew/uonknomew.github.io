@@ -29,7 +29,7 @@ export const ITEMS = [
   { id: 'prales', g: 'phone', kind: 'phone', src: 'jungle', name: ['Prales', 'Jungle'], client: 'Inca Botanica', bg: ['#7d8f5a', '#343f22'], ink: '#ffd3e6',
     line: ['Reklamní video: průlet mezi listy a květy. Bez zvuku.', 'An ad: a flight through leaves and flowers. No sound.'] },
   { id: 'mac-tweaks', g: 'app', kind: 'app', still: 1, file: '../assets/mac-tweaks.webp', ar: 1520 / 1240, name: ['Mac Tweaks', 'Mac Tweaks'], client: 'macOS', bg: ['#5a78f0', '#1b2c86'], ink: '#e6ecff',
-    line: ['Program pro počítače Mac, který jsem napsal.', 'A program for Mac computers that I wrote.'], href: 'https://github.com/uonknomew/mac-tweaks', go: 'GitHub' },
+    line: ['Moje aplikace, která na Macu opravuje, co mě štvalo.', 'My app that fixes what annoyed me on the Mac.'], href: 'https://github.com/uonknomew/mac-tweaks', go: 'GitHub' },
   { id: 'langos', g: 'phone', kind: 'phone', src: 'langos', sound: 1, name: ['Langoš', 'Langoš'], client: 'Hitrádio', bg: ['#2f8fe0', '#0d4384'], ink: '#fff2a8',
     line: ['Krátké video pro rádio o pokutě za langoš.', 'A short radio video about a fine for fried dough.'] },
   { id: 'napij-se', g: 'post', kind: 'card', src: 'des06', ar: .8, name: ['Napij se', 'Drink up'], client: 'DESISTORE', bg: ['#ff9dbd', '#c43a6b'], ink: '#7a0c35',
