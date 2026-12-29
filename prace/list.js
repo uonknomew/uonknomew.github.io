@@ -53,15 +53,17 @@ const all = { ...ads, ...clips, ...models, ...films, ...apps }
 
 // ---------- cards ----------
 const text = id => '<b>' + works[id].name + '</b><small>' + works[id].kind + '</small><span>' + works[id].did + '</span>'
+const frames = folder => (n, hd) => 'alpha/spin/' + folder + (hd ? '/hd/' + n : '/s/' + n * 2) + '.webp'
 const picture = (id, m) => {
   const [src, w, h] = phone.matches && m.tall || [m.pic, m.w, m.h]
-  if (m.still) return '<img src="' + src + '.webp" width="' + w + '" height="' + h + '" loading="lazy" alt="">'
-  return '<video muted loop playsinline preload="none" width="' + w + '" height="' + h + '" poster="' + src + '.webp" data-src="' + (m.clip && !m.yt ? C + id : src) + '.mp4"></video>'
+  // The picture stays under the film, so a card is never empty while the film loads.
+  const img = '<img src="' + src + '.webp" width="' + w + '" height="' + h + '" decoding="sync" alt="">'
+  return m.still ? img : img + '<video muted loop playsinline preload="none" data-src="' + (m.clip && !m.yt ? C + id : src) + '.mp4"></video>'
 }
 function card(id, wide = '') {
   const m = all[id], [, w, h] = phone.matches && m.tall || [0, m.w, m.h], style = ' style="--r:' + (w / h).toFixed(4) + (m.bg ? ';--a:' + m.bg[0] + ';--b:' + m.bg[1] : '') + '"'
   if (m.live) return '<figure class="card ' + wide + '" id="c-' + id + '"' + style + '><div class="pic">' + m.live + '</div><figcaption>' + text(id) + live(m.url) + '</figcaption></figure>'
-  if (m.spin) return '<figure class="card model ' + wide + '" id="c-' + id + '"' + style + '><div class="pic turn" data-id="' + id + '" tabindex="0" role="slider" aria-label="' + works[id].name + ' 360°" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" alt=""><i>' + t('Tažením otočíte', 'Drag to turn') + '</i><button type="button" class="open" aria-label="' + t('Zvětšit', 'Enlarge') + ' · ' + works[id].name + '">' + mark.big + '</button></div><figcaption>' + text(id) + '</figcaption></figure>'
+  if (m.spin) return '<figure class="card model ' + wide + '" id="c-' + id + '"' + style + '><div class="pic turn" data-id="' + id + '" tabindex="0" role="slider" aria-label="' + works[id].name + ' 360°" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img src="' + frames(m.spin)(m.start) + '" decoding="sync" draggable="false" alt=""><i>' + t('Tažením otočíte', 'Drag to turn') + '</i><button type="button" class="open" aria-label="' + t('Zvětšit', 'Enlarge') + ' · ' + works[id].name + '">' + mark.big + '</button></div><figcaption>' + text(id) + '</figcaption></figure>'
   const out = m.go?.startsWith('http')
   return '<a class="card ' + wide + '" id="c-' + id + '" href="' + (m.go || here('#' + id)) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + style + (m.go ? '' : ' data-open="' + id + '"') + '><div class="pic">' + picture(id, m) + '<i class="open">' + (m.go ? mark.out : m.clip ? mark.play : mark.big) + '</i></div><div class="say">' + text(id) + '</div></a>'
 }
@@ -117,7 +119,6 @@ if (!calm) {
 }
 
 // ---------- 3D models you turn by dragging ----------
-const frames = folder => (n, hd) => 'alpha/spin/' + folder + (hd ? '/hd/' + n : '/s/' + n * 2) + '.webp'
 for (const el of document.querySelectorAll('.turn')) {
   const m = models[el.dataset.id], img = $('img', el)
   const player = spinFrames(img, '', () => {}, frames(m.spin))

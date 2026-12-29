@@ -116,7 +116,7 @@ function spinFrames(img,folder,notify=()=>{},custom){
    n=target
    const src=await load(n)
    if(stopped)break
-   if(src && sharp!==ticket)img.src=src
+   if(src && sharp!==ticket && img.src!==src)img.src=src
    if(!src && n===target && sharp!==ticket)notify('missing')
   }while(n!==target)
   pending=false
