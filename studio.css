@@ -152,8 +152,6 @@ nav{height:var(--nav);font-size:14px;gap:clamp(16px,2.4vw,36px);font-weight:500;
 .brandName>span{position:relative;justify-self:start;transform-origin:left center}
 .brandName[data-secret=uonknomew]{color:#006d68}
 header.atIntro .brandName[data-secret=uonknomew],[data-theme=dark] .brandName[data-secret=uonknomew]{color:#a7fff5;text-shadow:0 0 .55em #55eee54d}
-.brandName[data-secret=extermit]{color:#774625}
-header.atIntro .brandName[data-secret=extermit],[data-theme=dark] .brandName[data-secret=extermit]{color:#e6c6a0}
 .brandName i{display:inline-block;font:800 1.05em Georgia,serif;letter-spacing:.015em;transform:translateY(var(--fall)) rotate(var(--angle))}
 :root:not([data-theme=dark]) .brand img{filter:brightness(.7)}
 .job{font-size:13px;font-weight:440;margin-right:auto;color:var(--grey)}
@@ -581,14 +579,9 @@ header.atIntro #alphaLink{color:#7de9d9}
 #given>i{display:inline-block;font-style:normal;transform-origin:center 85%}
 #signature.live #family{transition:opacity .28s}
 #signature.live.alias #family{opacity:0;pointer-events:none;transition:none}
-#signature.live.ghost #given>i{font-family:Georgia,serif;font-weight:800;color:transparent;background:linear-gradient(170deg,#ffecd0,#a18265 69%,#443025);background-clip:text;-webkit-background-clip:text;text-shadow:0 .018em .02em #c1985d33;transform:translateY(var(--fall)) rotate(var(--angle))}
-#signature.live.ghost #given>i:not(:first-child,:last-child){clip-path:polygon(0 0,100% 0,100% 42%,66% 49%,82% 55%,56% 73%,88% 55%,75% 49%,100% 44%,100% 100%,0 100%)}
-#signature.live.ghost #given{letter-spacing:.022em;filter:drop-shadow(0 .012em .06em #ffae5230)}
 #intro{position:relative;isolation:isolate}
 #intro:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 34% 50%,#162b41,transparent 73%)}
-#intro[data-secret=uonknomew]:before,#intro[data-secret=extermit]:before{opacity:1}
-#intro[data-secret=extermit]:before{background:radial-gradient(ellipse at 34% 50%,#442e1c,transparent 72%)}
-#intro[data-secret=extermit] .emblem{filter:sepia(.9) brightness(.66)}
+#intro[data-secret=uonknomew]:before{opacity:1}
 #intro[data-secret=uonknomew] #given{color:#d8fff9;text-shadow:0 .018em .09em #52ffff4f}
 @media(max-width:700px),(max-aspect-ratio:4/5) and (max-width:1100px){
  #signature.live{height:1.82em}
@@ -660,7 +653,6 @@ header[data-tone=dark]{--ink:#121213;--paper:#fafafa;--grey:#b9b9c1;--blue:#fff}
 header[data-tone]:not([data-tone=""],.atIntro){color:var(--paper);background:color-mix(in srgb,var(--ink) 95%,transparent);box-shadow:none}
 :root header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]) .brand img{filter:none}
 header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]):not(.atIntro) .brandName[data-secret=uonknomew]{color:#a7fff5}
-header:is([data-tone=winter],[data-tone=solstice],[data-tone=dark]):not(.atIntro) .brandName[data-secret=extermit]{color:#e6c6a0}
 header nav a,header .job,header #language,header #contactLink{transition:color .34s,background .34s,opacity .22s}
 
 /* A plain heading before the work, so the showcases say what they are. */

@@ -1,33 +1,3 @@
-/* Each nest moves with its own letter, including the individual tilt and drop. */
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child){
-  position:relative;
-  --anchor:29%;
-  --drop:16%;
-}
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::before,
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
-  content:"";position:absolute;pointer-events:none;z-index:1;left:var(--anchor);top:var(--drop);
-  width:64%;height:44%;background:url("silk.svg") 0 0/100% 100% no-repeat
-}
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
-  width:43%;height:35%;margin-left:9%;background-image:url("spider.svg");transform-origin:50% 0;
-}
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:last-child::before{
-  width:44%;height:55%
-}
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:last-child::after{margin-left:1%;height:54%}
-.brandName[data-secret=extermit] span>i:first-child::before,
-.brandName[data-secret=extermit] span>i:first-child::after{display:none}
-.brandName[data-secret=extermit] span>i:last-child::after{width:72%;margin-left:-15%;height:76%}
-@media (prefers-reduced-motion:no-preference){
-  :is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
-    animation:threadFall 1.05s .36s cubic-bezier(.15,.83,.3,1.14) backwards,silkDrift 3.3s 1.41s ease-in-out infinite alternate
-  }
-  #signature.ghost #given>i:first-child::after{animation-delay:.15s,1.2s;animation-duration:1.05s,2.4s}
-  @keyframes threadFall{from{transform:translateY(-13%) scaleY(.1) rotate(15deg);opacity:0}to{transform:none;opacity:1}}
-  @keyframes silkDrift{0%,100%{rotate:-5deg}57%{rotate:9deg}}
-}
-#signature.frozen #given>i::after,.brandName.frozen span>i::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:no-preference){
   @keyframes sceneIn{from{opacity:0;filter:blur(5px);transform:scale(1.025)}}
   @keyframes sceneOut{to{opacity:0;transform:scale(.982)}}
@@ -41,39 +11,11 @@
 
 /* An animating letter is clipped to its own box. With the negative tracking the ink
    stuck out to the right, so it popped into place when the animation ended. */
-#signature.live:not(.ghost,.relic) #given>i{padding:.25em .14em;margin:-.25em -.14em;transform-origin:50% 1.1em}
+#signature.live #given>i{padding:.25em .14em;margin:-.25em -.14em;transform-origin:50% 1.1em}
 #signature.live>#family{padding-right:.14em}
 
-/* Older nicknames: plain letters in the page's own colour, knocked out of line. */
-@font-face{font-family:old-atrimax;src:url(assets/names/atrimax.ttf?v=3)}
-@font-face{font-family:old-chickn;src:url(assets/names/chickn.ttf?v=3)}
-@font-face{font-family:old-darkcamer;src:url(assets/names/darkcamer.ttf?v=3)}
-@font-face{font-family:old-craftak;src:url(assets/names/craftak.ttf?v=3)}
-[data-face]>i{display:inline-block;position:relative;font-style:normal!important;font-weight:400;line-height:1;transform:translateY(var(--fall)) rotate(var(--angle))}
-/* Room around the ink, so an animating letter does not cut it off. */
-[data-face]>i:not(.gap){padding:.25em .14em;margin:-.25em -.14em}
-#given[data-face]>i{transform-origin:50% 50%}
-[data-face=atrimax]>i{font-family:old-atrimax;letter-spacing:.03em}
-[data-face=chickn]>i{font-family:old-chickn;letter-spacing:.005em}
-[data-face=darkcamer]>i{font-family:old-darkcamer;letter-spacing:.03em}
-[data-face=craftak]>i{font-family:old-craftak;letter-spacing:0}
-[data-face]>i.gap{width:.3em}
-#signature.live.broken #given>i.gap{display:block;width:0;height:0}
-.brandName.broken span>i.gap{display:block!important;width:0!important;height:0!important}
-.brandName>span[data-face]{white-space:nowrap}
-.brandName>span[data-face]>i{font-size:1.05em;letter-spacing:.01em}
-#intro:is([data-secret=atrimax],[data-secret=chickn],[data-secret=darkcamer],[data-secret=craftak]):before{opacity:1}
-#intro[data-secret=atrimax]:before{background:radial-gradient(ellipse at 34% 50%,#1c3327,transparent 72%)}
-#intro[data-secret=chickn]:before{background:radial-gradient(ellipse at 34% 50%,#17234d,transparent 72%)}
-#intro[data-secret=darkcamer]:before{background:radial-gradient(ellipse at 34% 50%,#2b2f30,transparent 72%)}
-#intro[data-secret=craftak]:before{background:radial-gradient(ellipse at 34% 60%,#4a2110,transparent 70%)}
-#intro[data-secret=atrimax] .emblem{filter:sepia(1) hue-rotate(52deg) saturate(.75) brightness(.72)}
-#intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(2) brightness(.8)}
-#intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.62)}
-#intro[data-secret=craftak] .emblem{filter:sepia(1) hue-rotate(-18deg) saturate(2.1) brightness(.55)}
 /* The first screen's name. Its line keeps one height, so nothing below it moves. */
 #cover b{height:1.15em;line-height:1.15;white-space:nowrap}
-#cover b:not([data-face])>i{display:inline-block;font-style:normal}
+#cover b>i{display:inline-block;font-style:normal}
 .cover #cover b{position:relative;z-index:6;pointer-events:auto;cursor:pointer;width:max-content;margin-inline:auto}
 .cover #cover{z-index:6}
-#cover b[data-secret=extermit]>i{font-family:Georgia,serif;font-weight:800;transform:translateY(var(--fall)) rotate(var(--angle))}

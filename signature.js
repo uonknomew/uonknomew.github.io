@@ -9,47 +9,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
-  let airborne = [], drift = 0, turn = 0
-  // Older nicknames, plain letters knocked out of line.
-  const relics = {
-    atrimax: {id: 'atrimax', text: 'atrimax', tilt: .7, sink: .7},
-    'chickn bárt': {id: 'chickn', text: 'chickn bárt', tilt: .7, sink: .7},
-    darkcamer: {id: 'darkcamer', text: 'DARKCAMER', tilt: .7, sink: .7},
-    'crafťák superyoutuber': {id: 'craftak', text: 'crafťák superyoutuber', tilt: .7, sink: .7}
-  }
-  const secretName = Object.fromEntries(Object.entries(relics).map(([name, r]) => [r.id, name]))
-  const loaded = new Set()
-  // Chance of each name, every time "Bárt" changes. The rest is Bartoloměj. Older means rarer.
-  const odds = [
-    ['crafťák superyoutuber', .001], ['darkcamer', .0025], ['chickn bárt', .005], ['atrimax', .008],
-    ['extermit', .012], ['uonknomew', .093]
-  ]
-  // Further taps on the mark walk back in time.
-  const ladder = {3: 'uonknomew', 5: 'extermit', 7: 'atrimax', 9: 'chickn bárt', 11: 'darkcamer', 13: 'crafťák superyoutuber'}
-  // Lean and drop of each old letter.
-  const lean = [-7,6,-3,10,-8,5,-12,8], drop = [.04,-.01,.07,-.04,.025,.08,-.02,.12]
-  function carve(relic){
-    return Array.from(relic.text, (letter, i) => {
-      const el = document.createElement('i')
-      el.textContent = letter === ' ' ? '\u00a0' : letter
-      if(letter === ' ') el.className = 'gap'
-      else if(!i || relic.text[i-1] === ' ') el.className = 'initial'
-      el.style.setProperty('--n', i)
-      el.style.setProperty('--angle', lean[i%8]*relic.tilt+'deg')
-      el.style.setProperty('--fall', drop[i%8]*relic.sink+'em')
-      return el
-    })
-  }
-  // Width in em. A long name may break at its space on a narrow screen.
-  function span(relic, broken){
-    ruler.dataset.face = relic.id
-    const widths = (broken ? relic.text.split(' ') : [relic.text]).map(text => {
-      ruler.replaceChildren(...carve({...relic, text}))
-      return ruler.getBoundingClientRect().width/100
-    })
-    delete ruler.dataset.face
-    return Math.max(...widths)
-  }
+  let airborne = []
+  // Chance of the nickname, every time the name changes. Otherwise the two names take turns.
+  const rare = .01
   try { paused ||= localStorage.getItem(key) === 'still' } catch {}
   label(mark, t('Změnit jméno', 'Change name'))
   // Measure the actual typeface. Czech and English have different widths, as do the two handles.
@@ -67,30 +29,23 @@
   // dropping the filter on the last frame made it snap sharp.
   const soften=(el,from,timing)=>airborne.push(el.animate([{filter:from},{filter:'blur(0px)'}],{...timing,duration:timing.duration*.6}))
   function units(el){
-    ruler.style.letterSpacing=active==='extermit'&&el===given?'.022em':'-.043em'
     ruler.replaceChildren(...Array.from(el.children).filter(n=>n.tagName==='I').map(n=>n.cloneNode(true)))
     if(!ruler.children.length) ruler.textContent = el.textContent
-    if(active==='extermit' && el===given){
-      for(const i of ruler.children)i.style.cssText='display:inline-block;font:800 1em Georgia,serif'
-    }else{
-      for(const i of ruler.children)i.style.cssText='display:inline-block;font-style:normal'
-    }
+    for(const i of ruler.children)i.style.cssText='display:inline-block;font-style:normal'
     return ruler.getBoundingClientRect().width/100
   }
   function fit(moving=false){
     const W = title.clientWidth, H = title.clientHeight
     const base = parseFloat(getComputedStyle(title).fontSize)
     const stacked = H > base*1.5, alias = title.classList.contains('alias')
-    const relic = relics[active], broken = !!(relic && stacked && active.includes(' '))
-    title.classList.toggle('broken', broken)
-    const a=relic ? span(relic, broken) : units(given), b=units(family)
+    const a=units(given), b=units(family)
     const before = [mark,family].map(el=>el.getBoundingClientRect())
     if(stacked){
       const size=Math.min(H/2, W/b)
       const firstSize=Math.min(size, (W-size*1.02)/a)
       if(alias){
-        const big=Math.min(W*.95/a,size*.95,broken?H*.27:Infinity)
-        place(given,(W-big*a)/2,broken?H*.72-big:H*.71-big/2,big)
+        const big=Math.min(W*.95/a,size*.95)
+        place(given,(W-big*a)/2,H*.71-big/2,big)
         place(mark,(W-size*.74)/2,H*.024,size*.74)
       }else{
         place(given,0,H*.25-firstSize/2,firstSize)
@@ -118,54 +73,21 @@
     }
   }
   function show(next, secret='', animate=true){
-    const relic=relics[next], token=++turn
-    if(relic && !loaded.has(relic.id)){
-      clearTimeout(timer)
-      document.fonts.load('1em old-'+relic.id,relic.text).then(()=>{loaded.add(relic.id);if(token===turn)show(next,secret,animate)}, schedule)
-      return
-    }
     active=next
     for(const animation of airborne)animation.cancel()
     airborne=[]
-    const ruins=next==='extermit', alias=next==='uonknomew'||ruins||!!relic
+    const alias=next==='uonknomew'
     title.classList.toggle('alias',alias)
-    title.classList.toggle('ghost',ruins)
-    title.classList.toggle('relic',!!relic)
-    const old=ruins||!!relic
     title.classList.toggle('frozen',paused)
-    intro.dataset.secret=alias?(relic?relic.id:next):secret
-    const glyphs=relic?carve(relic):Array.from(ruins?"ExtermiT":next,(letter,i)=>{
+    intro.dataset.secret=alias?next:secret
+    const glyphs=Array.from(next,letter=>{
       const el=document.createElement('i')
       el.textContent=letter
-      if(ruins){
-        el.style.setProperty('--angle',[-7,6,-3,10,-8,5,-12,8][i]+'deg')
-        el.style.setProperty('--fall',[.04,-.01,.07,-.04, .025,.08,-.02,.12][i]+'em')
-      }
       return el
     })
     given.replaceChildren(...glyphs)
-    for(const el of [given,small]){
-      if(relic)el.dataset.face=relic.id
-      else delete el.dataset.face
-    }
     wordmark.dataset.secret=intro.dataset.secret
-    // Measure the width the header reserves for the full name while the slot is empty.
-    small.textContent=''
-    small.style.fontSize=''
-    const reserved=wordmark.clientWidth
     small.textContent=alias?next:next+' '+surname
-    wordmark.classList.remove('broken')
-    if(old){
-      small.replaceChildren(...glyphs.map(g=>g.cloneNode(true)))
-    }
-    if(relic){
-      // Long ones stay inside that width, on two lines if they have a space.
-      const px=parseFloat(getComputedStyle(wordmark).fontSize)
-      const two=next.includes(' ')&&span(relic)*px>reserved
-      wordmark.classList.toggle('broken',two)
-      const room=reserved/(span(relic,two)*px)
-      if(room) small.style.fontSize=Math.min(two?.85:1.2,room)+'em'
-    }
     const moving=animate&&!reduced.matches
     fit(moving && visible)
     if(moving){
@@ -178,35 +100,33 @@
       const variant=style++%effects.length
       // The compact wordmark stays within its slot, even in a two-line phone header.
       const compact=['translateY(.26em)','rotateX(-72deg)','scale(.92)','translateY(-.22em)']
-      const settle={duration:old?800:430,easing:'cubic-bezier(.16,.76,.19,1)'}
+      const settle={duration:430,easing:'cubic-bezier(.16,.76,.19,1)'}
       airborne.push(small.animate([{opacity:.15,transform:compact[variant]},{opacity:1,transform:'none'}],settle))
       soften(small,'blur(.12em)',settle)
       if(!visible){schedule();return}
       glyphs.forEach((g,i)=>{
         const offset=variant===1?Math.abs(glyphs.length/2-i):variant===2?glyphs.length-i:i
-        const entry={delay:offset*32,duration:old?980:555,fill:'backwards',easing:old?'cubic-bezier(.13,.96,.32,1.24)':'cubic-bezier(.16,.76,.19,1)'}
+        const entry={delay:offset*32,duration:555,fill:'backwards',easing:'cubic-bezier(.16,.76,.19,1)'}
         const rest=getComputedStyle(g).transform
         airborne.push(g.animate([
-          {opacity:0,transform:old?'translateY(-.4em) rotate(-17deg)':effects[variant]},
+          {opacity:0,transform:effects[variant]},
           {opacity:1,transform:rest}
         ],entry))
         soften(g,'blur(.085em)',{...entry,easing:'cubic-bezier(.16,.76,.19,1)'})
       })
-      if(alias)airborne.push(mark.animate([{rotate:'0deg'},{rotate:old?'-24deg':'360deg'}],{duration:1100,easing:'cubic-bezier(.2,.8,.18,1)'}))
+      if(alias)airborne.push(mark.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:1100,easing:'cubic-bezier(.2,.8,.18,1)'}))
     }
     schedule()
   }
   function advance(){
-    if(active!==short)return show(short)
-    // The first change of a visit is always the full name.
-    let draw=Math.random()
-    const hit=visits++ && odds.find(([,chance]) => (draw-=chance) < 0)
-    show(hit ? hit[0] : full)
+    // The first change of a visit is always the other name.
+    if(visits++ && active!=='uonknomew' && Math.random()<rare)return show('uonknomew')
+    show(active===short || active==='uonknomew' && Math.random()<.5 ? full : short)
   }
   function schedule(){
     clearTimeout(timer)
     if(document.hidden || paused || $('dialog[open]'))return
-    timer=setTimeout(advance,title.classList.contains('alias')?7900:active===short?4800:3900)
+    timer=setTimeout(advance,4800)
   }
   function controls(){
     title.classList.toggle('frozen',paused)
@@ -221,28 +141,20 @@
     controls()
     if(!paused)advance()
   }
-  let taps=0, reset
-  mark.onclick=()=>{
-    clearTimeout(reset)
-    taps++
-    const step=ladder[taps]
-    show(step || (active===short?full:short))
-    if(taps===13)taps=0
-    reset=setTimeout(()=>{taps=0},2700)
-  }
+  mark.onclick=()=>show(active===short?full:short)
   // The small header mark is also reachable while the big one moves.
   brand.addEventListener('click',e=>{
     if(!visible || scrollY>4 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return
     e.preventDefault()
     mark.onclick()
   })
-  // Old channel names work as secret codes, too. Never listen in forms or dialogs.
+  // One keyboard secret. Never listen in forms or dialogs.
   let typed=''
   addEventListener('keydown',e=>{
     if(!visible||$('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.key.length!==1||e.target.closest('input,textarea,select,[contenteditable],dialog'))return
     typed=(typed+e.key.toLowerCase()).slice(-9)
-    for(const code of ['extermit','uonknomew','stutter',...Object.keys(secretName)])if(typed.endsWith(code)){
-      show(code==='stutter'?short:secretName[code]||code,code)
+    if(typed.endsWith('stutter')){
+      show(short,'stutter')
       typed=''
     }
   })

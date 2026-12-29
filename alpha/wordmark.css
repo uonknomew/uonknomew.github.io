@@ -11,15 +11,7 @@ header .brand img, header nav { flex: none }
 .brandName::before { content: attr(data-long); visibility: hidden }
 .brandName > span { position: relative; justify-self: start; transform-origin: left center }
 .brandName[data-secret=uonknomew] { color: #a7fff5; text-shadow: 0 0 .55em #55eee54d }
-.brandName[data-secret=extermit] { color: #ffe0bb }
 .lite .brandName[data-secret=uonknomew] { color: #006d68 }
-.lite .brandName[data-secret=extermit] { color: #774625 }
-.brandName i {
-  display: inline-block;
-  font: 800 1.05em Georgia, serif;
-  letter-spacing: .015em;
-  transform: translateY(var(--fall)) rotate(var(--angle));
-}
 @media (prefers-reduced-motion:no-preference) {
   .brandName[data-secret=stutter] { animation: wordmarkSkip .46s steps(3) 3 }
 }
