@@ -1,1 +1,1 @@
-window.matchaRelease = Object.freeze({version: "0.2.2", bytes: 41102306})
+window.matchaRelease = Object.freeze({version: "0.3.0", bytes: 47316405})
