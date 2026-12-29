@@ -99,6 +99,9 @@ $('#jump').onclick = e => {
 }
 depthScene($('.depth'), $('.depth .still'), W + 'dragon/', calm)
 
+// ---------- pictures are unpacked one by one after loading, so none is empty or stutters when it scrolls in ----------
+addEventListener('load', async () => { for (const i of document.querySelectorAll('main .pic>img')) await i.decode().catch(() => {}) })
+
 // ---------- moving pictures run only while you can see them ----------
 const seen = new Set(), view = $('#view')
 const run = () => {
