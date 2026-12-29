@@ -1,3 +1,4 @@
+import { AT } from './items.js'
 import * as T from 'three'
 
 // Shop-photo measurements in millimetres. Y is height, +Z faces the viewer.
@@ -266,7 +267,7 @@ export async function drinkware(src,pause) {
   function load(name) {
     let map
     pending.push(new Promise((resolve,reject) => {
-      map = loader.load('materials/' + src + '-' + name + '.webp',resolve,undefined,reject)
+      map = loader.load(AT+'materials/' + src + '-' + name + '.webp',resolve,undefined,reject)
     }))
     // Textures can finish before assembly. The group below propagates errors.
     pending.at(-1).catch(()=>{})

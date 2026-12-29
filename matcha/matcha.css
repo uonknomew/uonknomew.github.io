@@ -203,3 +203,6 @@ footer .legal a{display:inline;padding:0}
 .packAuthor{font-size:clamp(16px,1.4vw,20px);color:var(--green);font-weight:550;letter-spacing:-.025em;margin:4px 0 17px}
 .requirements .upgrade{margin-top:14px}
 @media(max-width:680px){.packAuthor{margin:2px 0 12px}}
+.hello{padding-block:clamp(44px,6vw,84px) clamp(20px,3vw,40px)}
+.hello h2{margin-bottom:18px}
+.hello .reach{margin-inline:-12px}

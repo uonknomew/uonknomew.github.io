@@ -1,0 +1,67 @@
+/* The top bar and the contact, the same on every page. */
+@font-face{font-family:Geist;src:url(assets/geist.ttf);font-weight:100 900;font-display:swap}
+#siteBar{display:flex;align-items:center;justify-content:space-between;gap:16px;font:600 15px/1.2 Geist,system-ui,sans-serif;letter-spacing:-.02em}
+#siteBar :is(a,button){color:inherit;text-decoration:none}
+#siteBar button{font:inherit;letter-spacing:inherit;border:0;background:none;cursor:pointer;margin:0}
+#siteBar .brand{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:17px;letter-spacing:-.04em}
+#siteBar .brand img{flex:none;width:30px;height:30px}
+.brandName{display:grid;align-items:center;line-height:1.1}
+.brandName::before,.brandName>span{grid-area:1/1}
+.brandName::before{content:attr(data-long);visibility:hidden}
+.brandName>span{position:relative;justify-self:start;transform-origin:left center}
+.brandName[data-secret=uonknomew]{color:#a7fff5;text-shadow:0 0 .55em #55eee54d}
+[data-page=list] .brandName[data-secret=uonknomew]{color:#006d68}
+@media(prefers-reduced-motion:no-preference){.brandName[data-secret=stutter]{animation:wordmarkSkip .46s steps(3) 3}}
+@keyframes wordmarkSkip{0%,100%{text-shadow:-1px 0 #f43c41,1px 0 #3ae5ff}50%{text-shadow:1px 1px #f43c41,-1px -1px #3ae5ff}}
+#siteBar nav{display:flex;align-items:center;flex:none;gap:8px;white-space:nowrap}
+#siteBar nav>a{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:99px}
+#siteBar nav>a:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+#siteBar #hello{min-height:42px;padding:0 18px;border-radius:99px;background:#111;color:#fff;transition:transform .15s cubic-bezier(.16,0,0,1)}
+#siteBar #hello:hover{transform:scale(1.04)}#siteBar #hello:active{transform:scale(.97)}
+
+#card{position:absolute;z-index:9;top:calc(100% + 8px);right:0;width:348px;max-width:100%;box-sizing:border-box;padding:8px;border-radius:22px;background:#111;color:#fff;max-height:calc(100dvh - 84px);overflow:auto;box-shadow:0 18px 50px #0005;transform-origin:88% 0;animation:cardOpen .25s cubic-bezier(.16,0,0,1)}
+#card[hidden]{display:none}
+@keyframes cardOpen{from{opacity:0;transform:scale(.9)}}
+.cardTools{display:flex;gap:4px;margin:6px 8px 0;padding:6px 0 2px;border-top:1px solid #ffffff24}
+#siteBar .cardTools button{display:flex;align-items:center;gap:7px;width:auto;height:auto;min-height:40px;padding:0 10px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:.8}
+#siteBar .cardTools button:hover{background:#ffffff1c;opacity:1}
+#siteBar .cardTools svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.reach{display:grid;grid-template-columns:1fr 1fr;font:600 16px/1.2 Geist,system-ui,sans-serif;letter-spacing:-.02em}
+.reach a{display:flex;align-items:center;gap:13px;min-height:52px;padding:6px 12px;border-radius:14px;color:inherit;text-decoration:none}
+.reach a:nth-child(-n+2){grid-column:1/-1}
+.reach a:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.reach svg{flex:none;width:22px;height:22px}
+.reach span{min-width:0}
+.reach small{display:block;font-weight:500;font-size:12.5px;letter-spacing:-.01em;opacity:.7;margin-bottom:2px}
+.reach b{font-weight:600;white-space:nowrap}
+
+@media(max-width:700px){
+  #siteBar{gap:8px;font-size:13.5px}
+  #siteBar .brand{gap:4px;font-size:14px}#siteBar .brand img{width:23px;height:23px}
+  .brandName{max-width:6.8em}
+  #siteBar nav{gap:2px}#siteBar nav>a{padding:0 8px}
+  #siteBar #hello{min-height:38px;padding:0 13px;margin-left:4px}
+  #card{width:100%}
+}
+@media(max-width:380px){.reach{font-size:15px}.reach a{gap:9px;padding:6px 8px}}
+@media(max-width:374px){#siteBar{font-size:12.5px}#siteBar .brand{font-size:12.5px}#siteBar nav>a{padding:0 6px}#siteBar #hello{padding:0 10px}}
+@media(max-width:340px){.reach{font-size:14px}.reach a{gap:7px;padding:6px 5px}}
+@media(max-width:335px){.brandName{display:none}}
+@media(prefers-reduced-motion:reduce){#card{animation:none}}
+
+/* Going from one page to another */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  @keyframes sceneIn{from{opacity:0;filter:blur(5px);transform:scale(1.025)}}
+  @keyframes sceneOut{to{opacity:0;transform:scale(.982)}}
+  ::view-transition-new(root){animation:sceneIn .38s cubic-bezier(.19,.75,.21,1) both}
+  ::view-transition-old(root){animation:sceneOut .24s ease-in both}
+  dialog[open]{animation:sceneIn .32s cubic-bezier(.14,.72,.24,1) backwards}
+}
+
+/* The contact with room around it: at the end of the tour and of the list. */
+@media(min-width:761px){
+  [data-reach] .reach{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  [data-reach] .reach a:nth-child(-n+2){grid-column:auto}
+}

@@ -35,10 +35,10 @@ function rotateProduct(host,t,icon,options={}){
   refresh()
  }
  const player=spinFrames(img,folder,(state)=>{
-  status.textContent=state==='missing'?t('Tento úhel není dostupný.','Angle unavailable.'):
+  status.textContent=options.plain?hint:state==='missing'?t('Tento úhel není dostupný.','Angle unavailable.'):
    state==='low'?t('K dispozici je jen rychlý náhled.','Only the quick preview is available.'):
    state==='sharp'?t('Plné rozlišení','Full size')+' · '+pixels.join(' × '):hint
- })
+ },options.path)
  function refresh(){
   surface.setAttribute('aria-valuenow',frame)
   surface.setAttribute('aria-valuetext',frame*360/count+'°')
@@ -92,10 +92,10 @@ function rotateProduct(host,t,icon,options={}){
 
 // One lightweight decode at a time. If the pointer gets ahead of the
 // connection, show the next complete frame and skip obsolete requests.
-function spinFrames(img,folder,notify=()=>{}){
+function spinFrames(img,folder,notify=()=>{},custom){
  let target=0,ticket=0,stopped=false,pending=false,timer,sharp=-1
  const cache=new Map()
- const path=(n,hd)=>folder+(hd?'hd':'s')+'/'+String((n+48)%48).padStart(2,'0')+'.webp'
+ const path=(n,hd)=>custom?custom((n+48)%48,hd):folder+(hd?'hd':'s')+'/'+String((n+48)%48).padStart(2,'0')+'.webp'
  function load(n,hd=false,priority='auto'){
   const url=path(n,hd)
   if(cache.has(url))return cache.get(url)

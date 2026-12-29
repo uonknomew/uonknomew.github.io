@@ -14,7 +14,7 @@
   }
   if (!cs) {
     for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
-    document.title = 'Matcha for Mac · uonknomew'
+    document.title = 'Matcha for Mac · Bartoloměj Brabec'
     $('meta[name="description"]').content = 'Matcha is a Minecraft Java Edition modpack made for Mac. Download the playtest and see how to open it for the first time.'
   }
   const toggle = $('.language')
@@ -22,11 +22,10 @@
   toggle.href = '?lang=' + toggle.lang + location.hash
   window.addEventListener('hashchange', () => { toggle.href = '?lang=' + toggle.lang + location.hash })
   $('#appleHelp').href = 'https://support.apple.com/' + t('cs-cz','en-us') + '/102445'
-  $('#contactLink').href = '../' + (local ? 'index.html' : '') + '?lang=' + lang + '#contact'
-  toggle.textContent = t('EN','CS')
+  toggle.textContent = t('EN','CZ')
   toggle.setAttribute('aria-label', t('English','Česky'))
   for (const link of document.querySelectorAll('.home')) {
-    link.href = '../' + (local ? 'index.html' : '') + '?lang=' + lang + '#matcha'
+    link.href = '../' + (local ? 'index.html' : '') + '?lang=' + lang
   }
 
   // A published release always points directly at a versioned archive on this site.

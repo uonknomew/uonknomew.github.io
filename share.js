@@ -7,7 +7,7 @@
     const open = document.getElementById('shareOpen')
     if (!open) return
     const assets = new URL('assets/', script.src)
-    const portfolio = { id: 'portfolio', title: 'Bárt Brabec', url: 'https://uonknomew.github.io/' }
+    const portfolio = { id: 'portfolio', title: 'Bartoloměj Brabec', url: 'https://uonknomew.github.io/' }
     const t = (cs, en) => document.documentElement.lang === 'cs' ? cs : en
     const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>'
     const up = icon('M12 15V2m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2')
@@ -32,7 +32,7 @@
       const trigger = event.currentTarget
       const item = window.__stage?.share?.()
       const project = item && /^[a-z0-9-]+$/.test(item.id)
-        ? { id: item.id, title: item.id === 'bart' ? portfolio.title : item.title, url: portfolio.url + 'alpha/#' + item.id }
+        ? { id: item.id, title: item.id === 'bart' ? portfolio.title : item.title, url: portfolio.url + '#' + item.id }
         : null
       const dialog = document.createElement('dialog')
       dialog.id = 'folioShare'

@@ -1,112 +1,48 @@
 <!doctype html>
-<html lang="cs">
-<head>
+<html lang="cs"><head>
 <meta charset="utf-8">
-<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script>
-/* The portfolio opens in 3D. This page is the classic view: the switch, section and project links come straight here. */
-(()=>{const q=new URLSearchParams(location.search)
-if(self===top&&!location.hash&&!['klasika','project','film','short','view'].some(k=>q.has(k)))location.replace('alpha/'+location.search)})()
+/* Older links to the list, to one of its sections or to a single project. */
+if(/[?&](klasika|prace|project|film|short|view)\b/.test(location.search)||/^#(contact|work|video|social|apps|banners|top)$/.test(location.hash))location.replace('prace/'+location.search+location.hash)
 </script>
-<meta name="format-detection" content="telephone=no">
-<meta name="color-scheme" content="only light">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no">
 <title>Bartoloměj Brabec · reklamy, videa a 3D</title>
 <meta name="description" content="Bartoloměj Brabec dělá reklamy, videa a 3D pro firmy. Tady jsou ukázky jeho práce.">
-<meta property="og:title" content="Bartoloměj Brabec — reklamy, videa a 3D">
+<meta property="og:title" content="Bartoloměj Brabec · reklamy, videa a 3D">
 <meta property="og:description" content="Ukázky práce: reklamy pro e-shopy, krátká videa a 3D.">
-<meta property="og:image" content="https://uonknomew.github.io/assets/bartolomej-vertical.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://uonknomew.github.io/assets/bartolomej-vertical.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bartoloměj Brabec with a chrome mark on silver and black">
-<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://uonknomew.github.io/"><link rel="canonical" href="https://uonknomew.github.io/">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://uonknomew.github.io/assets/bartolomej-vertical.png">
-<meta name="twitter:image:alt" content="Bartoloměj Brabec with a chrome mark on silver and black">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a5f58">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="studio.css?v=names6">
-<link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="share.css?v=showcase2">
-<script defer src="share.js?v=showcase2"></script>
-<link rel="stylesheet" href="signature-web.css?v=names6"><link rel="stylesheet" href="banners.css?v=plain1">
-</head>
-<body id="top">
-<header class="atIntro"><nav class="wrap">
-<a class="brand" href="#top" aria-label="Bárt Brabec"><img src="assets/mark-sm.webp" width="32" height="32" alt=""><span class="brandName" aria-hidden="true"><span>Bárt Brabec</span></span></a>
-<span class="job"></span>
-<a href="#work" id="workLink">Reklamy</a>
-<a href="#social" id="videoLink">Videa</a>
-<a id="toolsLink" href="#matcha">Hry a aplikace</a>
-<a href="alpha/" id="alphaLink"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>3D</a>
-<a href="#contact" id="contactLink">Kontakt ↓</a>
-<a id="language" href="?lang=en">EN</a>
-<button type="button" id="sectionsButton" aria-controls="sections" aria-expanded="false" aria-label="Menu"></button>
-<div id="sections" hidden></div>
-</nav></header>
-<main>
-<section id="intro" aria-labelledby="signature">
-<div class="introBody wrap">
-<h1 id="signature" aria-label="Bárt Brabec"><span id="given" aria-hidden="true">Bárt</span><button id="mark" type="button" aria-label="Změnit jméno"><span class="emblem"><img src="assets/mark-sm.webp" width="720" height="720" fetchpriority="high" alt=""></span></button><span id="family" aria-hidden="true">Brabec</span></h1>
-<div class="introRow">
-<p id="bio">Dělám reklamy, videa a 3D pro firmy.</p>
-<div class="introActions">
-<a id="hero3D" href="alpha/"><span>3D prohlídka</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-<a id="heroWork" href="#work"><span>Prohlédnout ukázky</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
+<link rel="preload" href="assets/geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="alpha/app.css?v=one1">
+<link rel="stylesheet" href="site.css?v=one1">
+<link rel="stylesheet" href="share.css?v=showcase2">
+</head><body>
+<div id="bg" aria-hidden="true"></div>
+<h1 id="name"></h1>
+<div id="cover"><b>Bartoloměj Brabec</b><p></p></div>
+<canvas id="stage" tabindex="0"></canvas><div id="demo" hidden></div><div id="shade" aria-hidden="true"></div>
+<header id="siteBar" data-page="tour"></header>
+<div id="dock">
+<div id="info"><h2 id="client"></h2><p id="line"></p></div>
+<div id="reach" data-reach></div>
+<div id="transport" role="group">
+<button type="button" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" id="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tourIcon"/></svg><span></span><i></i></button>
+<button type="button" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
+<div id="acts"></div>
+<p id="hint" aria-hidden="true"><span></span></p>
 </div>
-<div class="introBase wrap"><div class="profiles"><a href="https://www.youtube.com/@uonknomew" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M22.8 7.3a3 3 0 0 0-2.1-2.1C19 4.7 12 4.7 12 4.7s-7 0-8.7.5a3 3 0 0 0-2.1 2.1C.7 9 .7 12 .7 12s0 3 .5 4.7a3 3 0 0 0 2.1 2.1c1.7.5 8.7.5 8.7.5s7 0 8.7-.5a3 3 0 0 0 2.1-2.1c.5-1.7.5-4.7.5-4.7s0-3-.5-4.7ZM10 15.6l6-3.6-6-3.6z"/></svg><span>YouTube</span></a><a href="https://www.instagram.com/uonknomew/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="5.6"/><circle cx="12" cy="12" r="4.45"/><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@uonknomew" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.1 1.7h3.6c.4 3.2 2.1 5 5.3 5.4v3.7c-2-.1-3.9-.8-5.3-1.9v7a6.7 6.7 0 1 1-7.5-6.7V13a3 3 0 1 0 3.9 2.9z"/></svg><span>TikTok</span></a><a href="https://github.com/uonknomew" target="_blank" rel="noopener" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .95a11.2 11.2 0 0 0-3.57 21.82c.56.1.76-.24.76-.54v-2.09c-3.12.68-3.78-1.32-3.78-1.32-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.43-2.23 1.15-3.02-.11-.28-.5-1.42.11-2.97 0 0 .94-.3 3.08 1.15 1.8-.5 3.82-.5 5.61 0 2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.22 2.69.11 2.97.72.79 1.15 1.79 1.15 3.02 0 4.31-2.62 5.26-5.12 5.53.4.35.76 1.03.76 2.08v3.06c0 .3.21.65.77.54A11.2 11.2 0 0 0 12 .95Z"/></svg><span>GitHub</span></a></div><div class="introSettings">
-<button id="shareOpen" type="button"></button><button type="button" class="clickSound" aria-label="Zvuky tlačítek"></button>
-<button type="button" id="motionToggle" aria-label="Pozastavit animace"></button>
-</div></div>
-</section>
-<noscript><section class="wrap"><img width="100%" src="media/aqua/hero.webp" alt="Aquas · Sacred Gallery"><p>Pro prohlížení projektů zapněte JavaScript. Enable JavaScript to explore the projects.</p></section></noscript>
-<div id="adsHead" class="wrap"><h2></h2><p></p></div>
-<section id="work" aria-labelledby="workLink"></section>
-<div id="clientList" class="wrap"></div>
-<section id="banners" aria-labelledby="workLink"><figure id="dragon" data-tone="dragon"></figure><div class="wrap" id="bannerWall"></div></section>
-<section id="social" class="wrap" aria-labelledby="shortTitle"><h2 id="shortTitle"></h2><div class="shortGrid"></div></section>
-<section id="video" data-tone="dark" aria-labelledby="videoTitle"><div class="wrap">
-<h2 id="videoTitle"></h2><div class="videos"></div>
-</div></section>
-<section id="matcha" aria-labelledby="modTitle">
-<div class="wrap packFeature">
-<div class="modIntro">
-<h2 id="modTitle">Matcha</h2>
-<p id="modText">Modpack pro Minecraft Java Edition, který jsem vytvořil pro Mac.</p>
-<a id="matchaPage" href="matcha/index.html"><span>Matcha pro Mac</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-</div>
-<picture class="packIsland">
-<source media="(max-width: 680px)" srcset="matcha/art/glade.webp">
-<img src="assets/glade.webp" alt="" width="2000" height="1400" loading="lazy" decoding="async">
-</picture>
-</div>
-</section>
-<section id="apps" class="wrap" aria-labelledby="appsTitle">
-<h2 id="appsTitle">Aplikace a nástroje</h2>
-<article class="mac">
-<a class="appShot" href="https://github.com/uonknomew/mac-tweaks" target="_blank" rel="noopener" aria-label="Mac Tweaks · GitHub"><img src="assets/mac-tweaks.webp" alt="Mac Tweaks" loading="lazy" decoding="async" width="1520" height="1240"></a>
-<div><h3>Mac Tweaks</h3><p id="macText"></p><a id="macLink" href="https://github.com/uonknomew/mac-tweaks" target="_blank" rel="noopener">GitHub</a></div>
-</article>
-<div class="appList"></div>
-</section>
-</main>
-<footer class="wrap" id="contact">
-<h2>Napište mi.</h2>
-<p>Stačí pár vět o projektu a termín.</p>
-<div class="direct">
-<a href="mailto:bartolomejbrabec@icloud.com"><small>E-mail</small><span>bartolomejbrabec@icloud.com</span><b aria-hidden="true">↗</b></a>
-<a href="sms:+420605764277"><small id="textOnly">Pouze SMS, prosím nevolejte</small><span>+420 605 764 277</span><b aria-hidden="true">↗</b></a>
-</div>
-<section id="share" aria-labelledby="shareTitle">
-  <img loading="lazy" decoding="async" width="1200" height="630" src="assets/bartolomej-vertical.png" alt="">
-  <div><h3 id="shareTitle">Pošlete to dál.</h3>
-  <button type="button" aria-haspopup="dialog" id="sharePortfolio">Sdílet portfolio</button></div>
-</section>
-<a href="rodina/" rel="nofollow" aria-label="Rodina" style="display:block;width:32px;height:32px;margin:0 auto;opacity:.35;text-align:center;font:14px/32px serif;color:inherit;text-decoration:none">✦</a>
-<div class="outro"></div>
-</footer>
-<dialog aria-labelledby="projectTitle"><div class="dialogBar"><h2 id="projectTitle"></h2><button id="close" type="button" autofocus></button></div><div id="content"></div></dialog>
-<script src="public-work.js?v=cut1"></script><script src="media/work/stream/hero.js"></script><script src="rotate.js?v=showroom1"></script><script src="collection.js?v=portfolio18"></script><script src="studio.js?v=back1"></script><script src="banners.js?v=plain1"></script>
-<script src="signature.js?v=names6"></script>
-<script src="clicks.js?v=kenney2"></script>
+<dialog id="film"><button type="button" id="close"></button><button type="button" hidden id="layout"></button><div></div></dialog>
+<noscript><p style="position:fixed;inset:40% 0 auto;text-align:center">Bartoloměj Brabec dělá reklamy, videa a 3D pro firmy.<br><a href="mailto:bartolomejbrabec@icloud.com">bartolomejbrabec@icloud.com</a></p></noscript>
+<script src="site.js?v=one1"></script>
+<script type="module" src="alpha/app.js?v=one1"></script>
+<script defer src="share.js?v=one1"></script>
+<script defer src="clicks.js?v=one1"></script>
+<a href="rodina/" rel="nofollow" aria-label="Rodina" style="position:fixed;left:calc(2px + env(safe-area-inset-left,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:9;width:30px;height:30px;text-align:center;font:13px/30px serif;color:#888;opacity:.6;text-decoration:none">✦</a>
 </body></html>

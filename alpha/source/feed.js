@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { AT } from './items.js'
 
 // One picture or movie on a screen. The poster is there from the moment the
 // piece is built. The movie only runs while its piece is on stage.
@@ -24,7 +25,7 @@ export function display(changed, repaint, upload) {
   })
   let it, poster, video, movie, callback, ended = false, reveal
   const visible = new Promise(done => { reveal = done })
-  const base = () => it.yt ? '../media/yt-' + it.yt : 'media/' + it.src
+  const base = () => AT + (it.yt ? '../media/yt-' + it.yt : 'media/' + it.src)
   const cover = () => base() + (it.kind === 'phone' ? '-start.webp' : '.webp')
   function select(item) {
     it = item

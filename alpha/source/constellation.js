@@ -1,3 +1,4 @@
+import { AT } from './items.js'
 import * as T from 'three'
 
 // Each half of the chrome mark solidifies from its broad end to its tip.
@@ -163,8 +164,8 @@ export function constellation(calm) {
     mark.visible = true
     resolve(texture)
   }
-  loader.load('../assets/mark.webp', ready, undefined, () => {
-    if (!disposed) loader.load('../assets/mark-sm.webp', ready, undefined, () => resolve(null))
+  loader.load(AT+'../assets/mark.webp', ready, undefined, () => {
+    if (!disposed) loader.load(AT+'../assets/mark-sm.webp', ready, undefined, () => resolve(null))
   })
 
   g.userData = {

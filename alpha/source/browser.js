@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {display} from './feed.js'
+import {AT} from './items.js'
 
 // Captures of the live shops at 1600 px, with the banner back in its own
 // place: [file, domain, left, top, width, height of that place, scrolled by].
@@ -10,7 +11,7 @@ const shops={
  aqua:['sacred','www.sacred-gallery.com',120,893,1360,333,560]
 }
 const width=1600, height=1039, bar=144
-function page(it,items,lang,repaint){
+function page(it,items,repaint){
  const [shop,domain,margin,top,w,place,scroll]=shops[it.src]
  const index=items.indexOf(it), h=w/it.ar, y=bar+top-scroll
  const box=new T.Vector4((margin-.7)/width,(y-.7)/height,(w+1.4)/width,(h+1.4)/height) // covers the captured edge
@@ -39,13 +40,13 @@ function page(it,items,lang,repaint){
   pill(x+36,109,18,18,5,t.bg[0])
   c.font=(i===index?'650':'500')+' 21px system-ui'
   c.fillStyle=i===index?'#fff':'#c3c3c9'
-  c.fillText(t.name[lang]+'  ·  '+t.client,x+width/items.length/2+12,125,width/items.length-100)
+  c.fillText(t.name+'  ·  '+t.client,x+width/items.length/2+12,125,width/items.length-100)
  }
  const map=new T.CanvasTexture(el)
  map.anisotropy=4
  const img=new Image()
  let dead=false
- img.src='media/store-'+shop+'.webp?v=real1'
+ img.src=AT+'media/store-'+shop+'.webp?v=real1'
  const ready=img.decode().then(()=>{
   if(dead)return
   const k=img.naturalWidth/width, rest=height-y-h
@@ -57,7 +58,7 @@ function page(it,items,lang,repaint){
  }).catch(()=>{})
  return {box,map,ready,end(){dead=true;map.dispose();el.width=el.height=1}}
 }
-export function browserFeed(reduced,changed,repaint,items,upload,lang){
+export function browserFeed(reduced,changed,repaint,items,upload){
  const u={slip:{value:new T.Vector2()},progress:{value:1},signX:{value:1},waiting:{value:0}}
  for(const k of ['oldPage','newPage','oldAd','newAd','oldBox','newBox'])u[k]={value:null}
  const material=new T.ShaderMaterial({
@@ -97,7 +98,7 @@ export function browserFeed(reduced,changed,repaint,items,upload,lang){
   else {prior?.end();prior=active}
   prior?.feed.video?.pause()
   const feed=display(changed,repaint,upload)
-  const frame=page(it,items,lang,repaint)
+  const frame=page(it,items,repaint)
   const slot=active={feed,frame,end(){feed.end();frame.end()}}
   feed.select(it)
   if(running)feed.start()
