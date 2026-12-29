@@ -77,19 +77,27 @@ export function wordmark(t) {
 }
 
 // The big name on the first screen changes too. It starts as the full name, so a
-// new visitor reads who this is; a tap walks back through the old nicknames.
+// new visitor reads who this is. The nicknames are rare finds: the same odds and the
+// same number of taps as on the ordinary page (signature.js).
 export function coverName(t) {
   const el = document.querySelector('#cover b')
   if (!el) return
   const short = 'Bárt Brabec', full = t('Bartoloměj', 'Bartholomew') + ' Brabec'
   const faces = { atrimax: 'atrimax', 'chickn bárt': 'chickn', darkcamer: 'darkcamer', 'crafťák superyoutuber': 'craftak' }
-  const older = ['uonknomew', 'ExtermiT', 'atrimax', 'chickn bárt', 'darkcamer', 'crafťák superyoutuber']
+  const odds = [
+    ['crafťák superyoutuber', .001], ['darkcamer', .0025], ['chickn bárt', .005], ['atrimax', .008],
+    ['ExtermiT', .012], ['uonknomew', .093]
+  ]
+  const ladder = { 3: 'uonknomew', 5: 'ExtermiT', 7: 'atrimax', 9: 'chickn bárt', 11: 'darkcamer', 13: 'crafťák superyoutuber' }
   const lean = [-7,6,-3,10,-8,5,-12,8], drop = [.04,-.01,.07,-.04,.025,.08,-.02,.12]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const shown = () => document.documentElement.classList.contains('cover') && !document.hidden && !document.querySelector('dialog[open]')
   const still = () => { try { return reduced.matches || localStorage.getItem('folio-signature') === 'still' } catch { return reduced.matches } }
-  let active = full, next = 0, turn = 0, timer
-  const schedule = ms => { clearTimeout(timer); timer = setTimeout(advance, ms) }
+  let active = full, visits = 0, taps = 0, turn = 0, timer, reset
+  const schedule = ms => {
+    clearTimeout(timer)
+    timer = setTimeout(advance, ms ?? (active === short ? 4800 : active === full ? 3900 : 7900))
+  }
   async function show(name) {
     const face = faces[name], token = ++turn
     const text = face === 'darkcamer' ? 'DARKCAMER' : name
@@ -123,15 +131,19 @@ export function coverName(t) {
   function advance() {
     if (!shown()) { if (active !== full) show(full); return schedule(400) }
     if (still()) return schedule(1000)
-    // Full name, short name, full name, then the next nickname.
-    const cycle = [short, full, older[Math.floor(next / 3) % older.length]]
-    show(cycle[next++ % 3])
-    schedule(2200)
+    if (active !== short) show(short).then(() => schedule())
+    else {
+      // The first change of a visit is always the full name.
+      let draw = Math.random()
+      const hit = visits++ && odds.find(([, chance]) => (draw -= chance) < 0)
+      show(hit ? hit[0] : full).then(() => schedule())
+    }
   }
   el.addEventListener('click', () => {
-    const at = older.indexOf(active)
-    show(at === older.length - 1 ? full : older[at + 1])
-    schedule(6000)
+    clearTimeout(reset)
+    show(ladder[++taps] || (active === short ? full : short)).then(() => schedule())
+    if (taps === 13) taps = 0
+    reset = setTimeout(() => { taps = 0 }, 2700)
   })
   schedule(1800)
 }

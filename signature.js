@@ -10,7 +10,7 @@
   const key = 'folio-signature'
   let paused = !!quiet, visible = false, timer, active = short, visits = 0, style = 0
   let airborne = [], drift = 0, turn = 0
-  // Older nicknames, each with one old thing on it: a loose shop sign, a weathercock, candles, ivy.
+  // Older nicknames, plain letters knocked out of line.
   const relics = {
     atrimax: {id: 'atrimax', text: 'atrimax', tilt: .7, sink: .7},
     'chickn bárt': {id: 'chickn', text: 'chickn bárt', tilt: .7, sink: .7},
