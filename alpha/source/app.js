@@ -7,7 +7,7 @@ import {display} from './feed.js'
 import {drinkware} from './drinkware.js'
 import {peak} from './peak.js'
 import {constellation} from './constellation.js'
-import {wordmark} from './wordmark.js'
+import {wordmark, coverName} from './wordmark.js'
 import { KINDS, ITEMS } from './items.js'
 import { SPINS } from './spins.js'
 const $ = s => document.querySelector(s), root = document.documentElement
@@ -22,6 +22,7 @@ $('#normal').textContent = t('Přehled', 'Overview'); $('.version').setAttribute
 $('#lang').textContent = t('EN', 'CZ'); $('#lang').href = '?lang=' + t('en', 'cs'); $('#hello span').textContent = t('Napište mi', 'Say hello'); $('#hello').setAttribute('aria-label', $('#hello span').textContent); $('#sms').textContent = t('Jen SMS, prosím nevolejte', 'Text only, no calls please')
 $('#hint span').textContent = t('Tažením otočíte', 'Drag to rotate'); $('#close').textContent = t('Zavřít', 'Close'); $('#stage').setAttribute('aria-label', t('3D náhled. Tažením nebo šipkami nahoru a dolů otáčíte. Klávesami plus a minus měníte velikost.', '3D view. Drag or use up and down to rotate. Use plus and minus to zoom.'))
 wordmark(t)
+coverName(t)
 let calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const ease = (() => { const f = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3; return x => { if (x >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; f(.16, 0, m) < x ? lo = m : hi = m } return f(0, 1, (lo + hi) / 2) } })()
 

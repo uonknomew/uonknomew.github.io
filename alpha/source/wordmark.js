@@ -75,3 +75,65 @@ export function wordmark(t) {
   addEventListener('pageshow', restore)
   restore()
 }
+
+// The big name on the first screen changes too. It starts as the full name, so a
+// new visitor reads who this is; a tap walks back through the old nicknames.
+export function coverName(t) {
+  const el = document.querySelector('#cover b')
+  if (!el) return
+  const short = 'Bárt Brabec', full = t('Bartoloměj', 'Bartholomew') + ' Brabec'
+  const faces = { atrimax: 'atrimax', 'chickn bárt': 'chickn', darkcamer: 'darkcamer', 'crafťák superyoutuber': 'craftak' }
+  const older = ['uonknomew', 'ExtermiT', 'atrimax', 'chickn bárt', 'darkcamer', 'crafťák superyoutuber']
+  const lean = [-7,6,-3,10,-8,5,-12,8], drop = [.04,-.01,.07,-.04,.025,.08,-.02,.12]
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const shown = () => document.documentElement.classList.contains('cover') && !document.hidden && !document.querySelector('dialog[open]')
+  const still = () => { try { return reduced.matches || localStorage.getItem('folio-signature') === 'still' } catch { return reduced.matches } }
+  let active = full, next = 0, turn = 0, timer
+  const schedule = ms => { clearTimeout(timer); timer = setTimeout(advance, ms) }
+  async function show(name) {
+    const face = faces[name], token = ++turn
+    const text = face === 'darkcamer' ? 'DARKCAMER' : name
+    if (face) {
+      const art = new Image()
+      art.src = '../assets/names/' + face + '.webp?v=3'
+      try { await Promise.all([art.decode(), document.fonts.load('1em old-' + face, text)]) } catch { return }
+      if (token !== turn) return
+    }
+    active = name
+    const ruins = name === 'ExtermiT'
+    el.classList.toggle('relic', !!face)
+    if (face) el.dataset.face = face
+    else delete el.dataset.face
+    if (ruins) el.dataset.secret = 'extermit'
+    else delete el.dataset.secret
+    el.setAttribute('aria-label', name)
+    el.replaceChildren(...Array.from(text, (letter, i) => {
+      const c = document.createElement('i')
+      c.textContent = letter === ' ' ? '\u00a0' : letter
+      if (letter === ' ') c.className = 'gap'
+      else if (!i || text[i-1] === ' ') c.className = 'initial'
+      c.style.setProperty('--n', i)
+      const tilt = face ? .3 : ruins ? 1 : 0
+      c.style.setProperty('--angle', lean[i%8] * tilt + 'deg')
+      c.style.setProperty('--fall', drop[i%8] * tilt + 'em')
+      return c
+    }))
+    if (!reduced.matches) [...el.children].forEach((c, i) => c.animate?.([
+      { opacity: 0, translate: '0 .32em' }, { opacity: 1, translate: '0 0' }
+    ], { delay: i * 28, duration: 480, fill: 'backwards', easing: 'cubic-bezier(.16,.76,.19,1)' }))
+  }
+  function advance() {
+    if (!shown()) { if (active !== full) show(full); return schedule(400) }
+    if (still()) return schedule(1000)
+    // Full name, short name, full name, then the next nickname.
+    const cycle = [short, full, older[Math.floor(next / 3) % older.length]]
+    show(cycle[next++ % 3])
+    schedule(2200)
+  }
+  el.addEventListener('click', () => {
+    const at = older.indexOf(active)
+    show(at === older.length - 1 ? full : older[at + 1])
+    schedule(6000)
+  })
+  schedule(1800)
+}

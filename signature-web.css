@@ -1,26 +1,26 @@
 /* Each nest moves with its own letter, including the individual tilt and drop. */
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child){
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child){
   position:relative;
   --anchor:29%;
   --drop:16%;
 }
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::before,
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::before,
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
   content:"";position:absolute;pointer-events:none;z-index:1;left:var(--anchor);top:var(--drop);
   width:64%;height:44%;background:url("silk.svg") 0 0/100% 100% no-repeat
 }
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
   width:43%;height:35%;margin-left:9%;background-image:url("spider.svg");transform-origin:50% 0;
 }
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:last-child::before{
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:last-child::before{
   width:44%;height:55%
 }
-:is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:last-child::after{margin-left:1%;height:54%}
+:is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:last-child::after{margin-left:1%;height:54%}
 .brandName[data-secret=extermit] span>i:first-child::before,
 .brandName[data-secret=extermit] span>i:first-child::after{display:none}
 .brandName[data-secret=extermit] span>i:last-child::after{width:72%;margin-left:-15%;height:76%}
 @media (prefers-reduced-motion:no-preference){
-  :is(#signature.ghost #given,.brandName[data-secret=extermit] span) > i:is(:first-child,:last-child)::after{
+  :is(#signature.ghost #given,.brandName[data-secret=extermit] span,#cover b[data-secret=extermit]) > i:is(:first-child,:last-child)::after{
     animation:threadFall 1.05s .36s cubic-bezier(.15,.83,.3,1.14) backwards,silkDrift 3.3s 1.41s ease-in-out infinite alternate
   }
   #signature.ghost #given>i:first-child::after{animation-delay:.15s,1.2s;animation-duration:1.05s,2.4s}
@@ -57,14 +57,16 @@
 [data-face]>i.gap{width:.3em}
 #signature.live.relic #given>i{padding:.25em .14em;margin:-.25em -.14em;color:transparent;background:var(--tone);background-clip:text;-webkit-background-clip:text;
   -webkit-mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;transform:translateY(var(--fall)) rotate(var(--angle))}
+#cover b.relic>i{padding:.25em .14em;margin:-.25em -.14em;color:transparent;background:var(--tone);background-clip:text;-webkit-background-clip:text;
+  -webkit-mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;mask:var(--wear) calc(var(--n)*var(--slip,-.71em)) 0/4em 2em;transform:translateY(var(--fall)) rotate(var(--angle))}
 #signature.live.relic #given{filter:drop-shadow(0 .012em .06em color-mix(in srgb,var(--glow) 22%,transparent))}
 #signature.live.relic #given>i.gap{padding:0;margin:0}
 #signature.live.broken #given>i.gap{display:block;width:0;height:0}
-#given[data-face=atrimax]{--glow:#8fd0a0;--wear:url(assets/names/atrimax.webp?v=3);--tone:linear-gradient(172deg,#eef0d6 18%,#94b597 62%,#446552)}
-#given[data-face=chickn]{--glow:#ffb84a;--slip:-.93em;--wear:url(assets/names/chickn.webp?v=3);--tone:linear-gradient(165deg,#fff0b8 18%,#dba53f 58%,#8a5a1c)}
-#given[data-face=chickn]>i.initial{--tone:linear-gradient(165deg,#ff9d7c 18%,#d8402f 60%,#8c1f1c)}
-#given[data-face=darkcamer]{--glow:#cfd8da;--wear:url(assets/names/darkcamer.webp?v=3);--tone:linear-gradient(172deg,#f1f0ea 18%,#a9aaa5 60%,#5f625f)}
-#given[data-face=craftak]{--glow:#ff7a3c;--wear:url(assets/names/craftak.webp?v=3);--tone:linear-gradient(172deg,#f0a066 15%,#c9542c 58%,#8a2f1b)}
+:is(#given,#cover b)[data-face=atrimax]{--glow:#8fd0a0;--wear:url(assets/names/atrimax.webp?v=3);--tone:linear-gradient(172deg,#eef0d6 18%,#94b597 62%,#446552)}
+:is(#given,#cover b)[data-face=chickn]{--glow:#ffb84a;--slip:-.93em;--wear:url(assets/names/chickn.webp?v=3);--tone:linear-gradient(165deg,#fff0b8 18%,#dba53f 58%,#8a5a1c)}
+:is(#given,#cover b)[data-face=chickn]>i.initial{--tone:linear-gradient(165deg,#ff9d7c 18%,#d8402f 60%,#8c1f1c)}
+:is(#given,#cover b)[data-face=darkcamer]{--glow:#cfd8da;--wear:url(assets/names/darkcamer.webp?v=3);--tone:linear-gradient(172deg,#f1f0ea 18%,#a9aaa5 60%,#5f625f)}
+:is(#given,#cover b)[data-face=craftak]{--glow:#ff7a3c;--wear:url(assets/names/craftak.webp?v=3);--tone:linear-gradient(172deg,#f0a066 15%,#c9542c 58%,#8a2f1b)}
 .brandName.broken span>i.gap{display:block!important;width:0!important;height:0!important}
 .brandName>span[data-face]{white-space:nowrap}
 .brandName>span[data-face]>i{font-size:1.05em;letter-spacing:.01em}
@@ -77,3 +79,10 @@
 #intro[data-secret=chickn] .emblem{filter:sepia(1) saturate(2) brightness(.8)}
 #intro[data-secret=darkcamer] .emblem{filter:grayscale(1) brightness(.62)}
 #intro[data-secret=craftak] .emblem{filter:sepia(1) hue-rotate(-18deg) saturate(2.1) brightness(.55)}
+#cover b.relic>i.gap{padding:0;margin:0}
+/* The first screen's name. Its line keeps one height, so nothing below it moves. */
+#cover b{height:1.15em;line-height:1.15;white-space:nowrap}
+#cover b>i{display:inline-block;font-style:normal}
+.cover #cover b{position:relative;z-index:6;pointer-events:auto;cursor:pointer;width:max-content;margin-inline:auto}
+.cover #cover{z-index:6}
+#cover b[data-secret=extermit]>i{font-family:Georgia,serif;font-weight:800;transform:translateY(var(--fall)) rotate(var(--angle))}
