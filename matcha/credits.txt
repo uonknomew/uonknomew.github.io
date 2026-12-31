@@ -1,4 +1,4 @@
-Matcha for Mac 0.3.2 · Minecraft Java Edition 26.3
+Matcha for Mac 0.3.3 · Minecraft Java Edition 26.3
 Credits and licenses
 
 Matcha by uonknomew. Free, independent Mac playtest.
@@ -26,7 +26,7 @@ CC BY-NC-SA 4.0
   datapacks-required/zz-0-Whisked-Matcha-Patches.zip
   datapacks-required/zz-Matcha-26.3-registry-compat.zip
   datapacks-required/zzzz-Whisked-Extras.zip
-- whisked-mining-0.23.0+26.3.jar includes unused MFRP titanium textures.
+- whisked-mining-0.23.1+26.3.jar includes unused MFRP titanium textures.
   See NOTICE_KLEI_TEXTURES.md in the enclosed whisked folder for the file list.
 - Matcha Inventory adapts the furnace and progress graphics with recoloured fire.
 - Matcha Broken Items.zip adapts item textures to show wear and damage. Some start
@@ -78,7 +78,7 @@ indicated inside. zzz-Whisked-Links.zip adds links to Matcha advancements and a 
 Hexasan parts keep their licenses).
 
 Everything else
-370 mods, resource packs and data packs are downloaded from their Modrinth pages when the pack is installed.
+371 mods, resource packs and data packs are downloaded from their Modrinth pages when the pack is installed.
 Each keeps its own author and license. The download list is in the enclosed LICENSES-referenced.csv.
 
 Compatibility and artwork
